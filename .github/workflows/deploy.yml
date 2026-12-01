@@ -54,10 +54,18 @@ jobs:
     name: Deploy to Production
     needs: audit_and_test # <--- CRITICAL: This forces deployment to wait for tests!
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' # Only deploy on main branch
-    
+    # Somente em push na main (merge), nunca em pull request.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    env:
+      PA_API_TOKEN: ${{ secrets.PA_API_TOKEN }}
+
     steps:
+      - name: Hospedagem ainda nao configurada
+        if: env.PA_API_TOKEN == ''
+        run: echo "::notice::Deploy pulado - configure os secrets PA_USERNAME, PA_API_TOKEN e PA_DOMAIN_NAME para publicar no PythonAnywhere."
+
       - name: Deploy via PythonAnywhere API
+        if: env.PA_API_TOKEN != ''
         uses: umuttopalak/pythonanywhere-deploy-action@v1.1.0
         with:
           username: ${{ secrets.PA_USERNAME }}
