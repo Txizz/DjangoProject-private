@@ -5,7 +5,7 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{% url 'pagamentos:home_detail' %}">Home</a></li>
         <li class="breadcrumb-item"><a href="{% url 'verbas_indenizatorias:verbas_list' %}">Verbas</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'verbas_indenizatorias:processo_verbas_detail' pk=processo.id %}">Hub Processo #{{ processo.id }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'verbas_indenizatorias:editar_processo_verbas_detail' pk=processo.id %}">Hub Processo #{{ processo.id }}</a></li>
         <li class="breadcrumb-item active" aria-current="page">Itens Vinculados</li>
     </ol>
 </nav>
@@ -17,7 +17,7 @@
         <h4 class="mb-1 text-info fw-bold"><i class="bi bi-list-ul"></i> Itens de Verba do Processo #{{ processo.id }}</h4>
         <div class="text-muted small">Módulo spoke para gestão individual de itens vinculados.</div>
     </div>
-    <a href="{% url 'verbas_indenizatorias:processo_verbas_detail' pk=processo.id %}" class="btn btn-outline-secondary btn-sm">Voltar ao Hub</a>
+    <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_detail' pk=processo.id %}" class="btn btn-outline-secondary btn-sm">Voltar ao Hub</a>
 </div>
 {% endblock %}
 

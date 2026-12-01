@@ -58,7 +58,7 @@ def analisar_contingencia_diaria_action(request, pk):
 
     if contingencia.status in {"APROVADA", "REJEITADA"}:
         messages.error(request, "Esta contingencia ja foi finalizada.")
-        return redirect("painel_contingencias_diarias")
+        return redirect("verbas_indenizatorias:contingencias_diarias_list")
 
     if acao == "aprovar":
         sucesso, msg = aprovar_contingencia_diaria(contingencia, request.user, parecer)
@@ -72,7 +72,7 @@ def analisar_contingencia_diaria_action(request, pk):
     elif acao == "rejeitar":
         if not parecer:
             messages.error(request, "O parecer e obrigatorio para rejeitar uma contingencia.")
-            return redirect("painel_contingencias_diarias")
+            return redirect("verbas_indenizatorias:contingencias_diarias_list")
         sucesso, msg = rejeitar_contingencia_diaria(contingencia, request.user, parecer)
         if sucesso:
             messages.success(request, f"Contingencia #{contingencia.pk} rejeitada.")
@@ -81,7 +81,7 @@ def analisar_contingencia_diaria_action(request, pk):
     else:
         messages.error(request, "Acao invalida.")
 
-    return redirect("painel_contingencias_diarias")
+    return redirect("verbas_indenizatorias:contingencias_diarias_list")
 
 
 __all__ = [

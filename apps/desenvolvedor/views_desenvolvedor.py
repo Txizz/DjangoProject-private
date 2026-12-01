@@ -694,7 +694,7 @@ def gerar_dummy_pdf_view(request, pk):
     doc.arquivo.save(filename, ContentFile(buffer.getvalue()), save=True)
 
     messages.success(request, f"PDF de teste gerado e vinculado ao Processo #{processo.id}.")
-    return redirect("documentos_fiscais", pk=pk)
+    return redirect("pagamentos:processo_fiscais_detail", pk=pk)
 
 
 def painel_teste_pdfs(request):

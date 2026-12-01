@@ -143,14 +143,14 @@ def aprovar_prestacao_suprimento_action(request: HttpRequest, pk: int) -> HttpRe
 
     if prestacao.status != PrestacaoContasSuprimento.STATUS_ENVIADA:
         messages.warning(request, "Esta prestação não está aguardando revisão.")
-        return redirect("revisar_prestacao_suprimento", pk=prestacao.id)
+        return redirect("suprimentos:revisar_prestacao_detail", pk=prestacao.id)
 
     try:
         encerrar_prestacao_suprimento(prestacao, request.user)
     except ValidationError as exc:
         for msg in exc.messages:
             messages.error(request, msg)
-        return redirect("revisar_prestacao_suprimento", pk=prestacao.id)
+        return redirect("suprimentos:revisar_prestacao_detail", pk=prestacao.id)
 
     logger.info(
         "mutation=aprovar_prestacao_suprimento prestacao_id=%s suprimento_id=%s user_id=%s",
@@ -162,7 +162,7 @@ def aprovar_prestacao_suprimento_action(request: HttpRequest, pk: int) -> HttpRe
         request,
         f"Prestação do suprimento #{prestacao.suprimento_id} aprovada e encerrada com sucesso!",
     )
-    return redirect("revisar_prestacoes_suprimento")
+    return redirect("suprimentos:revisar_prestacoes_list")
 
 
 @require_POST

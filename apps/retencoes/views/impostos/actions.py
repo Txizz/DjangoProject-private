@@ -31,7 +31,7 @@ def preparar_revisao_agrupamento_action(request: HttpRequest) -> HttpResponse:
         return redirect('retencoes:impostos_list')
 
     ids_param = ",".join(str(i) for i in selecionados)
-    url = reverse("revisar_agrupamento_retencoes_view") + f"?ids={ids_param}"
+    url = reverse("retencoes:revisar_agrupamento_detail") + f"?ids={ids_param}"
     return redirect(url)
 
 
@@ -101,7 +101,7 @@ def agrupar_retencoes_action(request: HttpRequest) -> HttpResponse:
         )
 
     messages.success(request, f"Processo #{novo_processo.id} para recolhimento gerado com sucesso!")
-    return redirect("pagamentos:processo_detail", pk=novo_processo.id)
+    return redirect("pagamentos:process_detail", pk=novo_processo.id)
 
 
 @require_POST

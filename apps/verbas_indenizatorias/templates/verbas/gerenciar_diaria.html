@@ -100,7 +100,7 @@
 {% endwith %}
 {% endif %}
 
-<a href="{% url 'gerar_pcd' diaria.pk %}" target="_blank" class="btn btn-outline-primary w-100 mt-2">
+<a href="{% url 'verbas_indenizatorias:pcd_pdf' diaria.pk %}" target="_blank" class="btn btn-outline-primary w-100 mt-2">
     <i class="bi bi-file-earmark-pdf"></i> Emitir PCD
 </a>
 {% endblock %}

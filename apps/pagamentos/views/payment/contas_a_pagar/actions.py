@@ -24,7 +24,7 @@ def enviar_para_autorizacao_action(request: HttpRequest) -> HttpResponse:
             "{count} processo(s) ignorado(s): apenas processos com status "
             '"{status_origem_esperado}" podem ser enviados para autorização.'
         ),
-        redirect_to="contas_a_pagar",
+        redirect_to="pagamentos:contas_a_pagar_list",
     )
 
 

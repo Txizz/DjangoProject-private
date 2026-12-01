@@ -21,7 +21,7 @@ def autorizar_pagamento(request: HttpRequest) -> HttpResponse:
         msg_vazio="Nenhum processo foi selecionado para autorização.",
         msg_sem_elegiveis='Ação negada: nenhum processo selecionado estava no status "{status_origem_esperado}".',
         msg_ignorados="{count} processo(s) ignorado(s) por estarem em outro estágio do fluxo.",
-        redirect_to="painel_autorizacao",
+        redirect_to="pagamentos:painel_autorizacao",
     )
 
 
@@ -35,7 +35,7 @@ def recusar_autorizacao_action(request: HttpRequest, pk: int) -> HttpResponse:
         permission="pagamentos.pode_autorizar_pagamento",
         status_devolucao=ProcessoStatus.A_PAGAR_PENDENTE_AUTORIZACAO,
         error_message="Processo #{processo_id} não autorizado e devolvido com pendência!",
-        redirect_to="painel_autorizacao",
+        redirect_to="pagamentos:painel_autorizacao",
     )
 
 

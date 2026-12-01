@@ -16,6 +16,9 @@ from apps.pagamentos.views.payment.autorizacao import (
 from apps.pagamentos.views.payment.contas_a_pagar import (
     actions as payment_contas_actions,
 )
+from apps.pagamentos.views.payment.comprovantes import actions as payment_comprovantes_actions
+from apps.pagamentos.views.payment.comprovantes import apis as payment_comprovantes_apis
+from apps.pagamentos.views.payment.comprovantes import panels as payment_comprovantes_panels
 from apps.pagamentos.views.payment.contas_a_pagar import apis as payment_contas_apis
 from apps.pagamentos.views.payment.contas_a_pagar import panels as payment_contas_panels
 from apps.pagamentos.views.payment.lancamento import (
@@ -130,12 +133,17 @@ urlpatterns = [
     path('processo/<int:pk>/editar/pendencias/', pre_payment_cadastro_panels.editar_processo_pendencias_view, name='processo_pendencias_detail'),
     path('processo/<int:pk>/editar/pendencias/action/', pre_payment_cadastro_actions.editar_processo_pendencias_action, name='editar_processo_pendencias_action'),
     path('processo/<int:pk>/editar/fiscais/', pre_payment_cadastro_panels.documentos_fiscais_view, name='processo_fiscais_detail'),
+    path('processo/<int:processo_pk>/editar/fiscais/documento/<int:documento_pk>/toggle/action/', pre_payment_cadastro_actions.toggle_documento_fiscal_action, name='toggle_documento_fiscal_action'),
+    path('processo/<int:processo_pk>/editar/fiscais/nota/<int:nota_pk>/salvar/action/', pre_payment_cadastro_actions.salvar_nota_fiscal_action, name='salvar_nota_fiscal_action'),
     path('processo/<int:processo_id>/pdf/', pagamentos_pdf_views.visualizar_pdf_processo, name='processo_pdf_detail'),
     path('api/processo/<int:pk>/extrair-codigos-barras/', payment_contas_apis.api_extrair_codigos_barras_processo, name='api_extrair_codigos_barras_processo'),
     path('api/extrair-codigos-barras-upload/', pre_payment_cadastro_apis.api_extrair_codigos_barras_upload, name='api_extrair_codigos_barras_upload'),
 
     # Despesas e Contas
     path('contas-a-pagar/', payment_contas_panels.contas_a_pagar, name='contas_a_pagar_list'),
+    path('processos/comprovantes/', payment_comprovantes_panels.painel_comprovantes_view, name='comprovantes_list'),
+    path('api/comprovantes/fatiar/', payment_comprovantes_apis.api_fatiar_comprovantes, name='api_fatiar_comprovantes'),
+    path('processos/comprovantes/vincular/action/', payment_comprovantes_actions.vincular_comprovantes_action, name='vincular_comprovantes_action'),
     path('a-empenhar/', pre_payment_panels.a_empenhar_view, name='a_empenhar_list'),
     path('a-empenhar/registrar-empenho/action/', pre_payment_actions.registrar_empenho_action, name='registrar_empenho_action'),
     path('api/extrair-dados-empenho/', pre_payment_empenho_apis.api_extrair_dados_empenho, name='api_extrair_dados_empenho'),

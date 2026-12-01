@@ -52,13 +52,13 @@
 	</td>
 	<td class="text-center">
 		<div class="d-flex gap-1 justify-content-center flex-wrap">
-			<form method="post" action="{% url 'painel_pendencias_action' %}" class="d-inline">
+			<form method="post" action="{% url 'pagamentos:atualizar_pendencias_lote_action' %}" class="d-inline">
 				{% csrf_token %}
 				<input type="hidden" name="pendencia_id" value="{{ pendencia.id }}">
 				<input type="hidden" name="acao_lote" value="resolver">
 				<button type="submit" class="btn btn-sm btn-outline-success pendencia-confirm-action" data-confirm-msg="Deseja resolver esta pendência?" aria-label="Resolver pendência #{{ pendencia.id }}">Resolver Pendência</button>
 			</form>
-			<form method="post" action="{% url 'painel_pendencias_action' %}" class="d-inline">
+			<form method="post" action="{% url 'pagamentos:atualizar_pendencias_lote_action' %}" class="d-inline">
 				{% csrf_token %}
 				<input type="hidden" name="pendencia_id" value="{{ pendencia.id }}">
 				<input type="hidden" name="acao_lote" value="excluir">

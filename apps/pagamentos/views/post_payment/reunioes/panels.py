@@ -17,9 +17,10 @@ def gerenciar_reunioes_view(request):
         request,
         campos_permitidos={
             "id": "id",
-            "data": "data",
-            "descricao": "descricao",
-            "status": "encerrada",
+            "numero": "numero",
+            "data": "data_reuniao",
+            "trimestre": "trimestre_referencia",
+            "status": "status",
         },
         default_ordem="data",
         default_direcao="desc",

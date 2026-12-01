@@ -142,7 +142,7 @@ def _montar_cards_documentos_verba(*, diarias, reembolsos, jetons, auxilios):
         {
             "queryset": diarias,
             "titulo": "Diária",
-            "gerenciar_url": "gerenciar_diaria",
+            "gerenciar_url": "verbas_indenizatorias:diaria_detail",
             "border_class": "border-primary",
             "btn_class": "btn-outline-primary",
             "is_diaria": True,
@@ -150,7 +150,7 @@ def _montar_cards_documentos_verba(*, diarias, reembolsos, jetons, auxilios):
         {
             "queryset": reembolsos,
             "titulo": "Reembolso",
-            "gerenciar_url": "gerenciar_reembolso",
+            "gerenciar_url": "verbas_indenizatorias:reembolso_detail",
             "border_class": "border-success",
             "btn_class": "btn-outline-success",
             "is_diaria": False,
@@ -158,7 +158,7 @@ def _montar_cards_documentos_verba(*, diarias, reembolsos, jetons, auxilios):
         {
             "queryset": jetons,
             "titulo": "Jeton",
-            "gerenciar_url": "gerenciar_jeton",
+            "gerenciar_url": "verbas_indenizatorias:jeton_detail",
             "border_class": "border-warning",
             "btn_class": "btn-outline-warning",
             "is_diaria": False,
@@ -166,7 +166,7 @@ def _montar_cards_documentos_verba(*, diarias, reembolsos, jetons, auxilios):
         {
             "queryset": auxilios,
             "titulo": "Auxílio",
-            "gerenciar_url": "gerenciar_auxilio",
+            "gerenciar_url": "verbas_indenizatorias:auxilio_detail",
             "border_class": "border-info",
             "btn_class": "btn-outline-info",
             "is_diaria": False,

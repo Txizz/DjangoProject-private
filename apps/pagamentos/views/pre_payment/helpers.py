@@ -92,7 +92,7 @@ def _validar_regras_edicao_processo(request, processo, status_inicial):
         and processo.tipo_pagamento
         and (processo.tipo_pagamento.tipo_pagamento or "").upper() == "VERBAS INDENIZATÓRIAS"
     ):
-        return redirect("verbas_indenizatorias:processo_verbas_detail", pk=processo.id), False
+        return redirect("verbas_indenizatorias:editar_processo_verbas_detail", pk=processo.id), False
 
     return None, status_inicial in STATUS_SOMENTE_DOCUMENTOS
 def _redirect_seguro_ou_fallback(request, next_url, fallback_name, pk):

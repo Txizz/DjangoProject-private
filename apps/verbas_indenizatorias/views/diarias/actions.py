@@ -71,7 +71,7 @@ def iniciar_revisao_prestacoes_action(request):
 
     if not prestacao_ids:
         messages.warning(request, 'Selecione ao menos uma prestação para iniciar a revisão.')
-        return redirect('painel_revisar_prestacoes')
+        return redirect('verbas_indenizatorias:revisar_prestacoes_list')
 
     ids_validos = set(
         PrestacaoContasDiaria.objects.filter(id__in=prestacao_ids).values_list('id', flat=True)
@@ -80,7 +80,7 @@ def iniciar_revisao_prestacoes_action(request):
 
     if not fila:
         messages.warning(request, 'Nenhuma prestação selecionada é válida para revisão.')
-        return redirect('painel_revisar_prestacoes')
+        return redirect('verbas_indenizatorias:revisar_prestacoes_list')
 
     request.session[PRESTACAO_REVIEW_QUEUE_KEY] = fila
     request.session.modified = True
@@ -92,7 +92,7 @@ def iniciar_revisao_prestacoes_action(request):
 def sair_revisao_prestacoes_action(request):
     _limpar_fila_prestacoes_da_sessao(request)
     messages.info(request, 'Fila de revisão de diárias encerrada.')
-    return redirect('painel_revisar_prestacoes')
+    return redirect('verbas_indenizatorias:revisar_prestacoes_list')
 
 
 def _preparar_nova_diaria(diaria):
@@ -178,12 +178,12 @@ def autorizar_diaria_action(request, pk):
     diaria = get_object_or_404(Diaria, id=pk)
     if diaria.proponente_id != request.user.id:
         messages.error(request, 'Você só pode autorizar diárias em que esteja vinculado como proponente.')
-        return redirect('painel_autorizacao_diarias')
+        return redirect('verbas_indenizatorias:painel_autorizacao_diarias')
 
     status_atual = (getattr(getattr(diaria, 'status', None), 'status_choice', '') or '').upper()
     if status_atual != STATUS_VERBA_SOLICITADA:
         messages.error(request, 'A diária precisa estar no status SOLICITADA para autorização.')
-        return redirect('painel_autorizacao_diarias')
+        return redirect('verbas_indenizatorias:painel_autorizacao_diarias')
 
     diaria.definir_status(STATUS_VERBA_APROVADA, autorizada=True)
     logger.info("mutation=autorizar_diaria diaria_id=%s user_id=%s", diaria.id, request.user.pk)
@@ -202,7 +202,7 @@ def registrar_comprovante_action(request, pk):
         prestacao = obter_ou_criar_prestacao(diaria)
         if prestacao.status == PrestacaoContasDiaria.STATUS_ENCERRADA:
             messages.error(request, 'A prestação de contas desta diária já foi encerrada.')
-            return _redirect_com_next(request, 'gerenciar_prestacao', pk=diaria.id)
+            return _redirect_com_next(request, 'verbas_indenizatorias:prestacao_diaria_detail', pk=diaria.id)
 
         comprovante_formset = ComprovanteDiariaFormSet(
             request.POST,
@@ -216,7 +216,7 @@ def registrar_comprovante_action(request, pk):
                 if form.errors:
                     for field, errors in form.errors.items():
                         messages.error(request, f"Erro no formulário: {field} - {', '.join(errors)}")
-            return _redirect_com_next(request, 'gerenciar_prestacao', pk=diaria.id)
+            return _redirect_com_next(request, 'verbas_indenizatorias:prestacao_diaria_detail', pk=diaria.id)
 
         try:
             # Validate file uploads before saving
@@ -228,7 +228,7 @@ def registrar_comprovante_action(request, pk):
                         erro = _validar_upload_documento(arquivo, tipo.id, obrigatorio=True)
                         if erro:
                             messages.error(request, erro)
-                            return _redirect_com_next(request, 'gerenciar_prestacao', pk=diaria.id)
+                            return _redirect_com_next(request, 'verbas_indenizatorias:prestacao_diaria_detail', pk=diaria.id)
 
             # Save all forms (including deletions, handled by formset)
             comprovante_formset.save()
@@ -237,9 +237,9 @@ def registrar_comprovante_action(request, pk):
         except (ValidationError, ValueError) as exc:
             error_msg = ' '.join(exc.messages) if hasattr(exc, 'messages') else str(exc)
             messages.error(request, f'Erro ao salvar comprovantes: {error_msg}')
-            return _redirect_com_next(request, 'gerenciar_prestacao', pk=diaria.id)
+            return _redirect_com_next(request, 'verbas_indenizatorias:prestacao_diaria_detail', pk=diaria.id)
 
-    return _redirect_com_next(request, 'gerenciar_prestacao', pk=diaria.id)
+    return _redirect_com_next(request, 'verbas_indenizatorias:prestacao_diaria_detail', pk=diaria.id)
 
 
 @require_POST
@@ -253,14 +253,14 @@ def encerrar_prestacao_action(request, pk):
         prestacao = obter_ou_criar_prestacao(diaria)
         if prestacao.status == PrestacaoContasDiaria.STATUS_ENCERRADA:
             messages.info(request, 'A prestação de contas já está encerrada.')
-            return _redirect_com_next(request, 'gerenciar_prestacao', pk=diaria.id)
+            return _redirect_com_next(request, 'verbas_indenizatorias:prestacao_diaria_detail', pk=diaria.id)
 
         encerrar_prestacao(prestacao, request.user)
         gerar_e_anexar_termo_prestacao_diaria(diaria, request.user)
         logger.info("mutation=encerrar_prestacao_diaria diaria_id=%s prestacao_id=%s user_id=%s", diaria.id, prestacao.id, request.user.pk)
 
     messages.success(request, 'Prestação de contas encerrada com sucesso.')
-    return _redirect_com_next(request, 'gerenciar_prestacao', pk=diaria.id)
+    return _redirect_com_next(request, 'verbas_indenizatorias:prestacao_diaria_detail', pk=diaria.id)
 
 
 @require_POST
@@ -362,7 +362,7 @@ def aceitar_prestacao_action(request, pk):
             return redirect('verbas_indenizatorias:revisar_prestacao_detail', pk=proxima_prestacao)
         _limpar_fila_prestacoes_da_sessao(request)
         messages.info(request, 'Não há mais diárias na fila de revisão.')
-        return redirect('painel_revisar_prestacoes')
+        return redirect('verbas_indenizatorias:revisar_prestacoes_list')
 
     return redirect('verbas_indenizatorias:revisar_prestacao_detail', pk=pk)
 

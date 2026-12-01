@@ -25,7 +25,7 @@
 <div class="card shadow-sm border-0">
     <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
         <h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-paperclip"></i> Comprovantes</h6>
-        <a href="{% url 'verbas_indenizatorias:prestacao_detail' pk=prestacao.id %}" class="btn btn-sm btn-outline-primary">
+        <a href="{% url 'verbas_indenizatorias:prestacao_diaria_detail' pk=prestacao.id %}" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-plus-circle"></i> Adicionar/Editar
         </a>
     </div>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {% block queue_navigation %}
 <div class="container-fluid px-3 d-flex gap-2">
-    <a href="{% url 'painel_revisar_prestacoes' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <a href="{% url 'verbas_indenizatorias:revisar_prestacoes_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
     {% if in_review_queue %}
     <span class="btn btn-light border disabled">Fila {{ queue_position }}/{{ queue_length }}</span>
     {% if prev_pk %}

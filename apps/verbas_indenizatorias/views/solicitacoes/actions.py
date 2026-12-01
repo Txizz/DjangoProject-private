@@ -83,7 +83,7 @@ def aprovar_revisao_solicitacao_action(request, tipo_verba, pk):
     config = _VERBA_CONFIG.get(tipo_verba)
     if not config:
         messages.error(request, "Tipo de solicitação inválido para revisão.")
-        return redirect("painel_revisar_solicitacoes")
+        return redirect("verbas_indenizatorias:revisar_solicitacoes_list")
 
     with transaction.atomic():
         solicitacao = get_object_or_404(

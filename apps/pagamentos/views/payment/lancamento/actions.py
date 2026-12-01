@@ -39,7 +39,7 @@ def marcar_como_lancado_action(request: HttpRequest) -> HttpResponse:
             "Ação negada para o Processo #{processo_id}: o status atual não permite marcar como lançado."
         ),
         msg_ignorados="{count} processo(s) ignorado(s) por estarem em outro estágio do fluxo.",
-        redirect_to="lancamento_bancario",
+        redirect_to="pagamentos:lancamento_bancario_list",
     )
 
 
@@ -58,7 +58,7 @@ def desmarcar_lancamento_action(request: HttpRequest) -> HttpResponse:
             "Ação negada para o Processo #{processo_id}: o status atual não permite desmarcar lançamento."
         ),
         msg_ignorados="{count} processo(s) ignorado(s) por estarem em outro estágio do fluxo.",
-        redirect_to="lancamento_bancario",
+        redirect_to="pagamentos:lancamento_bancario_list",
     )
 
 

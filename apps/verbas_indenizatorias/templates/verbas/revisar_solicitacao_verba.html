@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {% block queue_navigation %}
 <div class="container-fluid px-3 d-flex gap-2">
-    <a href="{% url 'painel_revisar_solicitacoes' %}" class="btn btn-outline-secondary">
+    <a href="{% url 'verbas_indenizatorias:revisar_solicitacoes_list' %}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left"></i> Voltar
     </a>
     {% if pode_revisar %}
