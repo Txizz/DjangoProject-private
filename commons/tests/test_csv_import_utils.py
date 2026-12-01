@@ -2,10 +2,7 @@
 
 import io
 
-import pytest
-
 from commons.shared.csv_import_utils import build_csv_dict_reader, decode_csv_file
-
 
 # --- decode_csv_file ---
 

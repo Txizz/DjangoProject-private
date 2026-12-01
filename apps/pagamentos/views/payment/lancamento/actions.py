@@ -63,7 +63,7 @@ def desmarcar_lancamento_action(request: HttpRequest) -> HttpResponse:
 
 
 __all__ = [
-    "separar_para_lancamento_bancario_action",
-    "marcar_como_lancado_action",
     "desmarcar_lancamento_action",
+    "marcar_como_lancado_action",
+    "separar_para_lancamento_bancario_action",
 ]

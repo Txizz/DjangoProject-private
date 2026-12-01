@@ -4,11 +4,11 @@ import logging
 import re
 
 import pdfplumber
-from commons.shared.pdf_tools import split_pdf_to_temp_pages
-from commons.shared.text_tools import normalize_account
 from django.conf import settings
 from django.core.files.storage import default_storage
 
+from commons.shared.pdf_tools import split_pdf_to_temp_pages
+from commons.shared.text_tools import normalize_account
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +97,7 @@ def _match_credor_por_contas(contas, agencia_orgao_norm, conta_orgao_norm, Conta
 
 def processar_pdf_comprovantes(pdf_file):
     """Processa comprovantes em PDF e retorna dados extraídos por página."""
-    from apps.cadastros.models import Credor, ContasBancarias
+    from apps.cadastros.models import ContasBancarias, Credor
 
     cnpj_orgao = getattr(settings, 'ORGAO_CNPJ', '')
     agencia_orgao = getattr(settings, 'ORGAO_BANCO_AGENCIA', '')
@@ -116,9 +116,11 @@ def processar_pdf_comprovantes(pdf_file):
     resultados = []
 
     for pagina_info in paginas_temp:
-        with default_storage.open(pagina_info["temp_path"], "rb") as arquivo_temp:
-            with pdfplumber.open(arquivo_temp) as pdf_leitor:
-                texto = pdf_leitor.pages[0].extract_text() or ""
+        with (
+            default_storage.open(pagina_info["temp_path"], "rb") as arquivo_temp,
+            pdfplumber.open(arquivo_temp) as pdf_leitor,
+        ):
+            texto = pdf_leitor.pages[0].extract_text() or ""
 
         texto_flat = re.sub(r"\s+", " ", texto)
         campos_extraidos = _extract_comprovante_fields(texto_flat)

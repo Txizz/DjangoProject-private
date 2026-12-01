@@ -55,6 +55,7 @@ def render_filtered_list(
 
 from commons.shared.text_tools import parse_brl_decimal
 
+
 def extrair_dados_devolucao_do_post(request) -> dict | None:
     """Extrai campos de devolução do POST/FILES do request."""
     valor_raw = (request.POST.get("valor_devolvido") or "").strip()

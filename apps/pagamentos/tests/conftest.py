@@ -10,7 +10,6 @@ from django.core.files.base import ContentFile
 from pypdf import PdfWriter
 
 from apps.cadastros.models import Credor
-from apps.retencoes.models import DocumentoFiscal
 from apps.pagamentos.domain_models import (
     ComprovanteDePagamento,
     DocumentoProcesso,
@@ -21,6 +20,7 @@ from apps.pagamentos.domain_models import (
     TiposDeDocumento,
     TiposDePagamento,
 )
+from apps.retencoes.models import DocumentoFiscal
 
 
 def _pdf_bytes(paginas=1):

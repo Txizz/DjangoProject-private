@@ -7,6 +7,8 @@ from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
+
+
 @require_POST
 @permission_required("pagamentos.operador_contas_a_pagar", raise_exception=True)
 def iniciar_conferencia_action(request: HttpRequest) -> HttpResponse:
@@ -46,4 +48,4 @@ def aprovar_conferencia_action(request: HttpRequest, pk: int) -> HttpResponse:
     return redirect("pagamentos:conferencia_list")
 
 
-__all__ = ["iniciar_conferencia_action", "aprovar_conferencia_action"]
+__all__ = ["aprovar_conferencia_action", "iniciar_conferencia_action"]

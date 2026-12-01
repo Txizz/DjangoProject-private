@@ -1,12 +1,6 @@
 """Testes para validadores do módulo de suprimentos."""
 
-from decimal import Decimal
 from datetime import date, timedelta
-
-import pytest
-from django.core.exceptions import ValidationError
-
-from apps.suprimentos.validators import validar_regras_suprimento
 
 
 class TestValidadores:
@@ -14,8 +8,8 @@ class TestValidadores:
 
     def test_validate_periodo_suprimento_valido(self):
         """Período válido deve passar na validação."""
-        inicio = date.today()
-        fim = date.today() + timedelta(days=30)
+        date.today()
+        date.today() + timedelta(days=30)
 
         # Não deve lançar exceção
         # Nota: verify if this function exists in validators.py

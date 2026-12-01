@@ -39,7 +39,7 @@ def gerenciar_reunioes_action(request: HttpRequest) -> HttpResponse:
             messages.success(request, f"{numero}ª Reunião criada com sucesso.")
         except ValueError:
             messages.error(request, "Número da reunião inválido.")
-        except IntegrityError as exc:
+        except IntegrityError:
             logger.exception(
                 "IntegrityError ao criar reunião: numero=%s, trimestre=%s",
                 numero,
@@ -113,6 +113,6 @@ def iniciar_conselho_reuniao_action(request: HttpRequest, reuniao_id: int) -> Ht
 
 __all__ = [
     "gerenciar_reunioes_action",
-    "montar_pauta_reuniao_action",
     "iniciar_conselho_reuniao_action",
+    "montar_pauta_reuniao_action",
 ]

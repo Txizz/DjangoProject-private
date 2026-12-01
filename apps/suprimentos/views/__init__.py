@@ -8,10 +8,10 @@ from .prestacao_contas.actions import adicionar_despesa_action, fechar_supriment
 from .prestacao_contas.panels import gerenciar_suprimento_view, painel_suprimentos_view
 
 __all__ = [
-    "painel_suprimentos_view",
-    "gerenciar_suprimento_view",
+    "add_suprimento_action",
+    "add_suprimento_view",
     "adicionar_despesa_action",
     "fechar_suprimento_action",
-    "add_suprimento_view",
-    "add_suprimento_action",
+    "gerenciar_suprimento_view",
+    "painel_suprimentos_view",
 ]

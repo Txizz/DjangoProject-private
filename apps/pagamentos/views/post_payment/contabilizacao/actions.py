@@ -1,7 +1,7 @@
 """Acoes POST da etapa de contabilizacao."""
 
-from django.contrib.auth.decorators import permission_required
 from django.contrib import messages
+from django.contrib.auth.decorators import permission_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
@@ -70,7 +70,7 @@ def recusar_contabilizacao_action(request: HttpRequest, pk: int) -> HttpResponse
 
 
 __all__ = [
-    "iniciar_contabilizacao_action",
     "aprovar_contabilizacao_action",
+    "iniciar_contabilizacao_action",
     "recusar_contabilizacao_action",
 ]

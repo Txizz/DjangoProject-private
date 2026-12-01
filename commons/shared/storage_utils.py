@@ -109,6 +109,6 @@ def _delete_file(file_field):
 
 
 __all__ = [
-    "caminho_documento",
     "_delete_file",
+    "caminho_documento",
 ]

@@ -1,17 +1,16 @@
 """Receivers (Listeners) para eventos de domínio de satélites no módulo de Pagamentos."""
 
-from django.dispatch import receiver
 from django.db import transaction
+from django.dispatch import receiver
 
-from commons.shared.signals import solicitacao_cancelamento_processo
 from apps.pagamentos.domain_models import CancelamentoProcessual
-
 from apps.pagamentos.services.cancelamentos import (
-    _validar_dados_devolucao,
     _criar_devolucao,
-    _set_processo_cancelado,
     _processo_pago_ou_posterior,
+    _set_processo_cancelado,
+    _validar_dados_devolucao,
 )
+from commons.shared.signals import solicitacao_cancelamento_processo
 
 
 @receiver(solicitacao_cancelamento_processo)

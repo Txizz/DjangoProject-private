@@ -4,9 +4,9 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, render
 
 from apps.pagamentos.views.shared import render_filtered_list
+from apps.verbas_indenizatorias.filters import AuxilioFilter
 from apps.verbas_indenizatorias.forms import AuxilioForm
 from apps.verbas_indenizatorias.models import AuxilioRepresentacao
-from apps.verbas_indenizatorias.filters import AuxilioFilter
 
 
 @permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)

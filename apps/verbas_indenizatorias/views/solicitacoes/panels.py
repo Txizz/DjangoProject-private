@@ -3,8 +3,9 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
 from apps.verbas_indenizatorias.constants import STATUS_VERBA_APROVADA
+from commons.shared.query_tools import resolver_parametros_ordenacao
+
 from ..shared.registry import _VERBA_CONFIG
 from .helpers import resumo_solicitacao
 

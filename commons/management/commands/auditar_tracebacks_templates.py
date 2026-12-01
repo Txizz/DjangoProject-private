@@ -4,7 +4,7 @@ import json
 import re
 import traceback
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from django.conf import settings
@@ -13,7 +13,6 @@ from django.core.management.base import BaseCommand
 from django.test import Client
 from django.test.utils import override_settings
 from django.urls import URLPattern, URLResolver, get_resolver
-
 
 _PARAM_RE = re.compile(r"<(?:(?P<conv>[^>:]+):)?(?P<name>[^>]+)>")
 _SAMPLE_VALUES = {
@@ -164,7 +163,7 @@ class Command(BaseCommand):
                                 traceback_text=None,
                             )
                         )
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     results.append(
                         AuditResult(
                             path=path,
@@ -178,7 +177,7 @@ class Command(BaseCommand):
                     )
 
         summary = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "debug": settings.DEBUG,
             "total_paths": len(results),
             "ok": sum(1 for item in results if item.status == "ok"),

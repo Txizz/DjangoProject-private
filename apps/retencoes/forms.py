@@ -5,8 +5,9 @@ Este módulo define formulários para cadastro, edição e validação de notas 
 
 from django import forms
 from django.forms import inlineformset_factory
-from apps.retencoes.models import DocumentoFiscal, RetencaoImposto
+
 from apps.pagamentos.domain_models import Processo
+from apps.retencoes.models import DocumentoFiscal, RetencaoImposto
 
 
 class DocumentoFiscalForm(forms.ModelForm):

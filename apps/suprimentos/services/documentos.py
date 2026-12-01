@@ -3,13 +3,15 @@
 Este módulo implementa funções para geração e anexação de recibos e documentos PDF relacionados a suprimentos de fundos.
 """
 
+from django.core.files.base import ContentFile
+
+from apps.pagamentos.models import AssinaturaEletronica
+from apps.suprimentos.models import DocumentoSuprimentoDeFundos
+from apps.suprimentos.pdf_generators import SUPRIMENTOS_DOCUMENT_REGISTRY
 from commons.shared.document_services import obter_ou_criar_tipo_documento, obter_proxima_ordem_documento
 from commons.shared.pdf_response import gerar_documento_bytes
 from commons.shared.signature_services import criar_assinatura_rascunho
-from django.core.files.base import ContentFile
-from apps.pagamentos.models import AssinaturaEletronica
-from apps.suprimentos.pdf_generators import SUPRIMENTOS_DOCUMENT_REGISTRY
-from apps.suprimentos.models import DocumentoSuprimentoDeFundos
+
 
 def gerar_e_anexar_recibo_suprimento(suprimento, criador):
     """Gera recibo de suprimento, anexa DocumentoSuprimentoDeFundos e cria rascunho de assinatura."""

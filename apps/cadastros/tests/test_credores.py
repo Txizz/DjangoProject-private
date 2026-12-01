@@ -4,9 +4,8 @@ Este módulo contém testes para o modelo Credor e validações associadas.
 Os testes são organizados em conftest.py (fixtures) e módulos específicos por feature.
 """
 
+
 import pytest
-from decimal import Decimal
-from django.core.exceptions import ValidationError
 
 from apps.cadastros.models import Credor
 

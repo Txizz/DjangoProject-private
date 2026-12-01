@@ -5,7 +5,7 @@ from .panels import *
 from .reviews import *
 
 __all__ = [
-    "painel_arquivamento_view",
-    "arquivar_processo_view",
     "arquivar_processo_action",
+    "arquivar_processo_view",
+    "painel_arquivamento_view",
 ]

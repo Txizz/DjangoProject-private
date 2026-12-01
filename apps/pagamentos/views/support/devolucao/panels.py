@@ -8,11 +8,11 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
+from apps.pagamentos.domain_models import Devolucao, Processo
 from apps.pagamentos.filters import DevolucaoFilter
 from apps.pagamentos.forms import DevolucaoForm
-from apps.pagamentos.domain_models import Devolucao, Processo
 from apps.pagamentos.views.shared import apply_filterset
+from commons.shared.query_tools import resolver_parametros_ordenacao
 
 
 @require_GET
@@ -35,7 +35,7 @@ def painel_devolucoes_view(request: HttpRequest) -> HttpResponse:
         default_direcao="desc",
     )
     devolucoes = meu_filtro.qs.order_by(order_field, "-id")
-    total_valor = devolucoes.aggregate(total=Sum("valor_devolvido"))["total"] or Decimal("0")
+    total_valor = devolucoes.aggregate(total=Sum("valor_devolvido"))["total"] or Decimal(0)
     return render(
         request,
         "pagamentos/devolucoes_list.html",

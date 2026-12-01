@@ -7,9 +7,9 @@ from django.db.models import Sum
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
 from apps.verbas_indenizatorias.forms import DevolucaoDiariaForm
 from apps.verbas_indenizatorias.models import DevolucaoDiaria, Diaria
+from commons.shared.query_tools import resolver_parametros_ordenacao
 
 
 @require_GET
@@ -38,7 +38,7 @@ def painel_devolucoes_diarias_view(request):
     )
     devolucoes = devolucoes.order_by(order_field, "-id")
 
-    total_devolvido = devolucoes.aggregate(total=Sum("valor_devolvido"))["total"] or Decimal("0")
+    total_devolvido = devolucoes.aggregate(total=Sum("valor_devolvido"))["total"] or Decimal(0)
 
     return render(
         request,

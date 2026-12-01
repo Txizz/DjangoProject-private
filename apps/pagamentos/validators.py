@@ -7,14 +7,13 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from pypdf import PdfReader
 
-from commons.shared.text_tools import format_brl_currency
 from apps.pagamentos.domain_models.processos import (
     STATUS_PROCESSO_BLOQUEADOS_FORM,
     STATUS_PROCESSO_BLOQUEADOS_TOTAL,
     STATUS_PROCESSO_SOMENTE_DOCUMENTOS,
     StatusProcesso,
 )
-
+from commons.shared.text_tools import format_brl_currency
 
 STATUS_BLOQUEADOS_TOTAL = set(STATUS_PROCESSO_BLOQUEADOS_TOTAL)
 
@@ -45,9 +44,11 @@ def validar_completude_recolhimento_impostos(processo):
 
     lista = ", ".join(str(ret_id) for ret_id in pendentes[:10])
     return [
-        "Para avançar o processo de recolhimento de impostos, todas as retenções devem possuir "
-        "DocumentoPagamentoImposto completo (relatório, guia e comprovante). "
-        f"Retenção(ões) pendente(s): {lista}."
+        (
+            "Para avançar o processo de recolhimento de impostos, todas as retenções devem possuir "
+            "DocumentoPagamentoImposto completo (relatório, guia e comprovante). "
+            f"Retenção(ões) pendente(s): {lista}."
+        )
     ]
 
 
@@ -182,9 +183,9 @@ def verificar_turnpike(processo, status_anterior, status_novo):
                     comp.valor_pago for comp in processo.comprovantes_pagamento.all()
                     if comp.valor_pago is not None
                 ),
-                Decimal("0"),
+                Decimal(0),
             )
-            valor_liquido = processo.valor_liquido or Decimal("0")
+            valor_liquido = processo.valor_liquido or Decimal(0)
             diferenca = abs(soma_comprovantes - valor_liquido)
             if diferenca > Decimal("0.01"):
                 erros.append(

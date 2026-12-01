@@ -2,20 +2,21 @@
 
 from django import forms
 from django.forms import inlineformset_factory
+
+from apps.cadastros.models import ContasBancarias
+from apps.pagamentos.domain_models import ContaFixa
 from apps.pagamentos.models import (
-    Processo,
-    DocumentoProcesso,
     ComprovanteDePagamento,
-    DocumentoOrcamentario,
-    Pendencia,
     Devolucao,
+    DocumentoOrcamentario,
+    DocumentoProcesso,
+    Pendencia,
+    Processo,
     StatusChoicesPendencias,
     TiposDePagamento,
 )
+from apps.pagamentos.validators import STATUS_BLOQUEADOS_FORM, validar_regras_processo
 from apps.retencoes.models import DadosContribuinte
-from apps.cadastros.models import ContasBancarias
-from apps.pagamentos.domain_models import ContaFixa
-from apps.pagamentos.validators import validar_regras_processo, STATUS_BLOQUEADOS_FORM
 
 SUPRIMENTO_DE_FUNDOS = 'SUPRIMENTO DE FUNDOS'
 

@@ -1,16 +1,18 @@
 """Funções auxiliares privadas do pagamentos de suprimentos."""
 
+from collections.abc import Mapping
 from datetime import datetime
-from typing import Any, Mapping
+from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 
-from commons.shared.text_tools import parse_brl_decimal
 from apps.pagamentos.domain_models import StatusChoicesProcesso
 from apps.pagamentos.services.processo_documentos import gerar_documentos_automaticos_processo
 from apps.suprimentos.models import DespesaSuprimento, StatusChoicesSuprimentoDeFundos
+from commons.shared.text_tools import parse_brl_decimal
+
 
 def _suprimento_encerrado(suprimento: Any) -> bool:
     """Indica se o suprimento está em status final de encerramento."""

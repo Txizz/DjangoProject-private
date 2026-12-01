@@ -9,7 +9,6 @@ from django.http import FileResponse, Http404, HttpResponse, HttpResponseForbidd
 from django.shortcuts import get_object_or_404
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
-from commons.shared.access_utils import user_is_entity_owner
 from apps.pagamentos.models import (
     AssinaturaEletronica,
     ComprovantePagamento,
@@ -26,7 +25,7 @@ from apps.verbas_indenizatorias.models import (
     DocumentoJeton,
     DocumentoReembolso,
 )
-
+from commons.shared.access_utils import user_is_entity_owner
 
 _TIPOS_DOCUMENTO_PROCESSO = frozenset(
     {"processo", "orcamentario", "comprovante_pagamento", "devolucao", "fiscal"}

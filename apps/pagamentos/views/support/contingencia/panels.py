@@ -5,8 +5,8 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from apps.pagamentos.filters import ContingenciaFilter
 from apps.pagamentos.domain_models import Contingencia
+from apps.pagamentos.filters import ContingenciaFilter
 from apps.pagamentos.views.shared import render_filtered_list
 
 
@@ -52,6 +52,6 @@ def add_contingencia_view(request: HttpRequest) -> HttpResponse:
 
 
 __all__ = [
-    "painel_contingencias_view",
     "add_contingencia_view",
+    "painel_contingencias_view",
 ]

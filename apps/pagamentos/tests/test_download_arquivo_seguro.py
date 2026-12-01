@@ -17,7 +17,7 @@ def documento(processo_factory, add_documento_processo):
 def _baixar(user, documento):
     client = Client()
     client.force_login(user)
-    return client.get(f"/documentos/secure/processo/{documento.id}/")
+    return client.get(f"/documentos/secure/processo/{documento.id}/", secure=True)
 
 
 @pytest.mark.django_db

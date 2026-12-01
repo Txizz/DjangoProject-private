@@ -6,13 +6,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, redirect
 
-from commons.shared.logging_gradients import log_critical, log_recoverable
+from apps.pagamentos.domain_models import AssinaturaEletronica as AssinaturaAutentique
+from apps.verbas_indenizatorias.models import Diaria
 from commons.shared.integracoes.autentique import (
     enviar_documento_para_assinatura,
     verificar_e_baixar_documento,
 )
-from apps.pagamentos.domain_models import AssinaturaEletronica as AssinaturaAutentique
-from apps.verbas_indenizatorias.models import Diaria
+from commons.shared.logging_gradients import log_critical, log_recoverable
 
 logger = logging.getLogger(__name__)
 
@@ -109,4 +109,4 @@ def reenviar_assinatura_view(request, diaria_id):
     return redirect("verbas_indenizatorias:diaria_detail", pk=diaria.id)
 
 
-__all__ = ["sincronizar_assinatura_view", "reenviar_assinatura_view"]
+__all__ = ["reenviar_assinatura_view", "sincronizar_assinatura_view"]

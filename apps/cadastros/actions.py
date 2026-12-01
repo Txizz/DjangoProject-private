@@ -1,5 +1,7 @@
 """Actions (POST-only) do domínio de credores."""
 
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, redirect
@@ -7,7 +9,6 @@ from django.views.decorators.http import require_POST
 
 from apps.cadastros.forms import CredorEditForm, CredorForm
 from apps.cadastros.models import Credor
-import logging
 
 logger = logging.getLogger(__name__)
 

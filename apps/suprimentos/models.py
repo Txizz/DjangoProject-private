@@ -4,18 +4,17 @@ Este módulo define modelos para controle de suprimentos de fundos, despesas, do
 """
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.signals import post_delete, pre_save
 from django.dispatch import receiver
 from simple_history.models import HistoricalRecords
-from django.core.validators import MinValueValidator
-from django.core.exceptions import ValidationError as DjangoValidationError
-from django.utils import timezone
 
 from commons.shared.file_validators import validar_arquivo_seguro
 from commons.shared.models import DocumentoBase
 from commons.shared.processo_guards import is_processo_selado as _is_processo_selado
-from commons.shared.storage_utils import caminho_documento, _delete_file
+from commons.shared.storage_utils import _delete_file, caminho_documento
 
 
 class SealedMutationQuerySet(models.QuerySet):

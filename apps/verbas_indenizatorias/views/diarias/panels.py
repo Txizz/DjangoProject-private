@@ -383,18 +383,18 @@ def download_template_diarias_xlsx(request):
 
 
 __all__ = [
-    'diarias_list_view',
-    'add_diaria_view',
     'add_diaria_assinada_view',
-    'gerenciar_diaria_view',
-    'vinculo_diaria_spoke_view',
-    'devolucao_diaria_spoke_view',
+    'add_diaria_view',
     'apostila_diaria_spoke_view',
     'cancelar_diaria_spoke_view',
-    'minha_prestacao_list_view',
+    'devolucao_diaria_spoke_view',
+    'diarias_list_view',
+    'download_template_diarias_xlsx',
+    'gerenciar_diaria_view',
     'gerenciar_prestacao_view',
+    'minha_prestacao_list_view',
     'painel_autorizacao_diarias_view',
     'painel_revisar_prestacoes_view',
     'revisar_prestacao_view',
-    'download_template_diarias_xlsx',
+    'vinculo_diaria_spoke_view',
 ]

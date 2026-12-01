@@ -193,8 +193,8 @@ def cancelar_suprimento_action(request: HttpRequest, pk: int) -> HttpResponse:
 
 __all__ = [
     "adicionar_despesa_action",
-    "fechar_suprimento_action",
-    "enviar_prestacao_suprimento_action",
     "aprovar_prestacao_suprimento_action",
     "cancelar_suprimento_action",
+    "enviar_prestacao_suprimento_action",
+    "fechar_suprimento_action",
 ]

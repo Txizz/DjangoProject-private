@@ -1,7 +1,6 @@
 """Helpers compartilhados da etapa de cadastro pré-pagamento."""
 
 import re
-from typing import Optional
 
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -20,7 +19,7 @@ def get_status_inicial(processo: Processo) -> str:
 def obter_contexto_edicao(
     request: HttpRequest,
     pk: int,
-) -> tuple[Processo, str, Optional[HttpResponse], bool]:
+) -> tuple[Processo, str, HttpResponse | None, bool]:
     """Carrega processo e aplica as regras de guarda compartilhadas da edição."""
     processo = get_object_or_404(Processo, id=pk)
     status_inicial = get_status_inicial(processo)
@@ -41,9 +40,7 @@ def processar_pdf_boleto(pdf_file):
         numeros = re.sub(r"\D", "", candidato)
 
         codigo_encontrado = None
-        if len(numeros) == 48 and numeros.startswith("8"):
-            codigo_encontrado = numeros
-        elif len(numeros) == 47:
+        if len(numeros) == 48 and numeros.startswith("8") or len(numeros) == 47:
             codigo_encontrado = numeros
         elif 47 < len(numeros) <= 55:
             codigo_encontrado = numeros[-47:]

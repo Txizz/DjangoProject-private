@@ -13,10 +13,9 @@ import logging
 from django.contrib.auth.decorators import permission_required
 from django.http import JsonResponse
 
-from commons.shared.text_tools import format_brl_amount
 from apps.pagamentos.domain_models import Processo
 from apps.pagamentos.views.helpers.audit_builders import get_detalhes_pagamento
-
+from commons.shared.text_tools import format_brl_amount
 
 logger = logging.getLogger(__name__)
 

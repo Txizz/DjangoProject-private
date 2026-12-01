@@ -1,16 +1,17 @@
 """Actions (POST-only) do domínio de diárias indenizatórias."""
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
-from django.views.decorators.http import require_POST
-from django.core.exceptions import ValidationError
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from apps.pagamentos.domain_models import Processo
 from apps.pagamentos.services.cancelamentos import cancelar_verba, extrair_dados_devolucao_do_post
@@ -19,8 +20,7 @@ from apps.verbas_indenizatorias.constants import (
     STATUS_VERBA_RASCUNHO,
     STATUS_VERBA_SOLICITADA,
 )
-from apps.verbas_indenizatorias.forms import ComprovanteDiariaFormSet, DiariaForm
-from apps.verbas_indenizatorias.forms import DiariaComSolicitacaoAssinadaForm
+from apps.verbas_indenizatorias.forms import ComprovanteDiariaFormSet, DiariaComSolicitacaoAssinadaForm, DiariaForm
 from apps.verbas_indenizatorias.models import Diaria, PrestacaoContasDiaria
 from apps.verbas_indenizatorias.services.documentos import (
     anexar_solicitacao_assinada_diaria,
@@ -28,15 +28,19 @@ from apps.verbas_indenizatorias.services.documentos import (
     gerar_e_anexar_scd_diaria,
     gerar_e_anexar_termo_prestacao_diaria,
 )
-from apps.verbas_indenizatorias.services.prestacao import aceitar_prestacao, encerrar_prestacao, obter_ou_criar_prestacao
+from apps.verbas_indenizatorias.services.prestacao import (
+    aceitar_prestacao,
+    encerrar_prestacao,
+    obter_ou_criar_prestacao,
+)
 from apps.verbas_indenizatorias.services.vinculos_diaria import (
     desvincular_diaria_do_processo,
     processo_em_pre_autorizacao,
     vincular_diaria_em_processo_existente,
 )
+
 from ..shared.documents import _validar_upload_documento
 from .access import _pode_acessar_prestacao, _pode_gerenciar_vinculo_diaria
-
 
 PRESTACAO_REVIEW_QUEUE_KEY = 'prestacoes_review_queue'
 

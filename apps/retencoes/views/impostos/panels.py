@@ -7,11 +7,11 @@ from django.contrib.auth.decorators import permission_required
 from django.db.models import Count, Sum
 from django.shortcuts import redirect, render
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
-from apps.retencoes.filters import RetencaoIndividualFilter, RetencaoNotaFilter, RetencaoProcessoFilter
-from apps.retencoes.models import DocumentoFiscal, DocumentoPagamentoImposto, RetencaoImposto
 from apps.pagamentos.domain_models import Processo
 from apps.pagamentos.views.shared import apply_filterset
+from apps.retencoes.filters import RetencaoIndividualFilter, RetencaoNotaFilter, RetencaoProcessoFilter
+from apps.retencoes.models import DocumentoFiscal, DocumentoPagamentoImposto, RetencaoImposto
+from commons.shared.query_tools import resolver_parametros_ordenacao
 
 DEFAULT_VIEW = "individual"
 VALID_VIEWS = {"individual", "nf", "processo"}
@@ -165,8 +165,8 @@ def revisar_agrupamento_retencoes_view(request):
     for retencao in retencoes:
         retencao.fonte_retentora_nome = _resolve_fonte_retentora_nome(retencao)
 
-    total_valor = sum((r.valor or Decimal("0")) for r in retencoes)
-    total_base = sum((r.rendimento_tributavel or Decimal("0")) for r in retencoes)
+    total_valor = sum((r.valor or Decimal(0)) for r in retencoes)
+    total_base = sum((r.rendimento_tributavel or Decimal(0)) for r in retencoes)
     qtd = len(retencoes)
 
     ids_inacessiveis = len(ids) - qtd

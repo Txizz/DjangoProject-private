@@ -3,16 +3,20 @@
 Este módulo implementa funções para geração e anexação de documentos PDF relacionados a verbas indenizatórias.
 """
 
+from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
+
+from apps.pagamentos.models import AssinaturaEletronica
+from apps.verbas_indenizatorias.models import (
+    DocumentoAuxilio,
+    DocumentoDiaria,
+    DocumentoJeton,
+    DocumentoReembolso,
+)
+from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
 from commons.shared.document_services import obter_ou_criar_tipo_documento, obter_proxima_ordem_documento
 from commons.shared.pdf_response import gerar_documento_bytes
 from commons.shared.signature_services import criar_assinatura_rascunho
-from django.core.files.base import ContentFile
-from django.core.exceptions import ValidationError
-from apps.pagamentos.models import AssinaturaEletronica
-from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
-from apps.verbas_indenizatorias.models import (
-    DocumentoDiaria, DocumentoReembolso, DocumentoJeton, DocumentoAuxilio,
-)
 
 
 def anexar_solicitacao_assinada_diaria(diaria, arquivo):

@@ -17,7 +17,6 @@ from commons.shared.file_validators import validar_arquivo_seguro
 from commons.shared.storage_utils import _delete_file
 
 
-
 class StatusProcesso(models.TextChoices):
     """Estados canônicos do fluxo de pagamento usados nas regras de domínio."""
     CANCELADO_ANULADO = "CANCELADO / ANULADO", "Cancelado / Anulado"

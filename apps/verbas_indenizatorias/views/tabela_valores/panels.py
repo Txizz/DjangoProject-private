@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from apps.pagamentos.views.shared import render_filtered_list
 from apps.verbas_indenizatorias.filters import TabelaValoresUnitariosFilter
 from apps.verbas_indenizatorias.models import Tabela_Valores_Unitarios_Verbas_Indenizatorias
+
 from .forms import TabelaValoresUnitariosForm
 
 

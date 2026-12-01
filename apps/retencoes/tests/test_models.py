@@ -1,17 +1,15 @@
 """Testes para os modelos de domínio do módulo de retenções."""
 
+from datetime import date
 from decimal import Decimal
-from datetime import date, timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 
 from apps.retencoes.models import (
     DocumentoFiscal,
-    RetencaoImposto,
     LiquidacaoDocumentoFiscal,
-    DadosContribuinte,
-    CodigosImposto,
 )
 
 
@@ -34,7 +32,7 @@ class TestDocumentoFiscalModel:
 
     def test_validacao_valor_liquido_maior_que_bruto(self, documento_fiscal_factory):
         """Valor líquido não pode ser maior que valor bruto."""
-        with pytest.raises(ValidationError) as exc_info:
+        with pytest.raises(ValidationError):
             doc = documento_fiscal_factory(
                 valor_bruto=Decimal("100.00"),
                 valor_liquido=Decimal("150.00"),
@@ -45,14 +43,20 @@ class TestDocumentoFiscalModel:
         # Se falhou no create, é porque clean() foi chamado
 
     def test_validacao_valor_bruto_minimo(self, documento_fiscal_factory):
-        """Valor bruto deve ser >= 0.01."""
-        with pytest.raises(ValidationError):
-            documento_fiscal_factory(valor_bruto=Decimal("0.00"))
+        """Valor bruto deve ser >= 0.01 (validado em full_clean/formulários)."""
+        doc = documento_fiscal_factory()
+        doc.valor_bruto = Decimal("0.00")
+        with pytest.raises(ValidationError) as exc_info:
+            doc.full_clean()
+        assert "valor_bruto" in exc_info.value.message_dict
 
     def test_validacao_valor_liquido_nao_negativo(self, documento_fiscal_factory):
-        """Valor líquido não pode ser negativo."""
-        with pytest.raises(ValidationError):
-            documento_fiscal_factory(valor_liquido=Decimal("-10.00"))
+        """Valor líquido não pode ser negativo (validado em full_clean/formulários)."""
+        doc = documento_fiscal_factory()
+        doc.valor_liquido = Decimal("-10.00")
+        with pytest.raises(ValidationError) as exc_info:
+            doc.full_clean()
+        assert "valor_liquido" in exc_info.value.message_dict
 
     def test_liquidacao_criada_automaticamente(self, documento_fiscal_factory):
         """Save deve criar registro de LiquidacaoDocumentoFiscal automaticamente."""
@@ -88,14 +92,16 @@ class TestDocumentoFiscalModel:
             processo=processo,
             numero_nota="NF-001",
         )
+        DocumentoFiscal.objects.filter(pk=doc1.pk).update(serie_nota_fiscal="1")
 
-        # Tentar criar outra com mesmo número em mesmo processo
-        with pytest.raises(Exception):  # IntegrityError esperado
+        # Mesmo número e série no mesmo processo viola a constraint.
+        with pytest.raises(IntegrityError), transaction.atomic():
             DocumentoFiscal.objects.create(
                 processo=processo,
                 nome_emitente=doc1.nome_emitente,
                 cnpj_emitente=doc1.cnpj_emitente,
                 numero_nota_fiscal="NF-001",
+                serie_nota_fiscal="1",
                 data_emissao=date.today(),
                 valor_bruto=Decimal("100.00"),
                 valor_liquido=Decimal("100.00"),
@@ -103,7 +109,10 @@ class TestDocumentoFiscalModel:
 
     def test_campo_isenção(self, documento_fiscal_factory):
         """Deve permitir marcar como isento/imune."""
-        doc = documento_fiscal_factory(is_rendimento_isento=True)
+        doc = documento_fiscal_factory()
+        doc.is_rendimento_isento = True
+        doc.save()
+        doc.refresh_from_db()
         assert doc.is_rendimento_isento is True
 
     def test_tipos_isenção_choices(self, documento_fiscal_factory):
@@ -156,20 +165,26 @@ class TestRetencaoImpostoModel:
 
     def test_valor_retido_nao_negativo(self, retencao_imposto_factory):
         """Valor retido deve ser >= 0."""
-        with pytest.raises(ValidationError):
-            retencao_imposto_factory(valor=Decimal("-50.00"))
+        retencao = retencao_imposto_factory()
+        retencao.valor = Decimal("-50.00")
+        with pytest.raises(ValidationError) as exc_info:
+            retencao.full_clean()
+        assert "valor" in exc_info.value.message_dict
 
     def test_rendimento_tributavel_nao_negativo(self, retencao_imposto_factory):
         """Rendimento tributável deve ser >= 0."""
-        with pytest.raises(ValidationError):
-            retencao_imposto_factory(rendimento_tributavel=Decimal("-100.00"))
+        retencao = retencao_imposto_factory()
+        retencao.rendimento_tributavel = Decimal("-100.00")
+        with pytest.raises(ValidationError) as exc_info:
+            retencao.full_clean()
+        assert "rendimento_tributavel" in exc_info.value.message_dict
 
     def test_str_representation(self, retencao_imposto_factory, codigo_imposto_factory):
         """__str__ deve retornar código e valor."""
         codigo = codigo_imposto_factory(codigo="IRRF")
         retencao = retencao_imposto_factory(codigo=codigo, valor=Decimal("250.50"))
 
-        expected = f"IRRF - R$ 250.50"
+        expected = "IRRF - R$ 250.50"
         assert str(retencao) == expected
 
 
@@ -226,7 +241,7 @@ class TestLiquidacaoDocumentoFiscalModel:
 
     def test_create_liquidacao(self, documento_fiscal_factory, user_factory):
         """Deve criar liquidação vinculada a documento fiscal."""
-        user = user_factory()
+        user_factory()
         doc = documento_fiscal_factory()
 
         # Documento fiscal cria liquidação automaticamente

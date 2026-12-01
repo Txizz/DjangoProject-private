@@ -9,6 +9,7 @@ from django.db import OperationalError, ProgrammingError
 from django.shortcuts import render
 
 from commons.shared.text_tools import normalize_choice
+
 from ..helpers import _aplicar_filtros_historico
 
 

@@ -2,17 +2,18 @@
 
 from typing import Any
 
-from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from apps.suprimentos.models import PrestacaoContasSuprimento, SuprimentoDeFundos
-from apps.suprimentos.filters import PrestacaoSuprimentoReviewFilter, SuprimentoPainelFilter
 from apps.pagamentos.views.shared import render_filtered_list
-from ..helpers import _pode_acessar_suprimento, _suprimento_encerrado
+from apps.suprimentos.filters import PrestacaoSuprimentoReviewFilter, SuprimentoPainelFilter
 from apps.suprimentos.forms import DespesaSuprimentoForm, EnviarPrestacaoSuprimentoForm
+from apps.suprimentos.models import PrestacaoContasSuprimento, SuprimentoDeFundos
+
+from ..helpers import _pode_acessar_suprimento, _suprimento_encerrado
 
 
 @require_GET
@@ -173,10 +174,10 @@ def revisar_prestacao_suprimento_view(request: HttpRequest, pk: int) -> HttpResp
 
 
 __all__ = [
-    "painel_suprimentos_view",
-    "gerenciar_suprimento_view",
-    "cancelar_suprimento_spoke_view",
     "adicionar_despesa_view",
-    "revisar_prestacoes_suprimento_view",
+    "cancelar_suprimento_spoke_view",
+    "gerenciar_suprimento_view",
+    "painel_suprimentos_view",
     "revisar_prestacao_suprimento_view",
+    "revisar_prestacoes_suprimento_view",
 ]

@@ -4,9 +4,10 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, render
 
 from apps.pagamentos.views.shared import render_filtered_list
+from apps.verbas_indenizatorias.filters import ReembolsoFilter
 from apps.verbas_indenizatorias.forms import ReembolsoForm
 from apps.verbas_indenizatorias.models import ReembolsoCombustivel
-from apps.verbas_indenizatorias.filters import ReembolsoFilter
+
 from ..shared.registry import _get_tipos_documento_verbas
 
 

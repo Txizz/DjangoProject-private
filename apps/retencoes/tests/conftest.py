@@ -1,27 +1,26 @@
 """Fixtures compartilhadas para testes de retenções."""
 
 import uuid
+from datetime import date
 from decimal import Decimal
-from datetime import date, timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
 
 from apps.cadastros.models import Credor
 from apps.pagamentos.domain_models import (
+    FormasDePagamento,
     Processo,
     ProcessoStatus,
     StatusChoicesProcesso,
-    FormasDePagamento,
     TiposDePagamento,
 )
 from apps.retencoes.models import (
-    DadosContribuinte,
     CodigosImposto,
-    StatusChoicesRetencoes,
+    DadosContribuinte,
     DocumentoFiscal,
-    LiquidacaoDocumentoFiscal,
     RetencaoImposto,
+    StatusChoicesRetencoes,
 )
 
 

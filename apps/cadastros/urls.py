@@ -3,8 +3,8 @@
 from django.urls import path
 
 from apps.cadastros import actions as credor_actions
-from apps.cadastros import panels as credor_panels
 from apps.cadastros import imports as credores_import_views
+from apps.cadastros import panels as credor_panels
 
 app_name = 'cadastros'
 

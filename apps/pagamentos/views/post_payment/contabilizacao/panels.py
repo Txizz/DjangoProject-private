@@ -4,9 +4,9 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
-from apps.pagamentos.forms import PendenciaForm
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
+from apps.pagamentos.forms import PendenciaForm
+from commons.shared.query_tools import resolver_parametros_ordenacao
 
 
 @require_GET

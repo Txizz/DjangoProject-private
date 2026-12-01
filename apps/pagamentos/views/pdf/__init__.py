@@ -4,10 +4,10 @@ from django.contrib.auth.decorators import permission_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
-from commons.shared.pdf_response import gerar_documento_bytes, montar_resposta_pdf
 from apps.pagamentos.domain_models import Processo
 from apps.pagamentos.pdf_generators import FLUXO_DOCUMENT_REGISTRY
 from apps.pagamentos.services.processo_documentos import gerar_pdf_consolidado_processo
+from commons.shared.pdf_response import gerar_documento_bytes, montar_resposta_pdf
 
 
 def _render_fluxo_pdf(doc_type, processo, nome_arquivo, **kwargs):
@@ -47,7 +47,7 @@ def gerar_parecer_conselho_view(request, pk):
 
 
 __all__ = [
-    "visualizar_pdf_processo",
     "gerar_autorizacao_pagamento_view",
     "gerar_parecer_conselho_view",
+    "visualizar_pdf_processo",
 ]

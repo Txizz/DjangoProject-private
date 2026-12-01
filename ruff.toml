@@ -1,0 +1,22 @@
+# Configuração do Ruff usada pelo CI (versão fixada em .github/workflows/deploy.yml).
+target-version = "py312"
+line-length = 120
+
+extend-exclude = [
+    "**/migrations/**",
+    # Scripts avulsos de manutenção, fora da aplicação.
+    "fix_all.py",
+    "fix_namespaces.py",
+    "map_urls.py",
+]
+
+[lint]
+ignore = [
+    "RUF012",  # Atributos de classe mutáveis: padrão do Django (Meta, fields, list_display...).
+    "N999",    # Nome do pacote do projeto "DjangoProject" é herdado do startproject.
+    "BLE001",  # except Exception intencional em views que precisam responder ao usuário.
+    "SIM102",  # ifs aninhados mantidos quando deixam a regra de negócio mais legível.
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["B017"]

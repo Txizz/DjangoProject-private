@@ -9,9 +9,9 @@ from apps.pagamentos.forms import (
 )
 
 __all__ = [
-    "ProcessoForm",
-    "ProcessoCapaEdicaoForm",
     "DocumentoFormSet",
     "DocumentoOrcamentarioFormSet",
     "PendenciaFormSet",
+    "ProcessoCapaEdicaoForm",
+    "ProcessoForm",
 ]

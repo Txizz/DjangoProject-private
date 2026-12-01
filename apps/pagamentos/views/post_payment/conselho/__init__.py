@@ -6,8 +6,8 @@ from .pdf import *
 from .reviews import *
 
 __all__ = [
-    "painel_conselho_view",
-    "conselho_processo_view",
     "aprovar_conselho_action",
+    "conselho_processo_view",
+    "painel_conselho_view",
     "recusar_conselho_action",
 ]

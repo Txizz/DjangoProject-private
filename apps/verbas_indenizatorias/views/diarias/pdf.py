@@ -4,10 +4,10 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
-from commons.shared.pdf_tools import gerar_documento_pdf
-from commons.shared.pdf_response import montar_resposta_pdf
 from apps.verbas_indenizatorias.models import Diaria
 from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
+from commons.shared.pdf_response import montar_resposta_pdf
+from commons.shared.pdf_tools import gerar_documento_pdf
 
 
 @permission_required("verbas_indenizatorias.pode_gerenciar_diarias", raise_exception=True)

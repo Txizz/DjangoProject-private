@@ -6,7 +6,6 @@ import unicodedata
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -70,7 +69,7 @@ def format_brl_currency(value, empty_value="-"):
         return empty_value
 
     int_part, dec_part = f"{abs(parsed_value):.2f}".split(".")
-    int_formatted = "{:,}".format(int(int_part)).replace(",", ".")
+    int_formatted = f"{int(int_part):,}".replace(",", ".")
     signal = "-" if parsed_value < 0 else ""
     return f"R$ {signal}{int_formatted},{dec_part}"
 

@@ -2,8 +2,8 @@
 
 import io
 import uuid
-from decimal import Decimal
 from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -12,18 +12,18 @@ from pypdf import PdfWriter
 
 from apps.cadastros.models import Credor
 from apps.pagamentos.domain_models import (
+    FormasDePagamento,
     Processo,
     ProcessoStatus,
     StatusChoicesProcesso,
-    FormasDePagamento,
     TiposDePagamento,
 )
 from apps.suprimentos.models import (
-    SuprimentoDeFundos,
     DespesaSuprimento,
-    StatusChoicesSuprimentoDeFundos,
     DocumentoSuprimentoDeFundos,
     PrestacaoContasSuprimento,
+    StatusChoicesSuprimentoDeFundos,
+    SuprimentoDeFundos,
 )
 
 

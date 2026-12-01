@@ -1,34 +1,30 @@
 """Views de suporte ao desenvolvimento: geração de dados fictícios, PDFs de teste e inspeção de RBAC."""
 
-import csv
 import io
 import logging
 import random
-from pathlib import Path
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 from unittest.mock import MagicMock
 
-from faker import Faker
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group, Permission
 from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.base import ContentFile
-from django.http import HttpResponse
-from django.http import JsonResponse
+from django.db import IntegrityError
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
-from django.db import IntegrityError
+from faker import Faker
 
 from apps.cadastros.imports import (
     download_template_csv_credores,
     painel_importacao_view,
 )
 from apps.cadastros.models import CargosFuncoes, ContasBancarias, Credor
-from apps.retencoes.models import CodigosImposto, DocumentoFiscal, RetencaoImposto, StatusChoicesRetencoes
-from apps.retencoes.models import LiquidacaoDocumentoFiscal
 from apps.pagamentos.domain_models import (
     Boleto_Bancario,
     DocumentoOrcamentario,
@@ -40,12 +36,19 @@ from apps.pagamentos.domain_models import (
     TiposDePagamento,
 )
 from apps.pagamentos.imports import download_template_csv_contas
-from commons.shared.text_tools import format_brl_currency
-from commons.shared.pdf_tools import gerar_documento_pdf
 from apps.pagamentos.pdf_generators import FLUXO_DOCUMENT_REGISTRY
+from apps.retencoes.models import (
+    CodigosImposto,
+    DocumentoFiscal,
+    LiquidacaoDocumentoFiscal,
+    RetencaoImposto,
+    StatusChoicesRetencoes,
+)
 from apps.suprimentos.pdf_generators import SUPRIMENTOS_DOCUMENT_REGISTRY
 from apps.verbas_indenizatorias.models import Diaria, MeiosDeTransporte, StatusChoicesVerbasIndenizatorias
 from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
+from commons.shared.pdf_tools import gerar_documento_pdf
+from commons.shared.text_tools import format_brl_currency
 
 logger = logging.getLogger(__name__)
 
@@ -414,7 +417,7 @@ def _create_fake_documentos_fiscais(n, processos):
             valor_bruto = Decimal("100.00")
 
         retencao_pct = Decimal(str(round(random.uniform(0, 0.10), 4)))
-        valor_liquido = (valor_bruto * (Decimal("1") - retencao_pct)).quantize(Decimal("0.01"))
+        valor_liquido = (valor_bruto * (Decimal(1) - retencao_pct)).quantize(Decimal("0.01"))
         if valor_liquido <= 0:
             valor_liquido = Decimal("0.01")
 
@@ -1039,13 +1042,13 @@ def gerar_pdf_fake_view(request, doc_type):
 
 
 __all__ = [
-    "painel_importacao_view",
-    "download_template_csv_credores",
+    "api_permissoes_dev_view",
     "download_template_csv_contas",
+    "download_template_csv_credores",
     "gerar_dados_fake_view",
     "gerar_dummy_pdf_view",
-    "painel_teste_pdfs",
-    "painel_permissoes_dev_view",
-    "api_permissoes_dev_view",
     "gerar_pdf_fake_view",
+    "painel_importacao_view",
+    "painel_permissoes_dev_view",
+    "painel_teste_pdfs",
 ]

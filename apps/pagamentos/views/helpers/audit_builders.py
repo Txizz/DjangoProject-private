@@ -293,12 +293,12 @@ def _get_unified_history(pk):
 
 __all__ = [
     "_aplicar_filtros_historico",
-    "_serializar_documentos_processo_auditoria",
-    "_serializar_pendencias_processo_auditoria",
-    "_serializar_retencoes_processo_auditoria",
-    "_serializar_processo_base",
+    "_build_history_record",
     "_build_payload_documentos_processo_auditoria",
     "_build_payload_processo_detalhes",
-    "_build_history_record",
     "_get_unified_history",
+    "_serializar_documentos_processo_auditoria",
+    "_serializar_pendencias_processo_auditoria",
+    "_serializar_processo_base",
+    "_serializar_retencoes_processo_auditoria",
 ]

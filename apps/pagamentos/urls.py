@@ -13,12 +13,12 @@ from apps.pagamentos.views.payment.autorizacao import (
 from apps.pagamentos.views.payment.autorizacao import (
     panels as payment_autorizacao_panels,
 )
-from apps.pagamentos.views.payment.contas_a_pagar import (
-    actions as payment_contas_actions,
-)
 from apps.pagamentos.views.payment.comprovantes import actions as payment_comprovantes_actions
 from apps.pagamentos.views.payment.comprovantes import apis as payment_comprovantes_apis
 from apps.pagamentos.views.payment.comprovantes import panels as payment_comprovantes_panels
+from apps.pagamentos.views.payment.contas_a_pagar import (
+    actions as payment_contas_actions,
+)
 from apps.pagamentos.views.payment.contas_a_pagar import apis as payment_contas_apis
 from apps.pagamentos.views.payment.contas_a_pagar import panels as payment_contas_panels
 from apps.pagamentos.views.payment.lancamento import (

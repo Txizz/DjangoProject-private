@@ -4,25 +4,21 @@ Este módulo define filtros para pesquisa e listagem de processos, documentos e 
 """
 
 import django_filters
+
 from apps.pagamentos.models import (
-    Processo,
-    Pendencia,
+    STATUS_CONTINGENCIA,
     Contingencia,
     Devolucao,
+    Pendencia,
+    Processo,
     TiposDePagamento,
-    StatusChoicesProcesso,
-    STATUS_CONTINGENCIA,
 )
-
 from commons.shared.filters import (
     BaseStyledFilterSet,
     date_range_filter,
-    month_filter,
-    year_filter,
     icontains_filter,
-    exact_text_filter,
-    boolean_filter,
 )
+
 
 class ProcessoFilter(BaseStyledFilterSet):
     """Filtro completo para listagem de processos de pagamento."""

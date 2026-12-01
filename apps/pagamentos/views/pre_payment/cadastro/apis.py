@@ -1,16 +1,10 @@
 """Endpoints API da etapa de cadastro pré-pagamento."""
 
-import json
 import logging
-from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import permission_required
-from django.db import DatabaseError, transaction
-from django.db.models import Sum
+from django.db import DatabaseError
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
-from django.views.decorators.http import require_POST
 from pypdf.errors import PdfReadError
 
 from .actions import (
@@ -23,21 +17,10 @@ from .helpers import processar_pdf_boleto
 
 logger = logging.getLogger(__name__)
 
-from django.contrib.auth.models import User
-from django.contrib.contenttypes.models import ContentType
 
-from apps.cadastros.models import Credor
 from apps.pagamentos.domain_models import (
-    Boleto_Bancario,
-    Pendencia,
-    Processo,
-    StatusChoicesPendencias,
     TiposDeDocumento,
-    TiposDePendencias,
 )
-from apps.retencoes.models import DocumentoFiscal, RetencaoImposto
-
-from .actions import _status_bloqueia_gestao_fiscal
 
 
 @permission_required("pagamentos.pode_editar_processos_pagamento", raise_exception=True)
@@ -132,8 +115,8 @@ def api_extrair_codigos_barras_upload(request):
 
 
 __all__ = [
-    "api_tipos_documento_por_pagamento",
     "api_extrair_codigos_barras_upload",
-    "api_toggle_documento_fiscal",
     "api_salvar_nota_fiscal",
+    "api_tipos_documento_por_pagamento",
+    "api_toggle_documento_fiscal",
 ]

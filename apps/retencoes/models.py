@@ -1,13 +1,14 @@
 """Modelos fiscais: notas, retenções e comprovantes de pagamento."""
 
 import logging
-from django.db import models
 from datetime import date
+
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
+from django.db import models
 from django.db.models.signals import post_delete, pre_save
 from django.dispatch import receiver
 from simple_history.models import HistoricalRecords
@@ -15,7 +16,6 @@ from simple_history.models import HistoricalRecords
 from commons.shared.field_validators import validar_cpf_cnpj
 from commons.shared.file_validators import validar_arquivo_seguro
 from commons.shared.storage_utils import _delete_file
-
 
 logger = logging.getLogger(__name__)
 

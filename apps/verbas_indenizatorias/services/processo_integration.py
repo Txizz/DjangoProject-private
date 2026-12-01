@@ -2,7 +2,6 @@
 
 import logging
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -10,11 +9,11 @@ def criar_processo_e_vincular_verbas(itens, tipo_verba, credor_obj, usuario=None
     """Cria processo de agrupamento e vincula lote de verbas em transação atômica."""
     from django.db import transaction
 
-    from commons.shared.signature_services import criar_assinatura_rascunho
     from apps.pagamentos.models import AssinaturaEletronica, Processo, StatusOpcoesProcesso, TiposPagamento
-    from commons.shared.pdf_response import gerar_documento_bytes
     from apps.verbas_indenizatorias.models import Diaria
     from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
+    from commons.shared.pdf_response import gerar_documento_bytes
+    from commons.shared.signature_services import criar_assinatura_rascunho
 
     total = sum(item.valor_total for item in itens if item.valor_total)
     status_padrao, _ = StatusOpcoesProcesso.objects.get_or_create(

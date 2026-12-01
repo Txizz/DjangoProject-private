@@ -38,7 +38,7 @@ def aplicar_filtro_por_opcao(queryset, opcao, mapa_filtros):
 
 
 __all__ = [
-    "resolver_parametros_ordenacao",
-    "obter_campo_ordenacao",
     "aplicar_filtro_por_opcao",
+    "obter_campo_ordenacao",
+    "resolver_parametros_ordenacao",
 ]

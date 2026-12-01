@@ -9,7 +9,6 @@ from django.views.decorators.http import require_POST
 
 from apps.pagamentos.domain_models import Pendencia, StatusChoicesPendencias
 
-
 PENDENCIA_ACAO_STATUS = {
     "resolver": "RESOLVIDO",
     "excluir": "EXCLUÍDO",

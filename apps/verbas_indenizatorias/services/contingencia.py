@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.verbas_indenizatorias.models import ContingenciaDiaria, _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA
+from apps.verbas_indenizatorias.models import _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA, ContingenciaDiaria
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +117,7 @@ def rejeitar_contingencia_diaria(contingencia, aprovador, parecer=""):
 
 
 __all__ = [
-    "criar_contingencia_diaria",
     "aprovar_contingencia_diaria",
+    "criar_contingencia_diaria",
     "rejeitar_contingencia_diaria",
 ]

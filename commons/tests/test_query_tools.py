@@ -2,8 +2,6 @@
 
 from unittest.mock import MagicMock
 
-import pytest
-
 from commons.shared.query_tools import (
     aplicar_filtro_por_opcao,
     obter_campo_ordenacao,
@@ -80,14 +78,14 @@ def test_filtro_por_kwargs():
     qs = MagicMock()
     qs.filter.return_value = qs
     mapa = {"pago": {"status__opcao_status": "PAGO"}}
-    resultado = aplicar_filtro_por_opcao(qs, "pago", mapa)
+    aplicar_filtro_por_opcao(qs, "pago", mapa)
     qs.filter.assert_called_once_with(status__opcao_status="PAGO")
 
 
 def test_filtro_por_callable():
     qs = MagicMock()
     mapa = {"grandes": lambda q: q.filter(valor_bruto__gte=1000)}
-    resultado = aplicar_filtro_por_opcao(qs, "grandes", mapa)
+    aplicar_filtro_por_opcao(qs, "grandes", mapa)
     qs.filter.assert_called_once_with(valor_bruto__gte=1000)
 
 

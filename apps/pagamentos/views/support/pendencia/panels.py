@@ -4,8 +4,8 @@ from django.contrib.auth.decorators import permission_required
 from django.http import HttpRequest, HttpResponse
 from django.views.decorators.http import require_GET
 
-from apps.pagamentos.filters import PendenciaFilter
 from apps.pagamentos.domain_models import Pendencia
+from apps.pagamentos.filters import PendenciaFilter
 from apps.pagamentos.views.shared import render_filtered_list
 
 

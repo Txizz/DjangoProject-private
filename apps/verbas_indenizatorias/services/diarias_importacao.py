@@ -4,12 +4,13 @@ from datetime import date, datetime
 from decimal import Decimal
 from io import BytesIO
 
-from commons.shared.csv_import_utils import build_csv_dict_reader
+from django.utils import timezone
 
 from apps.cadastros.models import Credor
 from apps.verbas_indenizatorias.constants import STATUS_VERBA_APROVADA, STATUS_VERBA_SOLICITADA
 from apps.verbas_indenizatorias.models import Diaria
 from apps.verbas_indenizatorias.services.documentos import gerar_e_anexar_pcd_diaria
+from commons.shared.csv_import_utils import build_csv_dict_reader
 
 try:
     from openpyxl import load_workbook
@@ -147,9 +148,9 @@ def _parse_diaria_row(row, line_num):
     if raw_solicitacao:
         data_solicitacao = _parse_data(raw_solicitacao, line_num, "DATA_SOLICITACAO")
         if not data_solicitacao:
-            data_solicitacao = datetime.today().date()
+            data_solicitacao = timezone.localdate()
     else:
-        data_solicitacao = datetime.today().date()
+        data_solicitacao = timezone.localdate()
 
     if data_retorno < data_saida:
         raise DiariaCsvValidationError(
@@ -227,7 +228,7 @@ def confirmar_diarias_lote_com_modo(preview_items, usuario, solicitacao_assinada
 
 __all__ = [
     "DiariaCsvValidationError",
-    "preview_diarias_lote",
     "confirmar_diarias_lote",
     "confirmar_diarias_lote_com_modo",
+    "preview_diarias_lote",
 ]

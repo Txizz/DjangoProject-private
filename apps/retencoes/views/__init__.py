@@ -1,13 +1,13 @@
 """Views fiscais: retenções de impostos e EFD-REINF."""
 
-from .impostos import painel_impostos_view, agrupar_retencoes_action
-from .reinf.panels import painel_reinf_view
+from .impostos import agrupar_retencoes_action, painel_impostos_view
 from .reinf.actions import gerar_lote_reinf_action, transmitir_lote_reinf_action
+from .reinf.panels import painel_reinf_view
 
 __all__ = [
-    "painel_impostos_view",
     "agrupar_retencoes_action",
-    "painel_reinf_view",
     "gerar_lote_reinf_action",
+    "painel_impostos_view",
+    "painel_reinf_view",
     "transmitir_lote_reinf_action",
 ]

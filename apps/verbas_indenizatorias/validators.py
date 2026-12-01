@@ -40,10 +40,10 @@ def verificar_turnpike_diaria(diaria, status_anterior, novo_status_str):
         if status_anterior_upper in transicoes_validas and novo_status_upper not in transicoes_validas[status_anterior_upper]:
             permitidas = ', '.join(transicoes_validas.get(status_anterior_upper, [])) or 'nenhuma'
             erros.append(
-                (
+                
                     f"Transição inválida de '{status_anterior_upper}' para '{novo_status_upper}'. "
                     f"Transições permitidas: {permitidas}."
-                )
+                
             )
 
     return erros

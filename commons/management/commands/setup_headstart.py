@@ -6,8 +6,7 @@ from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.pagamentos.domain_models import FormasDePagamento, Processo, TiposDeDocumento, TiposDePagamento
-
+from apps.pagamentos.domain_models import FormasDePagamento, TiposDeDocumento, TiposDePagamento
 
 FORMAS_PAGAMENTO_CANONICAS = [
     "GERENCIADOR/BOLETO BANCÁRIO",

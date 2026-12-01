@@ -1,9 +1,9 @@
 """Views de pendencias: paineis (GET) e acoes (POST)."""
 
-from .panels import *
 from .actions import *
+from .panels import *
 
 __all__ = [
-    "painel_pendencias_view",
     "atualizar_pendencias_lote_action",
+    "painel_pendencias_view",
 ]

@@ -12,6 +12,7 @@ from django.urls import reverse
 from apps.pagamentos.forms import PendenciaFormSet, ProcessoForm
 from apps.pagamentos.models import TiposDePagamento
 from apps.verbas_indenizatorias.models import AuxilioRepresentacao, Diaria, Jeton, ReembolsoCombustivel
+
 from ..shared.registry import _get_tipos_documento_verbas
 
 logger = logging.getLogger(__name__)

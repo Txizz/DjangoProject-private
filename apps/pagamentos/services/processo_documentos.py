@@ -3,16 +3,17 @@
 import logging
 from pathlib import PurePosixPath
 
-from commons.shared.document_services import obter_ou_criar_tipo_documento, obter_proxima_ordem_documento
-from commons.shared.pdf_tools import PdfMergeError, mesclar_pdfs_em_memoria
-from commons.shared.pdf_response import gerar_documento_bytes
-from commons.shared.storage_utils import _safe_filename
 from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from apps.pagamentos.pdf_generators import FLUXO_DOCUMENT_REGISTRY
+
 from apps.pagamentos.domain_models.processos import ProcessoStatus
+from apps.pagamentos.pdf_generators import FLUXO_DOCUMENT_REGISTRY
 from apps.pagamentos.services.integracoes.processo_relacionados import gerar_documentos_relacionados_por_transicao
+from commons.shared.document_services import obter_ou_criar_tipo_documento, obter_proxima_ordem_documento
+from commons.shared.pdf_response import gerar_documento_bytes
+from commons.shared.pdf_tools import PdfMergeError, mesclar_pdfs_em_memoria
+from commons.shared.storage_utils import _safe_filename
 
 logger = logging.getLogger(__name__)
 
@@ -136,6 +137,6 @@ def gerar_documentos_automaticos_processo(processo, status_anterior, novo_status
                 "TERMO DE AUDITORIA",
             )
         gerar_documentos_relacionados_por_transicao(processo, status_anterior, novo_status)
-    except Exception as exc:
+    except Exception:
         logger.exception("Erro ao gerar documentos automáticos para o processo %s", processo.id)
         raise

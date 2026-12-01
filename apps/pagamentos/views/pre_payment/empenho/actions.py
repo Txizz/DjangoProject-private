@@ -11,8 +11,8 @@ from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
-from ..helpers import _registrar_empenho_e_anexar_siscac
 
+from ..helpers import _registrar_empenho_e_anexar_siscac
 
 logger = logging.getLogger(__name__)
 

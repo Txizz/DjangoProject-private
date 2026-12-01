@@ -4,9 +4,9 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, render
 
 from apps.pagamentos.views.shared import render_filtered_list
+from apps.verbas_indenizatorias.filters import JetonFilter
 from apps.verbas_indenizatorias.forms import JetonForm
 from apps.verbas_indenizatorias.models import Jeton
-from apps.verbas_indenizatorias.filters import JetonFilter
 
 
 @permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)

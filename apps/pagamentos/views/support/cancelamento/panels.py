@@ -5,7 +5,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from apps.pagamentos.domain_models import Processo, STATUS_PROCESSO_PAGOS_E_POSTERIORES
+from apps.pagamentos.domain_models import STATUS_PROCESSO_PAGOS_E_POSTERIORES, Processo
 
 
 @require_GET

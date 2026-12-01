@@ -3,15 +3,14 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from commons.shared.text_tools import parse_brl_decimal
-
 from apps.pagamentos.domain_models import (
+    STATUS_PROCESSO_PAGOS_E_POSTERIORES,
     CancelamentoProcessual,
     DevolucaoProcessual,
-    STATUS_PROCESSO_PAGOS_E_POSTERIORES,
     StatusChoicesProcesso,
     StatusProcesso,
 )
+from commons.shared.text_tools import parse_brl_decimal
 
 
 def _status_processo(processo) -> str:

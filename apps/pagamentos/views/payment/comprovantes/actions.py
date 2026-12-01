@@ -5,16 +5,17 @@ import logging
 logger = logging.getLogger(__name__)
 
 import json
+
+from django.contrib.auth.decorators import permission_required
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
-from django.core.files.base import ContentFile
-from django.core.files.storage import default_storage
-from django.core.exceptions import ValidationError
 from django.views.decorators.http import require_POST
-from django.contrib.auth.decorators import permission_required
-from apps.pagamentos.domain_models.documentos import ComprovanteDePagamento
+
 from apps.pagamentos.domain_models import DocumentoProcesso, Processo, ProcessoStatus, TiposDeDocumento
+from apps.pagamentos.domain_models.documentos import ComprovanteDePagamento
 
 __all__ = []
 

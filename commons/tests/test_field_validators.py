@@ -5,7 +5,6 @@ from django.core.exceptions import ValidationError
 
 from commons.shared.field_validators import validar_cpf_cnpj
 
-
 # --- CPF válido ---
 
 def test_valida_cpf_com_formatacao():

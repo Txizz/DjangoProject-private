@@ -7,7 +7,6 @@ import csv
 import io
 import logging
 
-
 logger = logging.getLogger(__name__)
 
 def decode_csv_file(csv_file, encodings, error_message):
