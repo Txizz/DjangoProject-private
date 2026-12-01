@@ -35,13 +35,13 @@ fi
 # Install development dependencies (pytest, black, etc.)
 echo "🧪 Installing development dependencies..."
 pip install \
-  pytest>=7.0.0 \
-  pytest-django>=4.5.0 \
-  pytest-cov>=4.0.0 \
-  black>=23.0.0 \
-  ruff>=0.1.0 \
-  ipython>=8.0.0 \
-  django-extensions>=3.2.0
+  "pytest>=7.0.0" \
+  "pytest-django>=4.5.0" \
+  "pytest-cov>=4.0.0" \
+  "black>=23.0.0" \
+  "ruff>=0.1.0" \
+  "ipython>=8.0.0" \
+  "django-extensions>=3.2.0"
 
 # Create Django superuser prompt
 echo ""
