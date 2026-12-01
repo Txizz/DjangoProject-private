@@ -40,7 +40,7 @@ def _processos_vinculaveis_queryset():
 
 
 @require_GET
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def diarias_list_view(request):
     queryset = Diaria.objects.select_related("beneficiario", "status", "processo").order_by("-id")
     extra_context = {}
@@ -157,7 +157,7 @@ def cancelar_diaria_spoke_view(request, pk):
 
 
 @require_GET
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def minha_prestacao_list_view(request):
     from apps.cadastros.models import Credor
 
@@ -200,7 +200,7 @@ def minha_prestacao_list_view(request):
 
 
 @require_GET
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def gerenciar_prestacao_view(request, pk):
     diaria = get_object_or_404(Diaria.objects.select_related('beneficiario', 'status', 'processo', 'prestacao_contas'), id=pk)
     if not _pode_acessar_prestacao(request.user, diaria):
@@ -333,7 +333,7 @@ def revisar_prestacao_view(request, pk):
 
 
 @require_GET
-@permission_required("pagamentos.pode_importar_diarias", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_importar_diarias", raise_exception=True)
 def download_template_diarias_xlsx(request):
     """Baixa uma planilha XLSX-modelo para importação de diárias."""
     # Import tardio para não bloquear o bootstrap do Django quando a dependência

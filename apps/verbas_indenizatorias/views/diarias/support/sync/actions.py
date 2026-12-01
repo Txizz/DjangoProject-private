@@ -11,7 +11,7 @@ _SYNC_RESULTS_SESSION_KEY = "sincronizar_diarias_resultados"
 
 
 @require_POST
-@permission_required("pagamentos.pode_sincronizar_diarias_siscac", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_sincronizar_diarias_siscac", raise_exception=True)
 def sincronizar_diarias_action(request):
     """Processa upload do CSV e sincroniza numero SISCAC de diarias."""
     csv_file = request.FILES.get("siscac_csv")

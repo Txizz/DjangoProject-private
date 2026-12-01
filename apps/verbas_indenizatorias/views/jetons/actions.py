@@ -15,7 +15,7 @@ from commons.shared.views import extrair_dados_devolucao_do_post
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_jetons", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_jetons", raise_exception=True)
 def add_jeton_action(request):
     form = JetonForm(request.POST)
     if not form.is_valid():
@@ -29,7 +29,7 @@ def add_jeton_action(request):
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_jetons", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_jetons", raise_exception=True)
 def solicitar_autorizacao_jeton_action(request, pk):
     jeton = get_object_or_404(Jeton, id=pk)
     jeton.definir_status("SOLICITADA")
@@ -39,7 +39,7 @@ def solicitar_autorizacao_jeton_action(request, pk):
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_jetons", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_jetons", raise_exception=True)
 def autorizar_jeton_action(request, pk):
     jeton = get_object_or_404(Jeton, id=pk)
     jeton.definir_status("APROVADA")
@@ -49,7 +49,7 @@ def autorizar_jeton_action(request, pk):
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_jetons", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_jetons", raise_exception=True)
 def cancelar_jeton_action(request, pk):
     justificativa = (request.POST.get("justificativa") or "").strip()
     if not justificativa:

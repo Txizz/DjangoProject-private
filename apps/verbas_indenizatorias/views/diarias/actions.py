@@ -192,7 +192,7 @@ def autorizar_diaria_action(request, pk):
 
 
 @require_POST
-@permission_required('pagamentos.pode_visualizar_verbas', raise_exception=True)
+@permission_required('verbas_indenizatorias.pode_visualizar_verbas', raise_exception=True)
 def registrar_comprovante_action(request, pk):
     with transaction.atomic():
         diaria = get_object_or_404(Diaria.objects.select_for_update().select_related('beneficiario'), id=pk)
@@ -243,7 +243,7 @@ def registrar_comprovante_action(request, pk):
 
 
 @require_POST
-@permission_required('pagamentos.pode_visualizar_verbas', raise_exception=True)
+@permission_required('verbas_indenizatorias.pode_visualizar_verbas', raise_exception=True)
 def encerrar_prestacao_action(request, pk):
     with transaction.atomic():
         diaria = get_object_or_404(Diaria.objects.select_for_update().select_related('beneficiario'), id=pk)

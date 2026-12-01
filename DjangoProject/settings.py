@@ -42,6 +42,16 @@ SECRET_KEY = _secret_key
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
+# Fora do modo DEBUG a chave publica de fallback nunca pode ser usada: ela permitiria
+# forjar sessoes e tokens. Falha na inicializacao em vez de subir inseguro.
+if not DEBUG and not os.getenv('SECRET_KEY'):
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "SECRET_KEY nao configurada. Defina a variavel de ambiente SECRET_KEY "
+        "(ou DEBUG=True apenas em desenvolvimento local)."
+    )
+
 # Comma-separated list of allowed hosts, e.g. "yourdomain.com,www.yourdomain.com"
 _allowed_hosts_env = os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost')
 ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(',') if h.strip()]
@@ -164,6 +174,11 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Downloads protegidos: com nginx na frente (docker-compose), o arquivo e entregue
+# pelo nginx via X-Accel-Redirect. Sem nginx (ex.: PythonAnywhere, runserver),
+# o proprio Django envia o arquivo apos validar o acesso.
+USE_X_ACCEL_REDIRECT = os.getenv('USE_X_ACCEL_REDIRECT', 'False').lower() in ('true', '1', 'yes')
 # Set STATIC_ROOT via environment variable so no server-specific paths are
 # committed to source control.  Falls back to a local 'staticfiles' directory
 # which is safe for development and is already excluded in .gitignore.

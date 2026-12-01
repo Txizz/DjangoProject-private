@@ -29,6 +29,9 @@ services:
       - 8000
     env_file:
       - .env
+    environment:
+      # nginx (servico abaixo) entrega os arquivos de /media via X-Accel-Redirect.
+      USE_X_ACCEL_REDIRECT: "True"
     depends_on:
       db:
         condition: service_healthy

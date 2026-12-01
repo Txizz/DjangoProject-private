@@ -265,6 +265,11 @@ class RetencaoImposto(models.Model):
 
     history = HistoricalRecords()
 
+    class Meta:
+        permissions = (
+            ("acesso_backoffice", "Acesso ao backoffice de retenções e EFD-Reinf"),
+        )
+
     def __str__(self):
         return f"{self.codigo} - R$ {self.valor}"
 

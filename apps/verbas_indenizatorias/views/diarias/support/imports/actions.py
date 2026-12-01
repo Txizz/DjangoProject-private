@@ -17,7 +17,7 @@ _RESULTS_SESSION_KEY = "importar_diarias_resultados"
 
 
 @require_POST
-@permission_required("pagamentos.pode_importar_diarias", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_importar_diarias", raise_exception=True)
 def importar_diarias_action(request):
     """Processa preview, confirmacao e cancelamento da importacao de diarias."""
     action = request.POST.get("action")

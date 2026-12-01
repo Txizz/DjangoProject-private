@@ -10,7 +10,7 @@ from apps.verbas_indenizatorias.filters import ReembolsoFilter
 from ..shared.registry import _get_tipos_documento_verbas
 
 
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def reembolsos_list_view(request):
     """Renderiza lista paginada e filtrada de reembolsos de combustível."""
     queryset = ReembolsoCombustivel.objects.select_related("beneficiario", "status", "processo").order_by("-id")
@@ -35,13 +35,13 @@ def reembolsos_list_view(request):
     )
 
 
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def add_reembolso_view(request):
     """Renderiza formulário de cadastro de novo reembolso."""
     return render(request, "verbas/add_reembolso.html", {"form": ReembolsoForm()})
 
 
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def gerenciar_reembolso_view(request, pk):
     """Renderiza painel de detalhes e gestão de um reembolso específico."""
     reembolso = get_object_or_404(ReembolsoCombustivel.objects.select_related("beneficiario", "status", "processo"), id=pk)
@@ -50,12 +50,12 @@ def gerenciar_reembolso_view(request, pk):
         "reembolso": reembolso,
         "comprovantes": comprovantes,
         "tipos_documento": _get_tipos_documento_verbas(),
-        "pode_autorizar": request.user.has_perm("pagamentos.pode_gerenciar_reembolsos"),
+        "pode_autorizar": request.user.has_perm("verbas_indenizatorias.pode_gerenciar_reembolsos"),
     }
     return render(request, "verbas/edit_reembolso.html", context)
 
 
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def cancelar_reembolso_spoke_view(request, pk):
     """Renderiza spoke de confirmação de cancelamento de reembolso."""
     reembolso = get_object_or_404(ReembolsoCombustivel.objects.select_related("beneficiario", "status", "processo"), id=pk)

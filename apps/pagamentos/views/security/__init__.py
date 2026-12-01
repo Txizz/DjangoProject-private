@@ -5,7 +5,7 @@ import re
 from urllib.parse import quote
 
 from django.conf import settings
-from django.http import Http404, HttpResponse, HttpResponseForbidden
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
@@ -25,6 +25,11 @@ from apps.verbas_indenizatorias.models import (
     DocumentoDiaria,
     DocumentoJeton,
     DocumentoReembolso,
+)
+
+
+_TIPOS_DOCUMENTO_PROCESSO = frozenset(
+    {"processo", "orcamentario", "comprovante_pagamento", "devolucao", "fiscal"}
 )
 
 
@@ -83,6 +88,16 @@ def _has_access(user, tipo_documento, objeto_pai):
         return False
 
     if user.is_superuser or user.has_perm("pagamentos.pode_auditar_conselho"):
+        return True
+
+    # Equipe de contas a pagar opera todos os documentos do backoffice.
+    if user.has_perm("pagamentos.operador_contas_a_pagar"):
+        return True
+
+    # Perfis que revisam processos (contador, ordenador) precisam ver os anexos deles.
+    if tipo_documento in _TIPOS_DOCUMENTO_PROCESSO and user.has_perm(
+        "pagamentos.pode_visualizar_processos_pagamento"
+    ):
         return True
 
     if tipo_documento == "verba_diaria_comprov":
@@ -150,8 +165,13 @@ def download_arquivo_seguro(request, tipo_documento, documento_id):
     # header injection (strip control chars and double-quotes).
     safe_filename = re.sub(r'[\x00-\x1f"]', "_", nome_arquivo)
 
-    response = HttpResponse()
-    response["X-Accel-Redirect"] = accel_path
+    if getattr(settings, "USE_X_ACCEL_REDIRECT", False):
+        response = HttpResponse()
+        response["X-Accel-Redirect"] = accel_path
+    else:
+        if not os.path.isfile(abs_path):
+            raise Http404("Arquivo não encontrado.")
+        response = FileResponse(open(abs_path, "rb"))  # noqa: SIM115 - FileResponse fecha o arquivo
     response["Content-Disposition"] = f"inline; filename*=UTF-8''{quote(safe_filename)}"
     response["X-Content-Type-Options"] = "nosniff"
     return response
