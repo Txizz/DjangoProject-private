@@ -3,7 +3,6 @@
 import magic
 from django.core.exceptions import ValidationError
 
-
 ALLOWED_MIME_TYPES = {
     "application/pdf",
     "image/jpeg",

@@ -50,6 +50,6 @@ def log_critical(logger, event, exc=None, **context):
 
 __all__ = [
     "log_audit",
-    "log_recoverable",
     "log_critical",
+    "log_recoverable",
 ]

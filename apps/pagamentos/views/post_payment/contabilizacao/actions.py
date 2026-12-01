@@ -1,7 +1,7 @@
 """Acoes POST da etapa de contabilizacao."""
 
-from django.contrib.auth.decorators import permission_required
 from django.contrib import messages
+from django.contrib.auth.decorators import permission_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
@@ -51,7 +51,7 @@ def aprovar_contabilizacao_action(request: HttpRequest, pk: int) -> HttpResponse
         permission="pagamentos.pode_contabilizar",
         new_status=ProcessoStatus.CONTABILIZADO_CONSELHO,
         success_message="Processo #{processo_id} contabilizado e enviado ao Conselho Fiscal!",
-        redirect_to="painel_contabilizacao",
+        redirect_to="pagamentos:contabilizacao_list",
     )
 
 
@@ -65,12 +65,12 @@ def recusar_contabilizacao_action(request: HttpRequest, pk: int) -> HttpResponse
         permission="pagamentos.pode_contabilizar",
         status_devolucao=ProcessoStatus.PAGO_EM_CONFERENCIA,
         error_message="Processo #{processo_id} recusado pela Contabilidade e devolvido para a Conferência!",
-        redirect_to="painel_contabilizacao",
+        redirect_to="pagamentos:contabilizacao_list",
     )
 
 
 __all__ = [
-    "iniciar_contabilizacao_action",
     "aprovar_contabilizacao_action",
+    "iniciar_contabilizacao_action",
     "recusar_contabilizacao_action",
 ]

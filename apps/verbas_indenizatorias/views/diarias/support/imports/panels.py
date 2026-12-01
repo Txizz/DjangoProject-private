@@ -6,7 +6,7 @@ from django.views.decorators.http import require_GET
 
 
 @require_GET
-@permission_required("pagamentos.pode_importar_diarias", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_importar_diarias", raise_exception=True)
 def importar_diarias_view(request):
     """Renderiza painel de importacao preservando modo de solicitacao assinada em sessao."""
     preview = request.session.pop("importar_diarias_preview", None)

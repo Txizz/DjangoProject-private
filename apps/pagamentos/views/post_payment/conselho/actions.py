@@ -18,7 +18,7 @@ def aprovar_conselho_action(request: HttpRequest, pk: int) -> HttpResponse:
         permission="pagamentos.pode_auditar_conselho",
         new_status=ProcessoStatus.APROVADO_PENDENTE_ARQUIVAMENTO,
         success_message="Processo #{processo_id} aprovado pelo Conselho e liberado para arquivamento!",
-        redirect_to="painel_conselho",
+        redirect_to="pagamentos:conselho_list",
     )
 
 
@@ -32,7 +32,7 @@ def recusar_conselho_action(request: HttpRequest, pk: int) -> HttpResponse:
         permission="pagamentos.pode_auditar_conselho",
         status_devolucao=ProcessoStatus.PAGO_A_CONTABILIZAR,
         error_message="Processo #{processo_id} recusado pelo Conselho Fiscal e devolvido para a Contabilidade!",
-        redirect_to="painel_conselho",
+        redirect_to="pagamentos:conselho_list",
     )
 
 

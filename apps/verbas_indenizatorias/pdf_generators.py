@@ -12,7 +12,6 @@ from django.core.exceptions import ImproperlyConfigured
 from commons.shared.pdf_tools import BasePDFDocument, _draw_wrapped_text
 from commons.shared.text_tools import format_brl_currency
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -728,9 +727,9 @@ VERBAS_DOCUMENT_REGISTRY = {
 
 
 __all__ = [
-    "PCDDocument",
-    "SCDDocument",
-    "ReciboDocument",
-    "TermoPrestacaoContasDocument",
     "VERBAS_DOCUMENT_REGISTRY",
+    "PCDDocument",
+    "ReciboDocument",
+    "SCDDocument",
+    "TermoPrestacaoContasDocument",
 ]

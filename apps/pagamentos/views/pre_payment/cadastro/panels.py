@@ -8,12 +8,17 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET
 
 from apps.cadastros.models import Credor
-from apps.retencoes.models import CodigosImposto, DocumentoFiscal
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
 from apps.pagamentos.services.revisao_fluxo import obter_tipos_documento_para_processo
+from apps.retencoes.models import CodigosImposto, DocumentoFiscal
 
 from .actions import _status_bloqueia_gestao_fiscal
-from .forms import DocumentoFormSet, DocumentoOrcamentarioFormSet, PendenciaFormSet, ProcessoCapaEdicaoForm, ProcessoForm
+from .forms import (
+    DocumentoFormSet,
+    PendenciaFormSet,
+    ProcessoCapaEdicaoForm,
+    ProcessoForm,
+)
 from .helpers import obter_contexto_edicao
 
 
@@ -96,7 +101,7 @@ def editar_processo_capa_view(request, pk):
             request,
             "Neste status, apenas documentos podem ser alterados. Use a tela específica de documentos.",
         )
-        return redirect("pagamentos:editar_processo_documentos_action", pk=pk)
+        return redirect("pagamentos:processo_documentos_detail", pk=pk)
 
     return render(
         request,
@@ -158,7 +163,7 @@ def editar_processo_pendencias_view(request, pk):
 
     if somente_documentos:
         messages.error(request, "Neste status, apenas documentos podem ser alterados.")
-        return redirect("pagamentos:editar_processo_documentos_action", pk=pk)
+        return redirect("pagamentos:processo_documentos_detail", pk=pk)
 
     return render(
         request,
@@ -198,9 +203,9 @@ def documentos_fiscais_view(request, pk):
 
 __all__ = [
     "add_process_view",
+    "documentos_fiscais_view",
     "editar_processo",
     "editar_processo_capa_view",
     "editar_processo_documentos_view",
     "editar_processo_pendencias_view",
-    "documentos_fiscais_view",
 ]

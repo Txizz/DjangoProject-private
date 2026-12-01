@@ -38,7 +38,7 @@
         <h4 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff text-warning"></i> Documentos Fiscais</h4>
         <p class="text-muted small mb-0">Processo <strong>#{{ processo.id }}</strong>{% if processo.credor %} | {{ processo.credor.nome }}{% endif %}</p>
     </div>
-    <a href="{% url 'pagamentos:processo_detail' pk=processo.id %}" class="btn btn-outline-secondary btn-sm" onclick="return confirmarVoltar()">
+    <a href="{% url 'pagamentos:process_detail' pk=processo.id %}" class="btn btn-outline-secondary btn-sm" onclick="return confirmarVoltar()">
         <i class="bi bi-arrow-left"></i> Voltar ao Processo
     </a>
 </div>
@@ -159,7 +159,7 @@
                     <h5 class="fw-bold mb-0"><i class="bi bi-folder2-open"></i> Documentos do Processo</h5>
                     <small class="text-muted">Marque quais documentos são <strong>Documentos Fiscais</strong> e preencha os dados de cada nota.</small>
                 </div>
-                <a href="{% url 'pagamentos:processo_detail' pk=processo.id %}" class="btn btn-outline-secondary btn-sm"
+                <a href="{% url 'pagamentos:process_detail' pk=processo.id %}" class="btn btn-outline-secondary btn-sm"
                    onclick="return confirmarVoltar()">
                     <i class="bi bi-arrow-left"></i> Voltar ao Processo
                 </a>
@@ -202,7 +202,7 @@
                         <button type="button"
                                 class="btn btn-sm fw-bold toggle-fiscal-btn {% if nota %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
                                 data-doc-id="{{ doc.id }}"
-                                data-toggle-url="{% url 'api_toggle_documento_fiscal' processo_pk=processo.id documento_pk=doc.id %}">
+                                data-toggle-url="{% url 'pagamentos:toggle_documento_fiscal_action' processo_pk=processo.id documento_pk=doc.id %}">
                             {% if nota %}
                                 <i class="bi bi-x-circle"></i> Remover Documento Fiscal
                             {% else %}
@@ -216,7 +216,7 @@
                 <!-- NF Form Panel (visible only when doc is fiscal) -->
                 <div class="nf-form-panel card-body {% if nota %}visible{% endif %}" id="nf-panel-{{ doc.id }}"
                      {% if nota %}data-nota-id="{{ nota.id }}"{% endif %}
-                     data-save-url="{% if nota %}{% url 'api_salvar_nota_fiscal' processo_pk=processo.id nota_pk=nota.id %}{% endif %}">
+                     data-save-url="{% if nota %}{% url 'pagamentos:salvar_nota_fiscal_action' processo_pk=processo.id nota_pk=nota.id %}{% endif %}">
 
                     {% if nota %}
                     {% if not pode_gerenciar_fiscal %}<fieldset disabled>{% endif %}
@@ -413,7 +413,7 @@
                         <span class="save-status text-muted" id="save-status-{{ nota.id }}"></span>
                         <button type="button" class="btn btn-success btn-sm fw-bold save-nf-btn"
                                 data-nota-id="{{ nota.id }}"
-                                data-save-url="{% url 'api_salvar_nota_fiscal' processo_pk=processo.id nota_pk=nota.id %}">
+                                data-save-url="{% url 'pagamentos:salvar_nota_fiscal_action' processo_pk=processo.id nota_pk=nota.id %}">
                             <i class="bi bi-floppy2"></i> Salvar Nota Fiscal
                         </button>
                     </div>
@@ -466,7 +466,7 @@
 {{ block.super }}
 <script>
 const CSRF_TOKEN = '{{ csrf_token }}';
-const PROCESSO_URL = "{% url 'pagamentos:processo_detail' pk=processo.id %}";
+const PROCESSO_URL = "{% url 'pagamentos:process_detail' pk=processo.id %}";
 const FISCAL_LOCKED = {% if pode_gerenciar_fiscal %}false{% else %}true{% endif %};
 
 /* ── Unsaved changes tracking ── */

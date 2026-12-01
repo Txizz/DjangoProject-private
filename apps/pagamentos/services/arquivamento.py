@@ -9,7 +9,6 @@ from apps.pagamentos.domain_models import ProcessoStatus
 from apps.pagamentos.services.processo_documentos import gerar_pdf_consolidado_processo
 from apps.pagamentos.views.helpers.errors import ArquivamentoDefinitivoError, ArquivamentoSemDocumentosError
 
-
 logger = logging.getLogger(__name__)
 
 

@@ -77,9 +77,9 @@ def encerrar_prestacao_suprimento(prestacao, user):
       3. Marca o suprimento como ENCERRADO.
       4. Fecha a prestação com status ENCERRADA.
     """
+    from apps.pagamentos.models import Devolucao
     from apps.suprimentos.models import PrestacaoContasSuprimento
     from apps.suprimentos.views.helpers import _atualizar_status_apos_fechamento
-    from apps.pagamentos.models import Devolucao
 
     if prestacao.status == PrestacaoContasSuprimento.STATUS_ENCERRADA:
         raise ValidationError("Esta prestação de contas já está encerrada.")

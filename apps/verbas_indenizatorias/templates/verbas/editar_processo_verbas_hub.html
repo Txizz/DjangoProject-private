@@ -41,12 +41,12 @@
 <div class="card shadow-sm mb-4">
     <div class="card-header bg-light fw-bold"><i class="bi bi-grid"></i> Módulos</div>
     <div class="card-body d-flex flex-wrap gap-2">
-        <a href="{% url 'verbas_indenizatorias:processo_verbas_edit_capa' pk=processo.id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-card-heading"></i> Capa do Processo</a>
-        <a href="{% url 'verbas_indenizatorias:processo_verbas_edit_documentos' pk=processo.id %}" class="btn btn-outline-dark btn-sm position-relative">
+        <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_capa_detail' pk=processo.id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-card-heading"></i> Capa do Processo</a>
+        <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_documentos_detail' pk=processo.id %}" class="btn btn-outline-dark btn-sm position-relative">
             <i class="bi bi-paperclip"></i> Documentos
             {% if total_docs_processo > 0 %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">{{ total_docs_processo }}</span>{% endif %}
         </a>
-        <a href="{% url 'verbas_indenizatorias:processo_verbas_edit_pendencias' pk=processo.id %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-exclamation-triangle"></i> Pendências</a>
+        <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_pendencias_detail' pk=processo.id %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-exclamation-triangle"></i> Pendências</a>
         <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_itens_detail' pk=processo.id %}" class="btn btn-outline-info btn-sm"><i class="bi bi-list-ul"></i> Itens de Verba</a>
     </div>
 </div>

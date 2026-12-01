@@ -1,19 +1,17 @@
 """Debug views for testing connections and integrations."""
 
 import logging
+
+import requests
 from django.contrib.auth.decorators import permission_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
-import requests
 
 from commons.shared.integracoes.autentique import (
-    AUTENTIQUE_API_URL,
     AUTENTIQUE_API_TOKEN,
+    AUTENTIQUE_API_URL,
     _get_headers,
     _get_robust_session,
-    AutentiqueConnectionError,
-    AutentiqueAuthenticationError,
-    AutentiqueAPIError,
 )
 
 logger = logging.getLogger(__name__)
@@ -56,7 +54,7 @@ def health_check_autentique(request):
         if response.status_code == 200:
             data = response.json()
             
-            if "errors" in data and data["errors"]:
+            if data.get("errors"):
                 error_msg = str(data["errors"])
                 results["autentique"]["errors"].append(f"API Error: {error_msg}")
                 

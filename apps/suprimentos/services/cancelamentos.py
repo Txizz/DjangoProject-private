@@ -30,8 +30,8 @@ def _validar_dados_devolucao(dados_devolucao: dict | None, entidade_paga: bool, 
 
 def cancelar_suprimento(suprimento, justificativa: str, usuario, dados_devolucao: dict | None = None):
     """Cancela suprimento de fundos e dispara evento para registrar devolução."""
-    from apps.suprimentos.models import StatusChoicesSuprimentoDeFundos
     from apps.pagamentos.domain_models import StatusProcesso
+    from apps.suprimentos.models import StatusChoicesSuprimentoDeFundos
 
     _validar_justificativa(justificativa)
     processo = getattr(suprimento, "processo", None)

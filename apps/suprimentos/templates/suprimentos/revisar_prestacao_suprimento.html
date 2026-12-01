@@ -3,7 +3,7 @@
 {% block review_topbar %}
 <div class="bg-light border-bottom px-3 py-2 d-flex align-items-center justify-content-between">
     <div>
-        <a href="{% url 'revisar_prestacoes_suprimento' %}" class="btn btn-sm btn-outline-secondary me-2">
+        <a href="{% url 'suprimentos:revisar_prestacoes_list' %}" class="btn btn-sm btn-outline-secondary me-2">
             <i class="bi bi-arrow-left"></i> Voltar à Fila
         </a>
         <span class="fw-bold">Revisão de Prestação — Suprimento #{{ suprimento.id }}</span>
@@ -18,7 +18,7 @@
 <div class="card shadow-sm h-100">
     <div class="card-header bg-light fw-bold small d-flex align-items-center justify-content-between">
         <span><i class="bi bi-file-earmark-pdf text-danger"></i> Comprovante de Devolução</span>
-        <a href="{% url 'gerar_relatorio_prestacao_contas' suprimento.id %}"
+        <a href="{% url 'suprimentos:relatorio_prestacao_contas_pdf' suprimento.id %}"
            target="_blank"
            class="btn btn-outline-primary btn-sm py-0">
             <i class="bi bi-filetype-pdf"></i> Relatório de Despesas
@@ -177,7 +177,7 @@
 {% endblock %}
 
 {% block queue_navigation %}
-<a href="{% url 'revisar_prestacoes_suprimento' %}" class="btn btn-outline-secondary btn-sm">
+<a href="{% url 'suprimentos:revisar_prestacoes_list' %}" class="btn btn-outline-secondary btn-sm">
     <i class="bi bi-arrow-left"></i> Voltar à Fila
 </a>
 {% endblock %}

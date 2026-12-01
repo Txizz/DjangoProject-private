@@ -1,8 +1,7 @@
 """Servicos canonicos de sincronizacao SISCAC para diarias."""
 
-from commons.shared.csv_import_utils import build_csv_dict_reader
-
 from apps.verbas_indenizatorias.models import Diaria
+from commons.shared.csv_import_utils import build_csv_dict_reader
 
 _COLUNAS_ID_DIARIA = ("DIARIA_ID", "ID_DIARIA", "ID", "PK")
 _COLUNAS_NUMERO_SISCAC = (

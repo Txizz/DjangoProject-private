@@ -4,9 +4,9 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
 from apps.verbas_indenizatorias.forms import ContingenciaDiariaForm
 from apps.verbas_indenizatorias.models import ContingenciaDiaria, Diaria
+from commons.shared.query_tools import resolver_parametros_ordenacao
 
 
 @require_GET
@@ -66,6 +66,6 @@ def add_contingencia_diaria_view(request, pk):
 
 
 __all__ = [
-    "painel_contingencias_diarias_view",
     "add_contingencia_diaria_view",
+    "painel_contingencias_diarias_view",
 ]

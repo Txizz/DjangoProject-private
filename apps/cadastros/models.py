@@ -1,9 +1,9 @@
 """Modelos cadastrais: credores e contas bancárias."""
 
 import re
-from django.core.validators import EmailValidator
-from django.db import models
+
 from django.core.exceptions import ValidationError
+from django.db import models
 from simple_history.models import HistoricalRecords
 
 from commons.shared.field_validators import validar_cpf_cnpj

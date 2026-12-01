@@ -6,7 +6,7 @@
 
 {% block page_actions %}
 {% if perms.verbas_indenizatorias.pode_gerenciar_tabela_valores_unitarios %}
-<a href="{% url 'verbas_indenizatorias:add_tabela_valor_unitario_action' %}" class="btn btn-success btn-sm fw-bold"><i class="bi bi-plus-circle"></i> Novo Valor Unitário</a>
+<a href="{% url 'verbas_indenizatorias:tabela_valor_unitario_create' %}" class="btn btn-success btn-sm fw-bold"><i class="bi bi-plus-circle"></i> Novo Valor Unitário</a>
 {% endif %}
 <a href="{% url 'verbas_indenizatorias:verbas_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
 {% endblock %}
@@ -37,7 +37,7 @@
     <td class="text-end fw-bold text-success">R$ {{ item.valor_unitario|floatformat:2 }}</td>
     <td class="text-center">
         {% if perms.verbas_indenizatorias.pode_gerenciar_tabela_valores_unitarios %}
-        <a href="{% url 'verbas_indenizatorias:edit_tabela_valor_unitario_action' pk=item.id %}" class="btn btn-sm btn-outline-primary py-0" title="Editar">
+        <a href="{% url 'verbas_indenizatorias:tabela_valor_unitario_edit' pk=item.id %}" class="btn btn-sm btn-outline-primary py-0" title="Editar">
             <i class="bi bi-pencil-square"></i>
         </a>
         {% else %}

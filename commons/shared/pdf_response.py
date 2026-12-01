@@ -2,9 +2,9 @@
 
 import logging
 
-from commons.shared.pdf_tools import gerar_documento_pdf
 from django.http import HttpResponse
 
+from commons.shared.pdf_tools import gerar_documento_pdf
 
 logger = logging.getLogger(__name__)
 
@@ -36,4 +36,4 @@ def gerar_resposta_pdf(doc_type, obj, nome_arquivo, document_registry, inline=Tr
     return montar_resposta_pdf(pdf_bytes, nome_arquivo, inline=inline)
 
 
-__all__ = ["gerar_documento_bytes", "montar_resposta_pdf", "gerar_resposta_pdf"]
+__all__ = ["gerar_documento_bytes", "gerar_resposta_pdf", "montar_resposta_pdf"]

@@ -267,7 +267,7 @@ SUPRIMENTOS_DOCUMENT_REGISTRY = {
 
 
 __all__ = [
+    "SUPRIMENTOS_DOCUMENT_REGISTRY",
     "ReciboSuprimentoDocument",
     "RelatorioPrestacaoContasSuprimentoDocument",
-    "SUPRIMENTOS_DOCUMENT_REGISTRY",
 ]

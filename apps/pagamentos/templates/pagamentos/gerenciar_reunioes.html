@@ -6,7 +6,7 @@
 
 {% block page_actions %}
 {% if pode_interagir %}
-<form method="post" action="{% url 'criar_reuniao_action' %}" class="d-inline">
+<form method="post" action="{% url 'pagamentos:gerenciar_reunioes_action' %}" class="d-inline">
 	{% csrf_token %}
 	<button type="submit" class="btn btn-success btn-sm fw-bold"><i class="bi bi-plus-lg"></i> Nova Reunião</button>
 </form>

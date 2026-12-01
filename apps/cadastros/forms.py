@@ -6,7 +6,7 @@ Este módulo define formulários para entrada, edição e validação de dados d
 from django import forms
 from django.contrib.auth import get_user_model
 
-from apps.cadastros.models import Credor, ContasBancarias
+from apps.cadastros.models import ContasBancarias, Credor
 
 User = get_user_model()
 

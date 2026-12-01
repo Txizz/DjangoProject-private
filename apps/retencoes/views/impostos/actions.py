@@ -1,5 +1,7 @@
 """Views de ação para agrupamento de retenções e operações de imposto."""
 
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.db import transaction
@@ -9,13 +11,12 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.cadastros.models import Credor
+from apps.pagamentos.domain_models import Processo, StatusChoicesProcesso, TiposDePagamento
 from apps.retencoes.models import RetencaoImposto
 from apps.retencoes.services.impostos import (
-    anexar_relatorio_agrupamento_retencoes_no_processo,
     anexar_guia_comprovante_relatorio_em_processos,
+    anexar_relatorio_agrupamento_retencoes_no_processo,
 )
-from apps.pagamentos.domain_models import Processo, StatusChoicesProcesso, TiposDePagamento
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ def preparar_revisao_agrupamento_action(request: HttpRequest) -> HttpResponse:
         return redirect('retencoes:impostos_list')
 
     ids_param = ",".join(str(i) for i in selecionados)
-    url = reverse("revisar_agrupamento_retencoes_view") + f"?ids={ids_param}"
+    url = reverse("retencoes:revisar_agrupamento_detail") + f"?ids={ids_param}"
     return redirect(url)
 
 
@@ -101,7 +102,7 @@ def agrupar_retencoes_action(request: HttpRequest) -> HttpResponse:
         )
 
     messages.success(request, f"Processo #{novo_processo.id} para recolhimento gerado com sucesso!")
-    return redirect("pagamentos:processo_detail", pk=novo_processo.id)
+    return redirect("pagamentos:process_detail", pk=novo_processo.id)
 
 
 @require_POST
@@ -169,7 +170,7 @@ def anexar_documentos_retencoes_action(request: HttpRequest) -> HttpResponse:
 
 
 __all__ = [
-    "preparar_revisao_agrupamento_action",
     "agrupar_retencoes_action",
     "anexar_documentos_retencoes_action",
+    "preparar_revisao_agrupamento_action",
 ]

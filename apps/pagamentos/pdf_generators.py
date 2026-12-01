@@ -7,7 +7,7 @@ import logging
 import textwrap
 from datetime import date
 
-from commons.shared.pdf_tools import BasePDFDocument, _draw_wrapped_text, _contar_paginas_documentos
+from commons.shared.pdf_tools import BasePDFDocument, _contar_paginas_documentos, _draw_wrapped_text
 from commons.shared.text_tools import format_brl_currency as _formatar_moeda
 
 logger = logging.getLogger(__name__)
@@ -567,10 +567,10 @@ FLUXO_DOCUMENT_REGISTRY = {
 
 
 __all__ = [
-    "TermoContabilizacaoDocument",
-    "TermoAtesteDocument",
+    "FLUXO_DOCUMENT_REGISTRY",
     "AutorizacaoDocument",
     "ConselhoFiscalDocument",
+    "TermoAtesteDocument",
     "TermoAuditoriaDocument",
-    "FLUXO_DOCUMENT_REGISTRY",
+    "TermoContabilizacaoDocument",
 ]

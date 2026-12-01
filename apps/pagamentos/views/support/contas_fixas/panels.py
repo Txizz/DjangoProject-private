@@ -62,4 +62,4 @@ def edit_conta_fixa_view(request, pk):
     )
 
 
-__all__ = ["painel_contas_fixas_view", "add_conta_fixa_view", "edit_conta_fixa_view"]
+__all__ = ["add_conta_fixa_view", "edit_conta_fixa_view", "painel_contas_fixas_view"]

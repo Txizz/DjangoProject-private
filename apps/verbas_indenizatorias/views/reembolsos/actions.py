@@ -22,7 +22,7 @@ from ..shared.registry import _get_tipos_documento_verbas
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def add_reembolso_action(request):
     form = ReembolsoForm(request.POST)
     if not form.is_valid():
@@ -36,7 +36,7 @@ def add_reembolso_action(request):
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def solicitar_autorizacao_reembolso_action(request, pk):
     reembolso = get_object_or_404(ReembolsoCombustivel, id=pk)
     reembolso.definir_status("SOLICITADA")
@@ -46,7 +46,7 @@ def solicitar_autorizacao_reembolso_action(request, pk):
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def autorizar_reembolso_action(request, pk):
     reembolso = get_object_or_404(ReembolsoCombustivel, id=pk)
     reembolso.definir_status("APROVADA")
@@ -56,7 +56,7 @@ def autorizar_reembolso_action(request, pk):
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def cancelar_reembolso_action(request, pk):
     justificativa = (request.POST.get("justificativa") or "").strip()
     if not justificativa:
@@ -76,7 +76,7 @@ def cancelar_reembolso_action(request, pk):
 
 
 @require_POST
-@permission_required("pagamentos.pode_gerenciar_reembolsos", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_reembolsos", raise_exception=True)
 def registrar_comprovante_reembolso_action(request, pk):
     reembolso = get_object_or_404(ReembolsoCombustivel, id=pk)
     arquivo = request.FILES.get("arquivo")

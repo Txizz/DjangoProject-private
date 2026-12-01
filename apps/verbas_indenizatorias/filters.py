@@ -1,12 +1,11 @@
 """Filtros de listagem para o domínio de verbas indenizatórias."""
 
-import django_filters
 from apps.pagamentos.filters import BaseStyledFilterSet, date_range_filter, icontains_filter
 from apps.verbas_indenizatorias.models import (
-    Diaria,
-    ReembolsoCombustivel,
-    Jeton,
     AuxilioRepresentacao,
+    Diaria,
+    Jeton,
+    ReembolsoCombustivel,
     Tabela_Valores_Unitarios_Verbas_Indenizatorias,
 )
 

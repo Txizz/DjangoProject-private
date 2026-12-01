@@ -1,8 +1,8 @@
 """Painel GET de liquidações (ateste de notas fiscais)."""
 
+from apps.pagamentos.views.shared import render_filtered_list
 from apps.retencoes.filters import DocumentoFiscalFilter
 from apps.retencoes.models import DocumentoFiscal
-from apps.pagamentos.views.shared import render_filtered_list
 
 
 def painel_liquidacoes_view(request):

@@ -21,10 +21,10 @@ from apps.pagamentos.domain_models import (
 from apps.pagamentos.services import processo_documentos
 from apps.pagamentos.services.processo_documentos import (
     DocumentoGeradoDuplicadoError,
+    _nomes_documentais_equivalentes,
     gerar_documentos_automaticos_processo,
     gerar_e_anexar_documento_processo,
     gerar_pdf_consolidado_processo,
-    _nomes_documentais_equivalentes,
 )
 from commons.shared.pdf_tools import mesclar_pdfs_em_memoria
 

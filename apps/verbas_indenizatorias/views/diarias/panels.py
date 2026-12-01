@@ -40,7 +40,7 @@ def _processos_vinculaveis_queryset():
 
 
 @require_GET
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def diarias_list_view(request):
     queryset = Diaria.objects.select_related("beneficiario", "status", "processo").order_by("-id")
     extra_context = {}
@@ -157,7 +157,7 @@ def cancelar_diaria_spoke_view(request, pk):
 
 
 @require_GET
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def minha_prestacao_list_view(request):
     from apps.cadastros.models import Credor
 
@@ -200,7 +200,7 @@ def minha_prestacao_list_view(request):
 
 
 @require_GET
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def gerenciar_prestacao_view(request, pk):
     diaria = get_object_or_404(Diaria.objects.select_related('beneficiario', 'status', 'processo', 'prestacao_contas'), id=pk)
     if not _pode_acessar_prestacao(request.user, diaria):
@@ -333,7 +333,7 @@ def revisar_prestacao_view(request, pk):
 
 
 @require_GET
-@permission_required("pagamentos.pode_importar_diarias", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_importar_diarias", raise_exception=True)
 def download_template_diarias_xlsx(request):
     """Baixa uma planilha XLSX-modelo para importação de diárias."""
     # Import tardio para não bloquear o bootstrap do Django quando a dependência
@@ -383,18 +383,18 @@ def download_template_diarias_xlsx(request):
 
 
 __all__ = [
-    'diarias_list_view',
-    'add_diaria_view',
     'add_diaria_assinada_view',
-    'gerenciar_diaria_view',
-    'vinculo_diaria_spoke_view',
-    'devolucao_diaria_spoke_view',
+    'add_diaria_view',
     'apostila_diaria_spoke_view',
     'cancelar_diaria_spoke_view',
-    'minha_prestacao_list_view',
+    'devolucao_diaria_spoke_view',
+    'diarias_list_view',
+    'download_template_diarias_xlsx',
+    'gerenciar_diaria_view',
     'gerenciar_prestacao_view',
+    'minha_prestacao_list_view',
     'painel_autorizacao_diarias_view',
     'painel_revisar_prestacoes_view',
     'revisar_prestacao_view',
-    'download_template_diarias_xlsx',
+    'vinculo_diaria_spoke_view',
 ]

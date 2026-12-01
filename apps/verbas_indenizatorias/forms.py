@@ -5,17 +5,17 @@ Este módulo define formulários para cadastro, edição e validação de diári
 
 from django import forms
 from django.forms import inlineformset_factory
+
 from apps.verbas_indenizatorias.models import (
-    Diaria,
-    ReembolsoCombustivel,
-    Jeton,
-    AuxilioRepresentacao,
-    Tabela_Valores_Unitarios_Verbas_Indenizatorias,
-    DevolucaoDiaria,
-    ContingenciaDiaria,
-    PrestacaoContasDiaria,
-    DocumentoComprovacao,
     _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA,
+    AuxilioRepresentacao,
+    DevolucaoDiaria,
+    Diaria,
+    DocumentoComprovacao,
+    Jeton,
+    PrestacaoContasDiaria,
+    ReembolsoCombustivel,
+    Tabela_Valores_Unitarios_Verbas_Indenizatorias,
 )
 
 

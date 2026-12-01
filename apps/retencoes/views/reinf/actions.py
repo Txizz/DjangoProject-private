@@ -1,7 +1,10 @@
 """Views de acoes para EFD-Reinf."""
 
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
@@ -9,9 +12,7 @@ from django.views.decorators.http import require_POST
 from apps.retencoes.services import gerar_lotes_reinf
 
 from .shared import build_zip_response
-from django.core.exceptions import ValidationError
 
-import logging
 logger = logging.getLogger(__name__)
 
 

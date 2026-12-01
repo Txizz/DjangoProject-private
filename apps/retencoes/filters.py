@@ -1,7 +1,11 @@
 """Filtros de listagem para o domínio fiscal (retenções e documentos fiscais)."""
 
 import django_filters
-from apps.pagamentos.filters import (
+
+from apps.cadastros.models import Credor
+from apps.pagamentos.domain_models import Processo
+from apps.retencoes.models import CodigosImposto, DocumentoFiscal, RetencaoImposto, StatusChoicesRetencoes
+from commons.shared.filters import (
     BaseStyledFilterSet,
     boolean_filter,
     exact_text_filter,
@@ -9,9 +13,6 @@ from apps.pagamentos.filters import (
     month_filter,
     year_filter,
 )
-from apps.cadastros.models import Credor
-from apps.retencoes.models import DocumentoFiscal, RetencaoImposto, CodigosImposto, StatusChoicesRetencoes
-from apps.pagamentos.domain_models import Processo
 
 
 class RetencaoNotaFilter(BaseStyledFilterSet):

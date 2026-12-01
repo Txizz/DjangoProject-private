@@ -5,6 +5,7 @@ seguindo o paradigma manager-worker do dominio.
 """
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 from django.contrib import messages
@@ -15,15 +16,16 @@ from django.views.decorators.http import require_POST
 from apps.pagamentos.domain_models import Processo
 from apps.pagamentos.forms import DocumentoFormSet, PendenciaFormSet, ProcessoForm
 from apps.pagamentos.models import TiposDePagamento
-from commons.shared.logging_gradients import log_audit
 from apps.verbas_indenizatorias.constants import STATUS_VERBA_REVISADA
 from apps.verbas_indenizatorias.services.processo_integration import criar_processo_e_vincular_verbas
-from .helpers import _forcar_campos_canonicos_processo_verbas, _pode_gerenciar_processo_verbas_da_entidade
+from commons.shared.logging_gradients import log_audit
+
 from ..shared.registry import (
     _CREDOR_AGRUPAMENTO_MULTIPLO,
     _VERBA_CONFIG,
     _obter_credor_agrupamento,
 )
+from .helpers import _forcar_campos_canonicos_processo_verbas, _pode_gerenciar_processo_verbas_da_entidade
 
 
 @require_POST
@@ -93,7 +95,7 @@ def agrupar_verbas_view(request, tipo_verba):
     messages.success(request, f"Processo #{novo_processo.id} gerado com sucesso!")
     if not falhas_pcd:
         messages.info(request, 'PCDs gerados! Acesse o Painel de Assinaturas para enviar ao Autentique.')
-    return redirect('verbas_indenizatorias:processo_verbas_detail', pk=novo_processo.id)
+    return redirect('verbas_indenizatorias:editar_processo_verbas_detail', pk=novo_processo.id)
 
 
 def _montar_post_capa_com_campos_canonicos(request, processo):
@@ -127,12 +129,12 @@ def editar_processo_verbas_capa_action(request, pk):
 
     if not processo_form.is_valid():
         messages.error(request, "Verifique os erros na capa do processo.")
-        return redirect("verbas_indenizatorias:processo_verbas_edit_capa", pk=pk)
+        return redirect("verbas_indenizatorias:editar_processo_verbas_capa_detail", pk=pk)
 
     processo_form.save()
     _forcar_campos_canonicos_processo_verbas(processo)
     messages.success(request, f"Capa do Processo #{processo.id} atualizada com sucesso!")
-    return redirect("verbas_indenizatorias:processo_verbas_detail", pk=processo.id)
+    return redirect("verbas_indenizatorias:editar_processo_verbas_detail", pk=processo.id)
 
 
 @require_POST
@@ -147,12 +149,12 @@ def editar_processo_verbas_pendencias_action(request, pk):
 
     if not pendencia_formset.is_valid():
         messages.error(request, "Verifique os erros nas pendências.")
-        return redirect("verbas_indenizatorias:processo_verbas_edit_pendencias", pk=pk)
+        return redirect("verbas_indenizatorias:editar_processo_verbas_pendencias_detail", pk=pk)
 
     pendencia_formset.save()
     _forcar_campos_canonicos_processo_verbas(processo)
     messages.success(request, f"Pendências do Processo #{processo.id} atualizadas com sucesso!")
-    return redirect("verbas_indenizatorias:processo_verbas_detail", pk=processo.id)
+    return redirect("verbas_indenizatorias:editar_processo_verbas_detail", pk=processo.id)
 
 
 @require_POST
@@ -167,46 +169,9 @@ def editar_processo_verbas_documentos_action(request, pk):
 
     if not documento_formset.is_valid():
         messages.error(request, "Verifique os erros nos documentos.")
-        return redirect("verbas_indenizatorias:processo_verbas_edit_documentos", pk=pk)
+        return redirect("verbas_indenizatorias:editar_processo_verbas_documentos_detail", pk=pk)
 
     documento_formset.save()
     messages.success(request, f"Documentos do Processo #{processo.id} atualizados com sucesso!")
-    return redirect("verbas_indenizatorias:processo_verbas_detail", pk=processo.id)
+    return redirect("verbas_indenizatorias:editar_processo_verbas_detail", pk=processo.id)
 
-
-@require_POST
-@permission_required("verbas_indenizatorias.pode_gerenciar_processos_verbas", raise_exception=True)
-def add_documento_verba_action(request, tipo_verba, pk):
-    """Anexa documento a uma verba especifica e retorna resultado JSON."""
-    config = _VERBA_CONFIG.get(tipo_verba)
-    if not config:
-        return JsonResponse({'ok': False, 'error': 'Tipo de verba invalido.'}, status=400)
-
-    permissao = _get_permissao_gestao_verba(tipo_verba)
-    if not permissao or not request.user.has_perm(permissao):
-        raise PermissionDenied('Voce nao tem permissao para anexar documentos nesta verba.')
-
-    modelo_verba = config['model']
-    modelo_documento = config['doc_model']
-    fk_name = config['doc_fk']
-    tipo_doc_seguro = config['doc_tipo_seguro']
-    verba = get_object_or_404(modelo_verba, id=pk)
-
-    try:
-        arquivo, tipo_id = _obter_dados_upload_documento(request)
-    except Exception as e:
-        return JsonResponse({'ok': False, 'error': str(e)}, status=400)
-
-    doc, erro = _salvar_documento_upload(
-        verba,
-        modelo_documento=modelo_documento,
-        fk_name=fk_name,
-        arquivo=arquivo,
-        tipo_id=tipo_id,
-        obrigatorio=True,
-        tipo_doc_seguro=tipo_doc_seguro,
-    )
-    if erro:
-        return JsonResponse({'ok': False, 'error': erro}, status=400)
-    logger.info("mutation=add_documento_verba tipo_verba=%s verba_id=%s user_id=%s doc_id=%s", tipo_verba, pk, request.user.pk, getattr(doc, 'id', None))
-    return JsonResponse({'ok': True, 'doc_id': getattr(doc, 'id', None)})

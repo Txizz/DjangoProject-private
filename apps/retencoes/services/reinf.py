@@ -1,14 +1,13 @@
 """Serviços de agregação e geração XML para painel EFD-Reinf."""
 
+import re
 import xml.dom.minidom
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal, ROUND_HALF_UP
-import re
+from decimal import ROUND_HALF_UP, Decimal
 
-from apps.retencoes.models import RetencaoImposto
-from apps.retencoes.models import DadosContribuinte
+from apps.retencoes.models import DadosContribuinte, RetencaoImposto
 
 
 def _build_competencia_date(month: int, year: int) -> date:

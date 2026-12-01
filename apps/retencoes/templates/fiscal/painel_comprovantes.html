@@ -172,7 +172,7 @@
         document.getElementById('btn-processar').disabled = true;
         document.getElementById('loading').style.display = 'block';
 
-        fetch('{% url "api_fatiar_comprovantes" %}', { method: 'POST', body: formData })
+        fetch('{% url "pagamentos:api_fatiar_comprovantes" %}', { method: 'POST', body: formData })
             .then(async res => {
                 if (!res.ok) throw new Error('Erro no servidor. Verifique o log.');
                 return res.json();
@@ -585,7 +585,7 @@
 
         document.querySelectorAll('.processo-row button').forEach(b => b.disabled = true);
 
-        fetch('{% url "api_vincular_comprovantes" %}', {
+        fetch('{% url "pagamentos:vincular_comprovantes_action" %}', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
             body: JSON.stringify({ processo_id: processoId, comprovantes: comprovantesParaEnviar })

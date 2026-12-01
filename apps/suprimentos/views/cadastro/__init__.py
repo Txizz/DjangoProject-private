@@ -3,4 +3,4 @@
 from .actions import *
 from .panels import *
 
-__all__ = ["add_suprimento_view", "add_suprimento_action"]
+__all__ = ["add_suprimento_action", "add_suprimento_view"]

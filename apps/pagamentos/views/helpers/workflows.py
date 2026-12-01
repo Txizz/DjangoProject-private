@@ -5,12 +5,12 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.pagamentos.forms import DocumentoFormSet, PendenciaForm, PendenciaFormSet
 from apps.pagamentos.domain_models import (
     Contingencia,
     Devolucao,
     Processo,
 )
+from apps.pagamentos.forms import DocumentoFormSet, PendenciaForm, PendenciaFormSet
 from apps.pagamentos.services.revisao_fluxo import (
     aprovar_processo_por_id,
     obter_tipos_documento_para_processo,
@@ -18,6 +18,7 @@ from apps.pagamentos.services.revisao_fluxo import (
     registrar_recusa_processo,
 )
 from apps.retencoes.models import RetencaoImposto
+
 from .audit_builders import _get_unified_history
 
 
@@ -352,9 +353,9 @@ def _recusar_processo_view(request, pk, *, permission, status_devolucao, error_m
 
 
 __all__ = [
-    "_iniciar_fila_sessao",
-    "_handle_queue_navigation",
-    "_processo_fila_detalhe_view",
     "_aprovar_processo_view",
+    "_handle_queue_navigation",
+    "_iniciar_fila_sessao",
+    "_processo_fila_detalhe_view",
     "_recusar_processo_view",
 ]

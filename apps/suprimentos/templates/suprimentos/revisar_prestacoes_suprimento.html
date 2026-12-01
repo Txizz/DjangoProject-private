@@ -65,7 +65,7 @@
             {{ prestacao.submetido_por.get_full_name|default:prestacao.submetido_por.username|default:"-" }}
         </td>
         <td class="text-center">
-            <a href="{% url 'revisar_prestacao_suprimento' prestacao.id %}" class="btn btn-sm btn-warning fw-bold">
+            <a href="{% url 'suprimentos:revisar_prestacao_detail' prestacao.id %}" class="btn btn-sm btn-warning fw-bold">
                 <i class="bi bi-eye"></i> Revisar
             </a>
         </td>

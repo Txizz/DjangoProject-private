@@ -46,7 +46,7 @@ Prestação: <span class="badge {% if prestacao.status == 'ENCERRADA' %}bg-succe
     <i class="bi bi-upload"></i> Salvar Comprovantes
 </button>
 {% endif %}
-<a href="{% url 'gerar_termo_prestacao_contas' diaria.pk %}" target="_blank" class="btn btn-outline-dark">
+<a href="{% url 'verbas_indenizatorias:termo_prestacao_contas_pdf' diaria.pk %}" target="_blank" class="btn btn-outline-dark">
     <i class="bi bi-file-earmark-text"></i> Termo de Prestação de Contas
 </a>
 {% if pode_editar %}

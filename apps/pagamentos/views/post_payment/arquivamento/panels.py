@@ -4,10 +4,10 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
-from apps.pagamentos.filters import ArquivamentoFilter
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
+from apps.pagamentos.filters import ArquivamentoFilter
 from apps.pagamentos.views.shared import apply_filterset
+from commons.shared.query_tools import resolver_parametros_ordenacao
 
 
 @require_GET

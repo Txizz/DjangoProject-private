@@ -85,7 +85,7 @@
     </td>
     <td>
         {% if retencao.nota_fiscal.processo_id %}
-        <a href="{% url 'pagamentos:processo_detail' pk=retencao.nota_fiscal.processo_id %}" class="btn btn-sm btn-outline-primary">
+        <a href="{% url 'pagamentos:process_detail' pk=retencao.nota_fiscal.processo_id %}" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-box-arrow-up-right"></i> #{{ retencao.nota_fiscal.processo_id }}
         </a>
         {% else %}
@@ -121,7 +121,7 @@
     <td>{{ nota.numero_nota_fiscal|default:"-" }}</td>
     <td>
         {% if nota.processo_id %}
-        <a href="{% url 'pagamentos:processo_detail' pk=nota.processo_id %}" class="btn btn-sm btn-outline-primary">
+        <a href="{% url 'pagamentos:process_detail' pk=nota.processo_id %}" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-box-arrow-up-right"></i> #{{ nota.processo_id }}
         </a>
         {% else %}
@@ -142,7 +142,7 @@
 {% for processo in processos %}
 <tr>
     <td>
-        <a href="{% url 'pagamentos:processo_detail' pk=processo.id %}" class="btn btn-sm btn-outline-primary">
+        <a href="{% url 'pagamentos:process_detail' pk=processo.id %}" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-box-arrow-up-right"></i> #{{ processo.id }}
         </a>
     </td>

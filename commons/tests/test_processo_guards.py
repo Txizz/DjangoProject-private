@@ -2,9 +2,8 @@
 
 import pytest
 
-from commons.shared.processo_guards import is_processo_selado
 from apps.pagamentos.domain_models import ProcessoStatus
-
+from commons.shared.processo_guards import is_processo_selado
 
 # --- is_processo_selado ---
 

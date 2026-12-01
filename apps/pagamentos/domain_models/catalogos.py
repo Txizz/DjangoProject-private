@@ -7,7 +7,6 @@ Inclui tabelas de status, tipos de pagamento, documentos e pendências utilizada
 from django.db import models
 
 
-
 # Renomeações para padronização em português brasileiro
 class StatusOpcoesProcesso(models.Model):
     """Catálogo de status possíveis do processo de pagamento."""

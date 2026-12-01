@@ -10,7 +10,10 @@ jobs:
   audit_and_test:
     name: Codebase Consistency & Security Check
     runs-on: ubuntu-latest
-    
+    env:
+      # Chave descartavel so para o CI (settings.py recusa subir sem SECRET_KEY fora do DEBUG).
+      SECRET_KEY: ci-only-${{ github.run_id }}-${{ github.run_attempt }}-not-used-anywhere-else-0123456789abcdef
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -25,7 +28,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install ruff coverage pytest-django
+          pip install ruff==0.17.6 coverage pytest-django
 
       - name: 1. Static Analysis (Ruff)
         run: ruff check .

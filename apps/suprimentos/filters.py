@@ -1,9 +1,9 @@
 """Filtros de listagem para o domínio de suprimentos de fundos."""
 
+import django_filters
+
 from apps.pagamentos.filters import BaseStyledFilterSet, date_range_filter, icontains_filter
 from apps.suprimentos.models import PrestacaoContasSuprimento, StatusChoicesSuprimentoDeFundos, SuprimentoDeFundos
-
-import django_filters
 
 
 class SuprimentoPainelFilter(BaseStyledFilterSet):

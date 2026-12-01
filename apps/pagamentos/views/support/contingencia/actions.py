@@ -49,7 +49,7 @@ def add_contingencia_action(request: HttpRequest) -> HttpResponse:
 
     try:
         dados_propostos = normalizar_dados_propostos_contingencia(dados_propostos)
-    except ValidationError as exc:
+    except ValidationError:
         logger.exception(
             "ValidationError ao normalizar dados de contingência: processo_id=%s",
             processo_id,

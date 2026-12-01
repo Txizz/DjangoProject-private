@@ -42,6 +42,16 @@ SECRET_KEY = _secret_key
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
+# Fora do modo DEBUG a chave publica de fallback nunca pode ser usada: ela permitiria
+# forjar sessoes e tokens. Falha na inicializacao em vez de subir inseguro.
+if not DEBUG and not os.getenv('SECRET_KEY'):
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "SECRET_KEY nao configurada. Defina a variavel de ambiente SECRET_KEY "
+        "(ou DEBUG=True apenas em desenvolvimento local)."
+    )
+
 # Comma-separated list of allowed hosts, e.g. "yourdomain.com,www.yourdomain.com"
 _allowed_hosts_env = os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost')
 ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(',') if h.strip()]
@@ -58,7 +68,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'debug_toolbar',
     'commons.apps.CommonsConfig',
     'apps.cadastros.apps.CadastrosConfig',
     'apps.pagamentos.apps.PagamentosConfig',
@@ -68,7 +77,6 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -79,6 +87,17 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
 ]
+
+# django-debug-toolbar e ferramenta de desenvolvimento (requirements-dev.txt):
+# so e carregada com DEBUG ligado e quando estiver instalada.
+DEBUG_TOOLBAR_ENABLED = False
+if DEBUG:
+    import importlib.util
+
+    DEBUG_TOOLBAR_ENABLED = importlib.util.find_spec('debug_toolbar') is not None
+if DEBUG_TOOLBAR_ENABLED:
+    INSTALLED_APPS.append('debug_toolbar')
+    MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
 
 ROOT_URLCONF = 'DjangoProject.urls'
 
@@ -164,6 +183,11 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Downloads protegidos: com nginx na frente (docker-compose), o arquivo e entregue
+# pelo nginx via X-Accel-Redirect. Sem nginx (ex.: PythonAnywhere, runserver),
+# o proprio Django envia o arquivo apos validar o acesso.
+USE_X_ACCEL_REDIRECT = os.getenv('USE_X_ACCEL_REDIRECT', 'False').lower() in ('true', '1', 'yes')
 # Set STATIC_ROOT via environment variable so no server-specific paths are
 # committed to source control.  Falls back to a local 'staticfiles' directory
 # which is safe for development and is already excluded in .gitignore.

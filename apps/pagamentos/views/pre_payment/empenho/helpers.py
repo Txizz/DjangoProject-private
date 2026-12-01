@@ -8,7 +8,6 @@ import pdfplumber
 from commons.shared.pdf_tools import extract_text_between
 from commons.shared.text_tools import parse_br_date, parse_brl_decimal
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -43,13 +42,13 @@ def extract_siscac_data(pdf_file):
             data["data_empenho"] = parse_br_date(raw_date)
             data["ano_exercicio"] = extract_text_between(text, "Ano do Exercício:", "\n")
             data["credor"] = extract_text_between(text, "Credor:", "\n")
-            total_bruto = Decimal("0")
+            total_bruto = Decimal(0)
 
             for p_idx in pages_dict["empenho"]:
                 p_text = pdf.pages[p_idx].extract_text()
                 val_str = extract_text_between(p_text, "Valor:", "\n")
                 if val_str:
-                    total_bruto += parse_brl_decimal(val_str, default=Decimal("0"))
+                    total_bruto += parse_brl_decimal(val_str, default=Decimal(0))
 
             data["valor_bruto"] = float(total_bruto)
 
@@ -60,13 +59,13 @@ def extract_siscac_data(pdf_file):
 
         data["observacao"] = obs_list
 
-        total_liquido = Decimal("0")
+        total_liquido = Decimal(0)
         for p_idx in pages_dict["pagamento"]:
             text = pdf.pages[p_idx].extract_text()
             val_str = extract_text_between(text, "Valor Líquido:", "\n")
             if val_str:
                 try:
-                    total_liquido += parse_brl_decimal(val_str, default=Decimal("0"))
+                    total_liquido += parse_brl_decimal(val_str, default=Decimal(0))
                 except (TypeError, ValueError, ArithmeticError):
                     logger.warning("Falha ao converter valor liquido extraido do SISCAC")
 
@@ -76,4 +75,4 @@ def extract_siscac_data(pdf_file):
     return data
 
 
-__all__ = ["sort_pages", "extract_siscac_data"]
+__all__ = ["extract_siscac_data", "sort_pages"]

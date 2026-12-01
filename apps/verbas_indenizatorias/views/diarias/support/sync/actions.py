@@ -11,13 +11,13 @@ _SYNC_RESULTS_SESSION_KEY = "sincronizar_diarias_resultados"
 
 
 @require_POST
-@permission_required("pagamentos.pode_sincronizar_diarias_siscac", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_sincronizar_diarias_siscac", raise_exception=True)
 def sincronizar_diarias_action(request):
     """Processa upload do CSV e sincroniza numero SISCAC de diarias."""
     csv_file = request.FILES.get("siscac_csv")
     if not csv_file:
         messages.error(request, "Nenhum arquivo CSV foi enviado.")
-        return redirect("verbas_indenizatorias:sincronizar_diarias")
+        return redirect("verbas_indenizatorias:sincronizar_diarias_list")
 
     resultados = sincronizar_numero_siscac_csv(csv_file)
     if resultados["atualizadas"]:
@@ -26,7 +26,7 @@ def sincronizar_diarias_action(request):
         messages.warning(request, f"Sincronizacao concluida com {len(resultados['erros'])} erro(s).")
     request.session[_SYNC_RESULTS_SESSION_KEY] = resultados
 
-    return redirect("verbas_indenizatorias:sincronizar_diarias")
+    return redirect("verbas_indenizatorias:sincronizar_diarias_list")
 
 
 __all__ = ["sincronizar_diarias_action"]

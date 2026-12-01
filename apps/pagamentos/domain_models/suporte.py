@@ -14,7 +14,6 @@ from simple_history.models import HistoricalRecords
 from commons.shared.file_validators import validar_arquivo_seguro
 from commons.shared.storage_utils import _delete_file
 
-
 STATUS_CONTINGENCIA = [
     ("PENDENTE_SUPERVISOR", "Pendente Supervisor"),
     ("PENDENTE_ORDENADOR", "Pendente Ordenador de Despesa"),

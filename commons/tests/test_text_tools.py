@@ -3,8 +3,6 @@
 from datetime import date
 from decimal import Decimal
 
-import pytest
-
 from commons.shared.text_tools import (
     decimals_equal_money,
     format_br_date,
@@ -17,7 +15,6 @@ from commons.shared.text_tools import (
     parse_br_date,
     parse_brl_decimal,
 )
-
 
 # --- normalize_text ---
 
@@ -191,7 +188,7 @@ def test_parse_brl_decimal_from_plain_decimal():
 
 
 def test_parse_brl_decimal_from_integer_string():
-    assert parse_brl_decimal("100") == Decimal("100")
+    assert parse_brl_decimal("100") == Decimal(100)
 
 
 def test_parse_brl_decimal_none_returns_default():
@@ -199,7 +196,7 @@ def test_parse_brl_decimal_none_returns_default():
 
 
 def test_parse_brl_decimal_invalid_returns_default():
-    assert parse_brl_decimal("nao-e-numero", default=Decimal("0")) == Decimal("0")
+    assert parse_brl_decimal("nao-e-numero", default=Decimal(0)) == Decimal(0)
 
 
 def test_parse_brl_decimal_empty_string():

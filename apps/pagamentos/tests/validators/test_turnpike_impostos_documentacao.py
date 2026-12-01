@@ -4,8 +4,8 @@ from decimal import Decimal
 import pytest
 from django.core.files.base import ContentFile
 
-from apps.retencoes.models import CodigosImposto, DocumentoPagamentoImposto, RetencaoImposto
 from apps.pagamentos.validators import verificar_turnpike
+from apps.retencoes.models import CodigosImposto, DocumentoPagamentoImposto, RetencaoImposto
 
 
 @pytest.mark.django_db

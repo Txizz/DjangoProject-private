@@ -70,7 +70,7 @@
     <td class="text-success fw-bold">R$ {{ reg.valor_total }}</td>
     <td class="text-center">
         {% if reg.processo %}
-            <a href="{% url 'verbas_indenizatorias:processo_verbas_detail' pk=reg.processo.id %}" class="btn btn-sm btn-outline-info"><i class="bi bi-folder2-open"></i> #{{ reg.processo.id }}</a>
+            <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_detail' pk=reg.processo.id %}" class="btn btn-sm btn-outline-info"><i class="bi bi-folder2-open"></i> #{{ reg.processo.id }}</a>
         {% else %}
             <span class="text-warning small"><i class="bi bi-exclamation-triangle"></i> S/ Proc.</span>
         {% endif %}

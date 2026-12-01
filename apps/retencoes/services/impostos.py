@@ -7,15 +7,15 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import F
 
+from apps.pagamentos.domain_models import TiposDeDocumento, TiposDePagamento
 from apps.retencoes.services.impostos_relatorios import (
     gerar_relatorio_retencoes_agrupamento_pdf,
     gerar_relatorio_retencoes_mensal_csv,
 )
-from apps.pagamentos.domain_models import TiposDeDocumento, TiposDePagamento
 
 if TYPE_CHECKING:
-    from apps.retencoes.models import RetencaoImposto
     from apps.pagamentos.domain_models import Processo
+    from apps.retencoes.models import RetencaoImposto
 
 DOC_GUIA = "GUIA DE RECOLHIMENTO DE IMPOSTOS"
 DOC_COMPROVANTE = "COMPROVANTE DE RECOLHIMENTO DE IMPOSTOS"
@@ -126,9 +126,11 @@ def criar_documentos_pagamento_impostos(
 
     Idempotente: se já existir documento para a combinação retencao/codigo/competencia, ignora.
     """
-    from apps.retencoes.models import DocumentoPagamentoImposto
-    from django.core.files.base import ContentFile
     from datetime import date as _date
+
+    from django.core.files.base import ContentFile
+
+    from apps.retencoes.models import DocumentoPagamentoImposto
 
     competencia_normalizada = _date(competencia.year, competencia.month, 1)
     criados = []
@@ -190,8 +192,8 @@ def verificar_completude_documentos_impostos(processo) -> list:
 
 
 __all__ = [
-    "anexar_relatorio_agrupamento_retencoes_no_processo",
     "anexar_guia_comprovante_relatorio_em_processos",
+    "anexar_relatorio_agrupamento_retencoes_no_processo",
     "criar_documentos_pagamento_impostos",
     "verificar_completude_documentos_impostos",
 ]

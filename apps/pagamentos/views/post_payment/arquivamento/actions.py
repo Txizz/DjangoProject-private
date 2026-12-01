@@ -16,7 +16,6 @@ from apps.pagamentos.views.helpers import (
     ArquivamentoSemDocumentosError,
 )
 
-
 logger = logging.getLogger(__name__)
 
 

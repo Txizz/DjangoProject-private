@@ -4,8 +4,10 @@ import logging
 import os
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db import DatabaseError, transaction
 
+from commons.shared.file_validators import validar_arquivo_seguro
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +42,13 @@ def _validar_upload_documento(arquivo, tipo_id, *, obrigatorio=True):
     if not _extensao_documento_permitida(arquivo.name):
         return "Formato de arquivo não permitido. Use PDF, JPG ou PNG."
 
+    # A extensão sozinha não basta: confere o conteúdo real (magic bytes),
+    # como já fazem os validadores dos modelos (objects.create não os executa).
+    try:
+        validar_arquivo_seguro(arquivo)
+    except ValidationError as exc:
+        return " ".join(exc.messages)
+
     return None
 
 
@@ -62,11 +71,10 @@ def _salvar_documento_upload(
 
     try:
         return _anexar_documento(modelo_documento, fk_name, entidade, arquivo, tipo_id), None
-    except (DatabaseError, OSError, TypeError, ValueError) as exc:
+    except (DatabaseError, OSError, TypeError, ValueError):
         logger.exception(
-            "Erro ao salvar documento de verba para entidade %s: %s",
+            "Erro ao salvar documento de verba para entidade %s",
             getattr(entidade, "id", None),
-            exc,
         )
         return None, "Erro ao salvar o documento. Tente novamente."
 

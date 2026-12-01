@@ -6,9 +6,9 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.utils import timezone
 
-from commons.shared.document_services import obter_proxima_ordem_documento
 from apps.pagamentos.models import DocumentoProcesso
 from apps.verbas_indenizatorias.models import DocumentoComprovacao, PrestacaoContasDiaria
+from commons.shared.document_services import obter_proxima_ordem_documento
 
 logger = logging.getLogger(__name__)
 

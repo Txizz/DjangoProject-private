@@ -4,9 +4,9 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from commons.shared.query_tools import resolver_parametros_ordenacao
-from apps.pagamentos.forms import PendenciaForm
 from apps.pagamentos.domain_models import Processo, ProcessoStatus, ReuniaoConselho
+from apps.pagamentos.forms import PendenciaForm
+from commons.shared.query_tools import resolver_parametros_ordenacao
 
 
 @require_GET
@@ -17,9 +17,10 @@ def gerenciar_reunioes_view(request):
         request,
         campos_permitidos={
             "id": "id",
-            "data": "data",
-            "descricao": "descricao",
-            "status": "encerrada",
+            "numero": "numero",
+            "data": "data_reuniao",
+            "trimestre": "trimestre_referencia",
+            "status": "status",
         },
         default_ordem="data",
         default_direcao="desc",
@@ -70,4 +71,4 @@ def analise_reuniao_view(request, reuniao_id):
     return render(request, "pagamentos/analise_reuniao.html", context)
 
 
-__all__ = ["gerenciar_reunioes_view", "montar_pauta_reuniao_view", "analise_reuniao_view"]
+__all__ = ["analise_reuniao_view", "gerenciar_reunioes_view", "montar_pauta_reuniao_view"]

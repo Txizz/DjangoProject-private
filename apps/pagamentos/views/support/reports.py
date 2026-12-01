@@ -4,10 +4,10 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from apps.retencoes.models import RetencaoImposto
 from apps.pagamentos.domain_models import Processo
 from apps.pagamentos.filters import BaseStyledFilterSet, ProcessoFilter
 from apps.pagamentos.views.helpers.reports import gerar_csv_relatorio
+from apps.retencoes.models import RetencaoImposto
 from apps.verbas_indenizatorias.models import Diaria
 
 

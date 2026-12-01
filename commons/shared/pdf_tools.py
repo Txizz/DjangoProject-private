@@ -12,7 +12,6 @@ import logging
 import os
 import textwrap
 import uuid
-from datetime import date
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -189,7 +188,7 @@ def mesclar_pdfs_em_memoria(lista_arquivos):
         output_pdf.seek(0)
         return output_pdf
     except (PdfReadError, OSError, TypeError, ValueError) as exc:
-        logger.exception("Erro na mesclagem de PDFs em memória: %s", exc)
+        logger.exception("Erro na mesclagem de PDFs em memória")
         raise PdfMergeError("Falha técnica ao mesclar PDFs em memória.") from exc
     finally:
         for stream in streams_temporarios:
@@ -259,13 +258,13 @@ def gerar_documento_pdf(doc_type, obj, document_registry, **kwargs):
 
 
 __all__ = [
-    "extract_text_between",
-    "_draw_wrapped_text",
-    "_contar_paginas_documentos",
-    "merge_canvas_with_template",
-    "split_pdf_to_temp_pages",
-    "mesclar_pdfs_em_memoria",
-    "PdfMergeError",
     "BasePDFDocument",
+    "PdfMergeError",
+    "_contar_paginas_documentos",
+    "_draw_wrapped_text",
+    "extract_text_between",
     "gerar_documento_pdf",
+    "merge_canvas_with_template",
+    "mesclar_pdfs_em_memoria",
+    "split_pdf_to_temp_pages",
 ]

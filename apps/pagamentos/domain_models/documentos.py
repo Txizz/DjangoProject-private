@@ -1,17 +1,15 @@
 """Modelos de documentos vinculados a processos do fluxo financeiro."""
 
+from django.contrib.contenttypes.fields import GenericRelation
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.signals import post_delete, pre_delete, pre_save
 from django.dispatch import receiver
-from django.contrib.contenttypes.fields import GenericRelation
 from simple_history.models import HistoricalRecords
 
-from commons.shared.file_validators import validar_arquivo_seguro
 from commons.shared.models import DocumentoBase
-from commons.shared.storage_utils import _delete_file, caminho_documento
-
+from commons.shared.storage_utils import _delete_file
 
 
 class DocumentoProcesso(DocumentoBase):

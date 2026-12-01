@@ -4,7 +4,7 @@ from .actions import *
 from .panels import *
 
 __all__ = [
-    "painel_autorizacao_view",
     "autorizar_pagamento",
+    "painel_autorizacao_view",
     "recusar_autorizacao_action",
 ]

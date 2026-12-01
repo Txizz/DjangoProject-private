@@ -1,16 +1,15 @@
 """Testes para os modelos de domínio do módulo de suprimentos."""
 
-from decimal import Decimal
 from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
 from django.core.exceptions import ValidationError
 
 from apps.suprimentos.models import (
-    SuprimentoDeFundos,
     DespesaSuprimento,
-    SealedMutationQuerySet,
     PrestacaoContasSuprimento,
+    SuprimentoDeFundos,
 )
 
 
@@ -99,7 +98,7 @@ class TestSuprimentoDeFundosModel:
         fim = date.today() - timedelta(days=1)
 
         with pytest.raises(ValidationError):
-            suprimento = suprimento_factory(inicio_periodo=inicio, fim_periodo=fim)
+            suprimento_factory(inicio_periodo=inicio, fim_periodo=fim)
 
     def test_periodo_igual_permitido(self, suprimento_factory):
         """Deve permitir fim_periodo igual a inicio_periodo."""
@@ -120,7 +119,7 @@ class TestDespesaSuprimentoModel:
     def test_valor_nao_negativo(self, despesa_factory):
         """Despesa com valor negativo deve falhar na validação."""
         with pytest.raises(ValidationError) as exc_info:
-            despesa = despesa_factory(valor=Decimal("-50.00"))
+            despesa_factory(valor=Decimal("-50.00"))
 
         assert "valor" in str(exc_info.value).lower() or "negativo" in str(exc_info.value).lower()
 
@@ -215,7 +214,7 @@ class TestModelValidations:
     def test_taxa_saque_nao_negativa(self, suprimento_factory):
         """Taxa de saque negativa deve falhar na validação."""
         with pytest.raises(ValidationError):
-            suprimento = suprimento_factory(taxa_saque=Decimal("-5.00"))
+            suprimento_factory(taxa_saque=Decimal("-5.00"))
 
 
 class TestModelHistory:

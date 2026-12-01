@@ -10,9 +10,8 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 
-from apps.retencoes.models import DocumentoFiscal, LiquidacaoDocumentoFiscal
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
-
+from apps.retencoes.models import DocumentoFiscal, LiquidacaoDocumentoFiscal
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +61,7 @@ def avancar_para_pagamento_action(request: HttpRequest, pk: int) -> HttpResponse
                     f'O processo #{pk} não está em status "Aguardando Liquidação" '
                     f'(status atual: "{processo.status}"). Ação não permitida.',
                 )
-                return redirect("pagamentos:processo_detail", pk=pk)
+                return redirect("pagamentos:process_detail", pk=pk)
 
             processo.avancar_status(ProcessoStatus.A_PAGAR_PENDENTE_AUTORIZACAO, usuario=request.user)
             logger.info("mutation=avancar_para_pagamento processo_id=%s user_id=%s novo_status=%s", processo.pk, request.user.pk, ProcessoStatus.A_PAGAR_PENDENTE_AUTORIZACAO)
@@ -75,7 +74,7 @@ def avancar_para_pagamento_action(request: HttpRequest, pk: int) -> HttpResponse
         logger.exception("Erro ao avançar processo %s para pagamento", pk)
         messages.error(request, "Erro interno ao avançar o processo. Tente novamente.")
 
-    return redirect("pagamentos:processo_detail", pk=pk)
+    return redirect("pagamentos:process_detail", pk=pk)
 
 
 __all__ = ["alternar_ateste_nota_action", "avancar_para_pagamento_action"]

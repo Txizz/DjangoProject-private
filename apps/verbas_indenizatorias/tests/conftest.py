@@ -1,5 +1,6 @@
 """Fixtures para a suite de testes de verbas_indenizatorias."""
 
+import io
 import uuid
 from datetime import date, timedelta
 from decimal import Decimal
@@ -7,7 +8,6 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth import get_user_model
 from pypdf import PdfWriter
-import io
 
 from apps.cadastros.models import Credor
 from apps.pagamentos.domain_models import (
@@ -112,7 +112,6 @@ def diaria_factory(db, user_factory, meio_transporte):
             defaults={"status_choice": status},
         )
         from apps.verbas_indenizatorias.models import Diaria
-        from datetime import date, timedelta
         base_date = date(2026, 4, 1) + timedelta(days=(call_count["n"] - 1) * 30)
         d = Diaria(
             processo=processo,

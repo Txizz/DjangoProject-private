@@ -4,12 +4,12 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, render
 
 from apps.pagamentos.views.shared import render_filtered_list
+from apps.verbas_indenizatorias.filters import JetonFilter
 from apps.verbas_indenizatorias.forms import JetonForm
 from apps.verbas_indenizatorias.models import Jeton
-from apps.verbas_indenizatorias.filters import JetonFilter
 
 
-@permission_required("pagamentos.pode_visualizar_verbas", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_visualizar_verbas", raise_exception=True)
 def jetons_list_view(request):
     """Renderiza lista paginada e filtrada de jetons."""
     queryset = Jeton.objects.select_related("beneficiario", "status", "processo").order_by("-id")
@@ -34,25 +34,25 @@ def jetons_list_view(request):
     )
 
 
-@permission_required("pagamentos.pode_gerenciar_jetons", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_jetons", raise_exception=True)
 def add_jeton_view(request):
     """Renderiza formulário de cadastro de novo jeton."""
     return render(request, "verbas/add_jeton.html", {"form": JetonForm()})
 
 
-@permission_required("pagamentos.pode_gerenciar_jetons", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_jetons", raise_exception=True)
 def gerenciar_jeton_view(request, pk):
     """Renderiza painel de detalhes e gestão de um jeton específico."""
     jeton = get_object_or_404(Jeton.objects.select_related("beneficiario", "status", "processo"), id=pk)
     context = {
         "jeton": jeton,
         "reunioes_vinculadas": [],
-        "pode_autorizar": request.user.has_perm("pagamentos.pode_gerenciar_jetons"),
+        "pode_autorizar": request.user.has_perm("verbas_indenizatorias.pode_gerenciar_jetons"),
     }
     return render(request, "verbas/edit_jeton.html", context)
 
 
-@permission_required("pagamentos.pode_gerenciar_jetons", raise_exception=True)
+@permission_required("verbas_indenizatorias.pode_gerenciar_jetons", raise_exception=True)
 def cancelar_jeton_spoke_view(request, pk):
     """Renderiza spoke de confirmação de cancelamento de jeton."""
     jeton = get_object_or_404(Jeton.objects.select_related("beneficiario", "status", "processo"), id=pk)

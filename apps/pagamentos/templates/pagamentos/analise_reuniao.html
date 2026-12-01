@@ -86,7 +86,7 @@
 							   title="Revisar este Processo">
 								<i class="bi bi-eye-fill"></i> Revisar
 							</a>
-							<a href="{% url 'gerar_parecer_conselho' pk=processo.id %}"
+							<a href="{% url 'pagamentos:parecer_conselho_pdf_detail' pk=processo.id %}"
 							   class="btn btn-sm btn-outline-secondary"
 							   title="Gerar Parecer PDF" target="_blank">
 								<i class="bi bi-file-pdf"></i>

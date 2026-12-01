@@ -5,16 +5,18 @@
 Este módulo implementa utilitários para importação de dados via CSV, painel de importação e download de templates.
 """
 
-from commons.shared.csv_import_utils import decode_csv_file, build_csv_dict_reader
+import csv
+import datetime
 
 from django.contrib.auth.decorators import permission_required
-
 from django.db import DatabaseError
+from django.db.models import F, Value
+from django.db.models.functions import Replace
 from django.http import HttpResponse
 from django.shortcuts import render
 
 from apps.cadastros.models import CargosFuncoes, ContasBancarias, Credor
-
+from commons.shared.csv_import_utils import build_csv_dict_reader
 
 
 def importar_credores_csv(csv_file):
@@ -64,6 +66,84 @@ def importar_credores_csv(csv_file):
                 credor.chave_pix = pix
                 credor.save(update_fields=["chave_pix"])
 
+            resultados["sucessos"] += 1
+        except (KeyError, AttributeError, ValueError, TypeError, DatabaseError) as e:
+            resultados["erros"].append(f"Linha {reader.line_num}: {e}")
+    return resultados
+
+
+_VALORES_VERDADEIROS = {"S", "SIM", "TRUE", "1", "ATIVA", "ATIVO"}
+_VALORES_FALSOS = {"N", "NAO", "NÃO", "FALSE", "0", "INATIVA", "INATIVO"}
+
+
+def _parse_data_csv(valor):
+    """Converte data em DD/MM/AAAA ou AAAA-MM-DD; retorna None se vazia."""
+    valor = (valor or "").strip()
+    if not valor:
+        return None
+    for formato in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            return datetime.datetime.strptime(valor, formato).date()
+        except ValueError:
+            continue
+    raise ValueError(f"data inválida '{valor}' (use DD/MM/AAAA)")
+
+
+def _buscar_credor_por_documento(documento_digitos):
+    """Localiza credor pelo CPF/CNPJ, aceitando documento salvo com ou sem máscara."""
+    if not documento_digitos:
+        return None
+    sem_mascara = Replace(
+        Replace(Replace(Replace(F("cpf_cnpj"), Value("."), Value("")), Value("-"), Value("")), Value("/"), Value("")),
+        Value(" "),
+        Value(""),
+    )
+    return Credor.objects.annotate(_doc=sem_mascara).filter(_doc=documento_digitos).first()
+
+
+def importar_contas_fixas_csv(csv_file):
+    """Importa contas fixas via CSV (colunas do template de contas fixas).
+
+    Colunas: CREDOR_CPF_CNPJ, REFERENCIA, DIA_VENCIMENTO, DATA_INICIO, ATIVA.
+    A conta é identificada pelo par credor + referência: se já existir, é atualizada.
+    """
+    from apps.pagamentos.domain_models.contas_fixas import ContaFixa
+
+    resultados = {"sucessos": 0, "erros": []}
+    reader, erro = build_csv_dict_reader(
+        csv_file,
+        encodings=("utf-8-sig", "latin-1"),
+        encoding_error_message="Erro de codificação: não foi possível ler o CSV.",
+    )
+    if erro:
+        resultados["erros"].append(erro)
+        return resultados
+
+    for row in reader:
+        try:
+            cpf_cnpj = "".join(ch for ch in (row["CREDOR_CPF_CNPJ"] or "") if ch.isdigit())
+            credor = _buscar_credor_por_documento(cpf_cnpj)
+            if credor is None:
+                raise ValueError(f"credor com CPF/CNPJ '{row['CREDOR_CPF_CNPJ']}' não cadastrado")
+
+            referencia = (row["REFERENCIA"] or "").strip()
+            if not referencia:
+                raise ValueError("REFERENCIA é obrigatória")
+
+            dia = int((row["DIA_VENCIMENTO"] or "").strip())
+            if not 1 <= dia <= 31:
+                raise ValueError("DIA_VENCIMENTO deve estar entre 1 e 31")
+
+            ativa_txt = (row.get("ATIVA") or "").strip().upper()
+            if ativa_txt and ativa_txt not in _VALORES_VERDADEIROS | _VALORES_FALSOS:
+                raise ValueError(f"ATIVA inválido '{row.get('ATIVA')}' (use S ou N)")
+
+            defaults = {"dia_vencimento": dia, "ativa": ativa_txt not in _VALORES_FALSOS}
+            data_inicio = _parse_data_csv(row.get("DATA_INICIO"))
+            if data_inicio:
+                defaults["data_inicio"] = data_inicio
+
+            ContaFixa.objects.update_or_create(credor=credor, referencia=referencia, defaults=defaults)
             resultados["sucessos"] += 1
         except (KeyError, AttributeError, ValueError, TypeError, DatabaseError) as e:
             resultados["erros"].append(f"Linha {reader.line_num}: {e}")

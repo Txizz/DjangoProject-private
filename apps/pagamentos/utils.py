@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 
 import pdfplumber
+
 from commons.shared.pdf_tools import extract_text_between
 
 
@@ -54,7 +55,7 @@ def parse_siscac_report(pdf_file):
 
 
 __all__ = [
-    "safe_split",
     "extract_text_between",
     "parse_siscac_report",
+    "safe_split",
 ]

@@ -5,8 +5,8 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import render
 from django.utils import timezone
 
-from apps.retencoes.services import get_serie_2000_data, get_serie_4000_data
 from apps.retencoes.models import RetencaoImposto
+from apps.retencoes.services import get_serie_2000_data, get_serie_4000_data
 
 from .shared import parse_competencia
 
@@ -21,14 +21,14 @@ def painel_reinf_view(request):
     competencia_date = timezone.datetime(year=ano, month=mes, day=1).date()
 
     retencoes_competencia = RetencaoImposto.objects.filter(competencia=competencia_date).select_related("codigo")
-    base_total = sum((ret.rendimento_tributavel or Decimal("0")) for ret in retencoes_competencia)
+    base_total = sum((ret.rendimento_tributavel or Decimal(0)) for ret in retencoes_competencia)
     irrf_total = sum(
-        (ret.valor or Decimal("0"))
+        (ret.valor or Decimal(0))
         for ret in retencoes_competencia
         if ret.codigo and (ret.codigo.codigo or "").upper().startswith("IR")
     )
     csrf_total = sum(
-        (ret.valor or Decimal("0"))
+        (ret.valor or Decimal(0))
         for ret in retencoes_competencia
         if ret.codigo and not (ret.codigo.codigo or "").upper().startswith("IR")
     )
