@@ -68,7 +68,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'debug_toolbar',
     'commons.apps.CommonsConfig',
     'apps.cadastros.apps.CadastrosConfig',
     'apps.pagamentos.apps.PagamentosConfig',
@@ -78,7 +77,6 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -89,6 +87,17 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
 ]
+
+# django-debug-toolbar e ferramenta de desenvolvimento (requirements-dev.txt):
+# so e carregada com DEBUG ligado e quando estiver instalada.
+DEBUG_TOOLBAR_ENABLED = False
+if DEBUG:
+    import importlib.util
+
+    DEBUG_TOOLBAR_ENABLED = importlib.util.find_spec('debug_toolbar') is not None
+if DEBUG_TOOLBAR_ENABLED:
+    INSTALLED_APPS.append('debug_toolbar')
+    MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
 
 ROOT_URLCONF = 'DjangoProject.urls'
 
