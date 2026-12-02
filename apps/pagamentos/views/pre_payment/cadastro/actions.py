@@ -467,10 +467,12 @@ def toggle_documento_fiscal_action(request, processo_pk, documento_pk):
             status=409,
         )
 
-    doc = get_object_or_404(Boleto_Bancario, id=documento_pk, processo=processo)
+    doc = get_object_or_404(DocumentoProcesso, id=documento_pk, processo=processo)
 
-    ct = ContentType.objects.get_for_model(doc)
-    nota = DocumentoFiscal.objects.filter(content_type=ct, object_id=doc.id).first()
+    # Notas antigas podiam apontar para o content type de BoletoBancario (mesma pk via herança).
+    ct = ContentType.objects.get_for_model(DocumentoProcesso)
+    ct_boleto = ContentType.objects.get_for_model(Boleto_Bancario)
+    nota = DocumentoFiscal.objects.filter(content_type__in=[ct, ct_boleto], object_id=doc.id).first()
 
     if nota is not None:
         nota.retencoes.all().delete()
