@@ -24,6 +24,19 @@ def decode_csv_file(csv_file, encodings, error_message):
     return None, error_message
 
 
+def _detectar_delimitador(texto):
+    """Detecta ';' (Excel em português), tab ou ',' pela primeira linha do arquivo."""
+    primeira_linha = texto.lstrip("\ufeff").split("\n", 1)[0]
+    contagens = {d: primeira_linha.count(d) for d in (";", "\t", ",")}
+    delimitador = max(contagens, key=contagens.get)
+    return delimitador if contagens[delimitador] else ","
+
+
+def _normalizar_cabecalho(nome):
+    """Padroniza nome de coluna: sem BOM, sem espaços nas pontas, maiúsculo e com '_' no lugar de espaços."""
+    return "_".join((nome or "").replace("\ufeff", "").strip().upper().split())
+
+
 def build_csv_dict_reader(
     csv_file,
     *,
@@ -31,13 +44,17 @@ def build_csv_dict_reader(
     encoding_error_message,
     required_columns=None,
     missing_columns_message_prefix="Cabeçalho inválido. Colunas ausentes:",
+    normalizar_cabecalho=False,
 ):
     """Return a DictReader and optional error message for CSV import."""
     decoded, error = decode_csv_file(csv_file, encodings, encoding_error_message)
     if error:
         return None, error
 
-    reader = csv.DictReader(io.StringIO(decoded))
+    reader = csv.DictReader(io.StringIO(decoded), delimiter=_detectar_delimitador(decoded))
+    # Planilhas exportadas costumam trazer espaços/minúsculas no cabeçalho.
+    if normalizar_cabecalho and reader.fieldnames:
+        reader.fieldnames = [_normalizar_cabecalho(nome) for nome in reader.fieldnames]
     if required_columns is None:
         return reader, None
 

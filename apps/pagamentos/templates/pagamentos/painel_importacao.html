@@ -56,7 +56,8 @@
                     <p class="text-muted small mb-3">
                         Faça upload de um arquivo CSV com os credores (pessoas físicas e jurídicas).<br>
                         Colunas obrigatórias: <code>NOME</code>, <code>CPF_CNPJ</code>.<br>
-                        Colunas opcionais: <code>GRUPO</code>, <code>CARGO_FUNCAO</code>, <code>BANCO</code>, <code>AGENCIA</code>, <code>CONTA</code>, <code>PIX</code>.
+                        Colunas opcionais: <code>GRUPO</code>, <code>CARGO_FUNCAO</code>, <code>BANCO</code>, <code>AGENCIA</code>, <code>CONTA</code>, <code>PIX</code>.<br>
+                        Aceita CSV salvo pelo Excel (separador <code>;</code>). Formate a coluna CPF/CNPJ como Texto para não perder zeros.
                     </p>
                     <a href="{% url 'cadastros:template_csv_credores' %}" class="btn btn-outline-primary btn-sm mb-3">
                         <i class="bi bi-download me-1"></i> Baixar Planilha Modelo
@@ -86,7 +87,8 @@
                 <div class="card-body p-4">
                     <p class="text-muted small mb-3">
                         Faça upload de um arquivo CSV com as contas fixas (serviços recorrentes).<br>
-                        Colunas obrigatórias: <code>NOME_CREDOR</code>, <code>DIA_VENCIMENTO</code>, <code>DETALHAMENTO</code>.
+                        Colunas obrigatórias: <code>CREDOR_CPF_CNPJ</code> (ou <code>NOME_CREDOR</code>), <code>REFERENCIA</code>, <code>DIA_VENCIMENTO</code>.<br>
+                        Colunas opcionais: <code>DATA_INICIO</code> (DD/MM/AAAA), <code>ATIVA</code> (S/N). Aceita CSV salvo pelo Excel (separador <code>;</code>).
                     </p>
                     <a href="{% url 'pagamentos:template_csv_contas_detail' %}" class="btn btn-outline-success btn-sm mb-3">
                         <i class="bi bi-download me-1"></i> Baixar Planilha Modelo
