@@ -3,14 +3,14 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.models import User
-from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from apps.cadastros.models import Credor
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
 from apps.pagamentos.services.revisao_fluxo import obter_tipos_documento_para_processo
-from apps.retencoes.models import CodigosImposto, DocumentoFiscal
+from apps.retencoes.models import CodigosImposto
 
 from .actions import _status_bloqueia_gestao_fiscal
 from .forms import (
@@ -28,35 +28,6 @@ def _get_next_url(request, *, allow_referer=False):
     if not next_url and allow_referer:
         next_url = request.META.get("HTTP_REFERER", "")
     return next_url
-def _montar_contexto_hub(processo, status_inicial, somente_documentos):
-    """Monta os indicadores resumidos exibidos no hub de edição."""
-    return {
-        "processo": processo,
-        "status_inicial": status_inicial,
-        "somente_documentos": somente_documentos,
-        "aguardando_liquidacao": status_inicial == ProcessoStatus.AGUARDANDO_LIQUIDACAO,
-        "total_documentos": processo.documentos.count(),
-        "total_notas": processo.notas_fiscais.count(),
-        "notas_nao_atestadas": processo.notas_fiscais.filter(atestada=False).count(),
-        "total_pendencias": processo.pendencias.count(),
-        "pendencias_abertas": processo.pendencias.filter(status__opcao_status__iexact="A RESOLVER").count(),
-    }
-
-
-def _montar_peek_tables_hub(request, processo):
-    """Monta tabelas paginadas de apoio do hub (somente leitura)."""
-    documentos_qs = processo.documentos.select_related("tipo").all().order_by("ordem", "id")
-    pendencias_qs = processo.pendencias.select_related("tipo", "status").all().order_by("id")
-    liquidacoes_qs = DocumentoFiscal.objects.select_related("nome_emitente").filter(
-        processo=processo
-    ).order_by("-data_emissao", "-id")
-    return {
-        "documentos_page": Paginator(documentos_qs, 6).get_page(request.GET.get("docs_page")),
-        "pendencias_page": Paginator(pendencias_qs, 6).get_page(request.GET.get("pend_page")),
-        "liquidacoes_page": Paginator(liquidacoes_qs, 6).get_page(request.GET.get("liq_page")),
-    }
-
-
 @require_GET
 @permission_required("pagamentos.pode_editar_processos_pagamento", raise_exception=True)
 def add_process_view(request):
@@ -78,14 +49,12 @@ def add_process_view(request):
 @require_GET
 @permission_required("pagamentos.pode_editar_processos_pagamento", raise_exception=True)
 def editar_processo(request, pk):
-    """Hub de edição modular do processo."""
-    processo, status_inicial, redirecionamento, somente_documentos = obter_contexto_edicao(request, pk)
-    if redirecionamento:
-        return redirecionamento
-
-    context = _montar_contexto_hub(processo, status_inicial, somente_documentos)
-    context.update(_montar_peek_tables_hub(request, processo))
-    return render(request, "pagamentos/editar_processo_hub.html", context)
+    """Rota legada: a edição agora fica no hub único do processo."""
+    get_object_or_404(Processo, id=pk)
+    url = reverse("pagamentos:process_detail", kwargs={"pk": pk})
+    if request.GET:
+        url = f"{url}?{request.GET.urlencode()}"
+    return redirect(url)
 
 
 @require_GET
@@ -123,7 +92,6 @@ def editar_processo_documentos_view(request, pk):
     if redirecionamento:
         return redirecionamento
 
-    from apps.pagamentos.domain_models import ProcessoStatus
 
     precisa_documento_orcamentario = (
         not processo.extraorcamentario

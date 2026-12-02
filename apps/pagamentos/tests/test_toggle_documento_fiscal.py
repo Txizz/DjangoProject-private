@@ -1,6 +1,7 @@
 """Marcação de documentos do processo como documento fiscal."""
 
 import pytest
+from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 
@@ -79,3 +80,23 @@ def test_tela_documentos_fiscais_renderiza_template_de_impostos(client):
     assert 'id="tax-row-template"' in html
     assert 'id="btn-salvar-todos-sair"' in html
     assert "/api/credor/${" not in html
+
+
+@pytest.mark.django_db
+def test_rota_editar_redireciona_para_hub_unico(client):
+    processo = _create_processo()
+    user = _create_backoffice_user()
+    user.user_permissions.add(
+        Permission.objects.get(codename="pode_visualizar_processos_pagamento", content_type__app_label="pagamentos")
+    )
+    client.force_login(user)
+
+    response = client.get(reverse("pagamentos:processo_edit_detail", kwargs={"pk": processo.id}), secure=True)
+    assert response.status_code == 302
+    assert response.url == reverse("pagamentos:process_detail", kwargs={"pk": processo.id})
+
+    response = client.get(response.url, secure=True)
+    assert response.status_code == 200
+    html = response.content.decode()
+    for trecho in ("Pendências", "Notas Fiscais / Liquidações", "Retenções", "Editar capa"):
+        assert trecho in html
