@@ -130,6 +130,23 @@ class ProcessoForm(forms.ModelForm):
                 return self.instance.valor_bruto
         return valor_enviado
 
+    def save(self, commit=True):
+        """Repassa os dados de empenho (campos não-modelo) ao processo, que os versiona no documento orçamentário."""
+        processo = super().save(commit=False)
+        for campo in ('n_nota_empenho', 'data_empenho', 'ano_exercicio'):
+            if campo not in self.cleaned_data:
+                continue
+            novo = self.cleaned_data.get(campo)
+            if campo == 'ano_exercicio':
+                novo = int(novo) if novo else None
+            atual = getattr(processo, campo) if processo.pk else None
+            if novo not in (None, '') and novo != atual:
+                setattr(processo, campo, novo)
+        if commit:
+            processo.save()
+            self.save_m2m()
+        return processo
+
     def clean(self):
         """Aplica validações de negócio do processo e agrega erros no formulário."""
         cleaned_data = super().clean()
@@ -138,31 +155,6 @@ class ProcessoForm(forms.ModelForm):
             for field, error in erros_processo.items():
                 self.add_error(field, error)
         return cleaned_data
-
-    def save(self, commit=True):
-        processo = super().save(commit=commit)
-
-        n_nota_empenho = self.cleaned_data.get('n_nota_empenho')
-        data_empenho = self.cleaned_data.get('data_empenho')
-        ano_exercicio = self.cleaned_data.get('ano_exercicio')
-        ano_exercicio = int(ano_exercicio) if ano_exercicio not in (None, '',) else None
-
-        if commit and any(v not in (None, '') for v in (n_nota_empenho, data_empenho, ano_exercicio)):
-            atual = processo.documento_orcamentario_principal
-            mudou = (
-                not atual
-                or atual.numero_nota_empenho != n_nota_empenho
-                or atual.data_empenho != data_empenho
-                or atual.ano_exercicio != ano_exercicio
-            )
-            if mudou:
-                processo.registrar_documento_orcamentario(
-                    numero_nota_empenho=n_nota_empenho,
-                    data_empenho=data_empenho,
-                    ano_exercicio=ano_exercicio,
-                )
-
-        return processo
 
 
 class ProcessoCapaEdicaoForm(ProcessoForm):

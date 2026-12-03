@@ -1,0 +1,31 @@
+{# Botão + modal de recusa nas filas de revisão (envia action=rejeitar com a pendência). #}
+<button type="button" class="btn btn-outline-danger fw-bold" data-bs-toggle="modal" data-bs-target="#recusaFilaModal">
+	<i class="bi bi-x-circle"></i> {{ rotulo|default:"Recusar" }}
+</button>
+<div class="modal fade" id="recusaFilaModal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<form method="post" class="modal-content">
+			{% csrf_token %}
+			<input type="hidden" name="action" value="rejeitar">
+			<div class="modal-header bg-danger text-white">
+				<h5 class="modal-title fw-bold">{{ rotulo|default:"Recusar" }} processo #{{ processo.id }}</h5>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+			</div>
+			<div class="modal-body">
+				<label class="form-label fw-bold small">Tipo de pendência</label>
+				{{ pendencia_form.tipo }}
+				<label class="form-label fw-bold small mt-3">Motivo</label>
+				{{ pendencia_form.descricao }}
+				<p class="small text-muted mt-2 mb-0">{{ destino }}</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+				<button type="submit" class="btn btn-danger fw-bold">{{ rotulo|default:"Recusar" }}</button>
+			</div>
+		</form>
+	</div>
+</div>
+<script>
+// A barra de navegação da fila é fixa; o modal precisa ficar no <body> para não ficar atrás do backdrop.
+document.body.appendChild(document.getElementById('recusaFilaModal'));
+</script>

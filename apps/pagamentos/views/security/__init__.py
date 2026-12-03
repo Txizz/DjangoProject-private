@@ -111,6 +111,15 @@ def _has_access(user, tipo_documento, objeto_pai):
     return user_is_entity_owner(user, objeto_pai)
 
 
+def _eh_fiscal_da_nota(user, nota_id):
+    """Fiscal do contrato precisa abrir a nota fiscal que vai atestar."""
+    from apps.retencoes.models import LiquidacaoDocumentoFiscal
+
+    return bool(user and user.is_authenticated) and LiquidacaoDocumentoFiscal.objects.filter(
+        documento_fiscal_id=nota_id, fiscal_contrato=user
+    ).exists()
+
+
 def _get_arquivo(documento, tipo_documento):
     """Retorna o campo de arquivo correspondente ao tipo de documento."""
     if tipo_documento == "assinatura_rascunho":
@@ -134,7 +143,10 @@ def download_arquivo_seguro(request, tipo_documento, documento_id):
     """
     documento, objeto_pai = _resolve_documento(tipo_documento, documento_id)
 
-    if not _has_access(request.user, tipo_documento, objeto_pai):
+    if not (
+        _has_access(request.user, tipo_documento, objeto_pai)
+        or (tipo_documento == "fiscal" and _eh_fiscal_da_nota(request.user, documento_id))
+    ):
         return HttpResponseForbidden("Acesso negado a este arquivo.")
 
     arquivo = _get_arquivo(documento, tipo_documento)

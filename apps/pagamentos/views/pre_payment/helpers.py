@@ -50,12 +50,8 @@ def _registrar_empenho_e_anexar_siscac(processo, n_empenho, data_empenho_str, si
     campos `n_nota_empenho` e `data_empenho`.
     """
     data_empenho = datetime.strptime(data_empenho_str, "%Y-%m-%d").date()
-    processo.registrar_documento_orcamentario(
-        numero_nota_empenho=n_empenho,
-        data_empenho=data_empenho,
-        ano_exercicio=ano_exercicio or data_empenho.year,
-    )
 
+    # O arquivo SISCAC entra primeiro para servir de lastro ao registro do empenho.
     if siscac_file:
         tipo_doc, _ = TiposDeDocumento.objects.get_or_create(
             tipo_documento__iexact="DOCUMENTOS ORÇAMENTÁRIOS",
@@ -66,6 +62,11 @@ def _registrar_empenho_e_anexar_siscac(processo, n_empenho, data_empenho_str, si
             processo=processo, arquivo=siscac_file, tipo=tipo_doc, ordem=1
         )
 
+    processo.registrar_documento_orcamentario(
+        numero_nota_empenho=n_empenho,
+        data_empenho=data_empenho,
+        ano_exercicio=ano_exercicio or data_empenho.year,
+    )
     processo.save()
 
 

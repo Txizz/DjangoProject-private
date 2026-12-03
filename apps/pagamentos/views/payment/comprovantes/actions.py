@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 import json
 
 from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
@@ -73,6 +74,8 @@ def vincular_comprovantes_action(request):
                     )
                     ComprovanteDePagamento.objects.create(
                         processo=processo,
+                        tipo=tipo_comprovante,
+                        ordem=idx + 1,
                         credor_nome=credor_nome,
                         valor_pago=valor_pago,
                         data_pagamento=data_pagamento,
@@ -80,13 +83,15 @@ def vincular_comprovantes_action(request):
                         arquivo=ContentFile(conteudo_arquivo, name=nome_arquivo),
                     )
                     temp_paths_to_delete.append(temp_path)
-            processo.avancar_status(ProcessoStatus.PAGO_EM_CONFERENCIA, usuario=request.user)
+            # A data real do pagamento é gravada antes da troca de status: depois de
+            # "PAGO" os dados financeiros ficam selados contra alteração direta.
             if data_pagamento_processo:
                 processo.data_pagamento = data_pagamento_processo
                 processo.save(update_fields=["data_pagamento"])
                 for nota in processo.notas_fiscais.all():
                     for retencao in nota.retencoes.filter(codigo__regra_competencia="pagamento"):
                         retencao.save(update_fields=["competencia"])
+            processo.avancar_status(ProcessoStatus.PAGO_EM_CONFERENCIA, usuario=request.user)
         logger.info("mutation=vincular_comprovantes processo_id=%s user_id=%s", processo_id, request.user.pk)
         for temp_path in temp_paths_to_delete:
             try:
@@ -99,6 +104,8 @@ def vincular_comprovantes_action(request):
                 "mensagem": f'Processo #{processo_id} baixado com sucesso! Status alterado para "PAGO - EM CONFERÊNCIA".',
             }
         )
+    except ValidationError as exc:
+        return JsonResponse({"sucesso": False, "erro": " ".join(exc.messages)})
     except json.JSONDecodeError:
         return JsonResponse({"sucesso": False, "erro": "JSON inválido no corpo da requisição."})
     except (OSError, TypeError, ValueError) as exc:

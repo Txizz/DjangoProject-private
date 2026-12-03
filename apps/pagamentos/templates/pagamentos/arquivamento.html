@@ -71,14 +71,6 @@
 {% endblock %}
 
 {% block list_footer %}
-{% if messages %}
-	{% for message in messages %}
-		<div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm mt-3" role="alert">
-			{{ message }}
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-		</div>
-	{% endfor %}
-{% endif %}
 
 <div class="card shadow-sm border-0 mt-4">
 	<div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
@@ -111,7 +103,7 @@
 							<a href="{% url 'pagamentos:arquivar_processo_detail' pk=processo.id %}" class="btn btn-sm btn-outline-secondary fw-bold shadow-sm">
 								<i class="bi bi-search"></i> Revisar
 							</a>
-							<form method="POST" action="{% url 'pagamentos:arquivar_processo_detail' pk=processo.id %}" onsubmit="return confirm('ATENÇÃO: O processo será unificado em um PDF blindado. Confirmar o arquivamento definitivo?');">
+							<form method="POST" action="{% url 'pagamentos:arquivar_processo_action' pk=processo.id %}" onsubmit="return confirm('ATENÇÃO: O processo será unificado em um PDF blindado. Confirmar o arquivamento definitivo?');">
 								{% csrf_token %}
 								<button type="submit" class="btn btn-sm btn-dark fw-bold shadow-sm"><i class="bi bi-folder-check"></i> Arquivar e Unificar</button>
 							</form>

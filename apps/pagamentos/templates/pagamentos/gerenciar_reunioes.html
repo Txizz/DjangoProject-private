@@ -5,21 +5,40 @@
 {% block page_subtitle %}Programação e controle de pautas{% endblock %}
 
 {% block page_actions %}
-{% if pode_interagir %}
-<form method="post" action="{% url 'pagamentos:gerenciar_reunioes_action' %}" class="d-inline">
-	{% csrf_token %}
-	<button type="submit" class="btn btn-success btn-sm fw-bold"><i class="bi bi-plus-lg"></i> Nova Reunião</button>
-</form>
-{% endif %}
-<a href="{% url 'pagamentos:home_detail' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
+<a href="{% url 'pagamentos:conselho_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Conselho Fiscal</a>
 {% endblock %}
 
-{% block filter_card %}{% endblock %}
+{% block filter_card %}
+{% if pode_interagir %}
+<div class="card shadow-sm border-0 mb-3">
+	<div class="card-body">
+		<form method="post" action="{% url 'pagamentos:gerenciar_reunioes_action' %}" class="row g-2 align-items-end">
+			{% csrf_token %}
+			<div class="col-6 col-md-2">
+				<label class="form-label small fw-bold" for="id_numero">Nº da reunião</label>
+				<input type="number" min="1" name="numero" id="id_numero" class="form-control form-control-sm" required placeholder="Ex: 16">
+			</div>
+			<div class="col-6 col-md-4">
+				<label class="form-label small fw-bold" for="id_trimestre">Trimestre/Ano de referência</label>
+				<input type="text" name="trimestre_referencia" id="id_trimestre" class="form-control form-control-sm" required placeholder="Ex: 4º Trimestre / 2026">
+			</div>
+			<div class="col-6 col-md-3">
+				<label class="form-label small fw-bold" for="id_data_reuniao">Data</label>
+				<input type="date" name="data_reuniao" id="id_data_reuniao" class="form-control form-control-sm">
+			</div>
+			<div class="col-6 col-md-3">
+				<button type="submit" class="btn btn-success btn-sm fw-bold w-100"><i class="bi bi-plus-lg"></i> Nova Reunião</button>
+			</div>
+		</form>
+	</div>
+</div>
+{% endif %}
+{% endblock %}
 
 {% block table_headers %}
-<th data-campo="id">#</th>
+<th data-campo="numero">Nº</th>
 <th data-campo="data">Data</th>
-<th data-campo="descricao">Descrição</th>
+<th data-campo="trimestre">Referência</th>
 <th class="no-sort">Processos</th>
 <th data-campo="status">Status</th>
 <th class="text-center no-sort">Ações</th>
@@ -28,20 +47,27 @@
 {% block table_rows %}
 {% for reuniao in reunioes %}
 <tr>
-	<td class="fw-bold text-muted">#{{ reuniao.id }}</td>
-	<td>{{ reuniao.data|date:"d/m/Y"|default:"-" }}</td>
-	<td>{{ reuniao.descricao|default:"-"|truncatechars:50 }}</td>
-	<td><span class="badge bg-secondary">{{ reuniao.processos.count }} processo(s)</span></td>
+	<td class="fw-bold">{{ reuniao.numero }}ª</td>
+	<td>{{ reuniao.data_reuniao|date:"d/m/Y"|default:"-" }}</td>
+	<td>{{ reuniao.trimestre_referencia|default:"-" }}</td>
+	<td><span class="badge bg-secondary">{{ reuniao.processos_em_pauta.count }} processo(s)</span></td>
 	<td>
-		{% if reuniao.encerrada %}
-			<span class="badge bg-success"><i class="bi bi-check-circle"></i> Encerrada</span>
+		{% if reuniao.status == 'CONCLUIDA' %}
+			<span class="badge bg-success"><i class="bi bi-check-circle"></i> {{ reuniao.get_status_display }}</span>
+		{% elif reuniao.status == 'EM_ANALISE' %}
+			<span class="badge bg-warning text-dark">{{ reuniao.get_status_display }}</span>
 		{% else %}
-			<span class="badge bg-primary"><i class="bi bi-clock"></i> Em aberto</span>
+			<span class="badge bg-primary"><i class="bi bi-clock"></i> {{ reuniao.get_status_display }}</span>
 		{% endif %}
 	</td>
-	<td class="text-center">
-		<a href="{% url 'pagamentos:montar_pauta_reuniao_detail' pk=reuniao.id %}" class="btn btn-sm btn-outline-primary">
+	<td class="text-center text-nowrap">
+		{% if reuniao.status != 'CONCLUIDA' %}
+		<a href="{% url 'pagamentos:montar_pauta_reuniao_detail' reuniao_id=reuniao.id %}" class="btn btn-sm btn-outline-primary">
 			<i class="bi bi-list-check"></i> Pauta
+		</a>
+		{% endif %}
+		<a href="{% url 'pagamentos:analise_reuniao_detail' reuniao_id=reuniao.id %}" class="btn btn-sm btn-info text-white">
+			<i class="bi bi-eye-fill"></i> Analisar
 		</a>
 	</td>
 </tr>

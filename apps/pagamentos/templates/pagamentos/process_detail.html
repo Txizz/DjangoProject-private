@@ -65,6 +65,24 @@
 	</div>
 </div>
 
+{# Próximo passo do fluxo #}
+{% if processo.status.opcao_status|upper == "AGUARDANDO LIQUIDAÇÃO" and perms.pagamentos.operador_contas_a_pagar %}
+<div class="alert {% if notas_nao_atestadas or not total_notas %}alert-warning{% else %}alert-success{% endif %} d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+	<div class="small">
+		<strong>Liquidação:</strong>
+		{% if not total_notas %}marque a nota fiscal em "Notas fiscais e retenções" antes de avançar.
+		{% elif notas_nao_atestadas %}{{ notas_nao_atestadas }} nota(s) aguardando ateste do fiscal do contrato.
+		{% else %}todas as notas estão atestadas. O processo pode seguir para pagamento.{% endif %}
+	</div>
+	<form method="post" action="{% url 'pagamentos:avancar_para_pagamento_action' pk=processo.id %}" class="mb-0">
+		{% csrf_token %}
+		<button type="submit" class="btn btn-sm btn-success fw-bold" {% if notas_nao_atestadas or not total_notas %}disabled{% endif %}>
+			<i class="bi bi-arrow-right-circle"></i> Avançar para pagamento
+		</button>
+	</form>
+</div>
+{% endif %}
+
 {# Atalhos de edição #}
 {% if pode_editar %}
 <div class="d-flex flex-wrap gap-2 mb-4">
@@ -206,7 +224,10 @@
 {% block detail_actions %}
 <a href="{% url 'pagamentos:home_detail' %}" id="btn-voltar-processo" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
 <a href="{% url 'pagamentos:contingencia_create' %}?processo_id={{ processo.id }}" class="btn btn-outline-warning text-dark"><i class="bi bi-exclamation-triangle"></i> Informar Contingência</a>
-{% if processo.status.opcao_status != 'CANCELADO / ANULADO' %}
+{% if processo.status.opcao_status in status_pagos %}
+<a href="{% url 'pagamentos:devolucao_create' processo.id %}" class="btn btn-outline-success"><i class="bi bi-arrow-counterclockwise"></i> Registrar Devolução</a>
+{% endif %}
+{% if processo.status.opcao_status != 'CANCELADO / ANULADO' and processo.status.opcao_status != 'ARQUIVADO' %}
 <a href="{% url 'pagamentos:cancelar_processo_spoke_detail' pk=processo.id %}" class="btn btn-outline-danger btn-sm mt-2 w-100"><i class="bi bi-x-circle"></i> Cancelar Processo</a>
 {% endif %}
 {% endblock %}

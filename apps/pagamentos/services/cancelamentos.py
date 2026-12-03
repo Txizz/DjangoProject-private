@@ -72,6 +72,11 @@ def _criar_devolucao(processo, dados_devolucao: dict, motivo_padrao: str):
 def registrar_cancelamento_processo(processo, justificativa: str, usuario, dados_devolucao: dict | None = None):
     """Cancela processo e registra devolução quando o processo já foi pago."""
     _validar_justificativa(justificativa)
+    status_atual = _status_processo(processo)
+    if status_atual == StatusProcesso.CANCELADO_ANULADO.upper():
+        raise ValidationError("Este processo já está cancelado.")
+    if status_atual == StatusProcesso.ARQUIVADO.upper():
+        raise ValidationError("Processo arquivado não pode ser cancelado. Ajustes devem ser feitos por contingência.")
     processo_pago = _processo_pago_ou_posterior(processo)
     _validar_dados_devolucao(dados_devolucao, processo_pago, "Processo")
 

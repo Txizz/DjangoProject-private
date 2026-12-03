@@ -166,7 +166,6 @@ def _atualizar_campos_nota(nota, body):
 def add_process_action(request: HttpRequest) -> HttpResponse:
     """Persiste a capa inicial do processo."""
     processo_form = ProcessoForm(request.POST, prefix="processo")
-    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER", "")
     trigger_a_empenhar = request.POST.get("trigger_a_empenhar") == "on"
 
     if not processo_form.is_valid():
@@ -185,7 +184,8 @@ def add_process_action(request: HttpRequest) -> HttpResponse:
             request,
             f"Processo #{processo.id} inserido com sucesso! Complete documentos, fiscais e pendências na etapa de edição.",
         )
-        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:process_detail", processo.id)
+        # Próximo passo do cadastro é anexar documentos: abre o processo recém-criado.
+        return redirect("pagamentos:process_detail", pk=processo.id)
     except (DatabaseError, TypeError, ValueError):
         logger.exception("Erro crítico ao salvar processo na criação")
         messages.error(request, "Ocorreu um erro interno ao salvar no banco de dados.")

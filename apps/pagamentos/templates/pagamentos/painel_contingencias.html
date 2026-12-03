@@ -55,9 +55,44 @@
 		{% endif %}
 	</td>
 	<td class="text-center">
-		<a href="{% url 'pagamentos:contingencia_create' pk=contingencia.id %}" class="btn btn-sm btn-outline-primary">
+		<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#cont-{{ contingencia.id }}">
 			<i class="bi bi-eye"></i> Analisar
-		</a>
+		</button>
+	</td>
+</tr>
+<tr class="collapse" id="cont-{{ contingencia.id }}">
+	<td colspan="7" class="bg-light">
+		<div class="row g-3 p-2">
+			<div class="col-md-6 small">
+				<div class="fw-bold mb-1">Justificativa</div>
+				<p class="mb-2">{{ contingencia.justificativa }}</p>
+				<div class="fw-bold mb-1">Alterações propostas</div>
+				<ul class="mb-2">
+					{% for campo, valor in contingencia.dados_propostos.items %}<li><code>{{ campo }}</code>: {{ valor }}</li>{% empty %}<li class="text-muted">Nenhuma alteração de dados (apenas registro).</li>{% endfor %}
+				</ul>
+				{% if contingencia.parecer_supervisor %}<div><strong>Supervisor:</strong> {{ contingencia.parecer_supervisor }}</div>{% endif %}
+				{% if contingencia.parecer_ordenador %}<div><strong>Ordenador:</strong> {{ contingencia.parecer_ordenador }}</div>{% endif %}
+				{% if contingencia.parecer_conselho %}<div><strong>Conselho:</strong> {{ contingencia.parecer_conselho }}</div>{% endif %}
+				{% if contingencia.parecer_contadora %}<div><strong>Contadora:</strong> {{ contingencia.parecer_contadora }}</div>{% endif %}
+			</div>
+			<div class="col-md-6">
+				{% if contingencia.status == 'PENDENTE_SUPERVISOR' and perms.pagamentos.pode_aprovar_contingencia_supervisor or contingencia.status == 'PENDENTE_ORDENADOR' and perms.pagamentos.pode_aprovar_contingencia_ordenador or contingencia.status == 'PENDENTE_CONSELHO' and perms.pagamentos.pode_aprovar_contingencia_conselho or contingencia.status == 'PENDENTE_CONTADOR' and perms.pagamentos.pode_revisar_contingencia_contadora %}
+				<form method="post" action="{% url 'pagamentos:analisar_contingencia_action' pk=contingencia.id %}">
+					{% csrf_token %}
+					<label class="form-label small fw-bold">Parecer</label>
+					<textarea name="parecer" class="form-control form-control-sm mb-2" rows="2"></textarea>
+					{% if contingencia.status == 'PENDENTE_CONTADOR' %}
+					<button type="submit" name="action" value="revisar_contadora" class="btn btn-sm btn-success fw-bold"><i class="bi bi-check2"></i> Revisar e aplicar</button>
+					{% else %}
+					<button type="submit" name="action" value="aprovar" class="btn btn-sm btn-success fw-bold"><i class="bi bi-check2"></i> Aprovar</button>
+					{% endif %}
+					<button type="submit" name="action" value="rejeitar" class="btn btn-sm btn-outline-danger" onclick="return confirm('Rejeitar a contingência #{{ contingencia.id }}?')"><i class="bi bi-x"></i> Rejeitar</button>
+				</form>
+				{% elif contingencia.status != 'APROVADA' and contingencia.status != 'REJEITADA' %}
+				<p class="small text-muted mb-0">Aguardando: {{ contingencia.get_status_display }}.</p>
+				{% endif %}
+			</div>
+		</div>
 	</td>
 </tr>
 {% empty %}

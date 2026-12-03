@@ -93,10 +93,7 @@
 		{% csrf_token %}
 		<button name="action" value="aprovar" class="btn btn-success fw-bold"><i class="bi bi-check-lg"></i> Aprovar no Conselho</button>
 	</form>
-	<form method="post" class="m-0">
-		{% csrf_token %}
-		<button name="action" value="rejeitar" class="btn btn-outline-danger fw-bold"><i class="bi bi-x-circle"></i> Rejeitar</button>
-	</form>
+	{% include "pagamentos/partials/_recusa_fila_modal.html" with rotulo="Rejeitar" destino="O processo volta para a Contabilização com esta pendência." %}
 </div>
 {% endif %}
 {% endblock %}

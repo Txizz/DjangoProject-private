@@ -45,3 +45,4 @@ local/
 # Ferramentas de teste/lint
 .coverage
 .ruff_cache/
+apps/usuarios_teste_credenciais.txt

@@ -12,6 +12,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.models import Group, Permission
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.base import ContentFile
 from django.db import IntegrityError
@@ -28,8 +29,10 @@ from apps.cadastros.models import CargosFuncoes, ContasBancarias, Credor
 from apps.pagamentos.domain_models import (
     Boleto_Bancario,
     DocumentoOrcamentario,
+    DocumentoProcesso,
     FormasDePagamento,
     Processo,
+    ProcessoStatus,
     StatusChoicesProcesso,
     TagChoices,
     TiposDeDocumento,
@@ -68,9 +71,21 @@ _GRUPOS_PERMISSOES_FAKE = {
         "verbas_indenizatorias.analisar_prestacao_contas",
     ],
     "FISCAL DE CONTRATO": ["pagamentos.pode_atestar_liquidacao"],
-    "ORDENADOR(A) DE DESPESA": ["pagamentos.pode_visualizar_processos_pagamento", "pagamentos.pode_autorizar_pagamento"],
-    "CONTADOR(A)": ["pagamentos.pode_visualizar_processos_pagamento", "pagamentos.pode_contabilizar"],
-    "CONSELHEIRO(A) FISCAL": ["pagamentos.pode_visualizar_processos_pagamento", "pagamentos.pode_auditar_conselho"],
+    "ORDENADOR(A) DE DESPESA": [
+        "pagamentos.pode_visualizar_processos_pagamento",
+        "pagamentos.pode_autorizar_pagamento",
+        "pagamentos.pode_aprovar_contingencia_ordenador",
+    ],
+    "CONTADOR(A)": [
+        "pagamentos.pode_visualizar_processos_pagamento",
+        "pagamentos.pode_contabilizar",
+        "pagamentos.pode_revisar_contingencia_contadora",
+    ],
+    "CONSELHEIRO(A) FISCAL": [
+        "pagamentos.pode_visualizar_processos_pagamento",
+        "pagamentos.pode_auditar_conselho",
+        "pagamentos.pode_aprovar_contingencia_conselho",
+    ],
 }
 
 _USUARIOS_TESTE_RBAC = [
@@ -220,20 +235,14 @@ def _create_fake_pdf_documento_fiscal(processo, numero_nota_fiscal, serie_nota_f
     )
     ordem = processo.documentos.count() + 1
     nome_arquivo = f"nota_fiscal_fake_{processo.id}_{serie_nota_fiscal}_{numero_nota_fiscal}.pdf"
-    doc = Boleto_Bancario(processo=processo, tipo=tipo_nf, ordem=ordem)
+    doc = DocumentoProcesso(processo=processo, tipo=tipo_nf, ordem=ordem)
     doc.arquivo.save(nome_arquivo, ContentFile(_FAKE_PDF_BYTES), save=True)
     return doc
 
 
 def _ensure_fake_lookup_tables():
     """Garante dados mínimos de catálogos para geração de registros fictícios."""
-    for s in [
-        "AGUARDANDO LIQUIDAÇÃO / ATESTE",
-        "A PAGAR - PENDENTE AUTORIZAÇÃO",
-        "PAGO - EM CONFERÊNCIA",
-        "ARQUIVADO",
-        "CANCELADO / ANULADO",
-    ]:
+    for s in ProcessoStatus.values:
         StatusChoicesProcesso.objects.get_or_create(
             opcao_status__iexact=s,
             defaults={"opcao_status": s},
@@ -440,8 +449,11 @@ def _create_fake_documentos_fiscais(n, processos):
             serie_nota_fiscal = _fake_generator.bothify("??#").upper()
 
         try:
+            documento_pdf = _create_fake_pdf_documento_fiscal(processo, numero_nota_fiscal, serie_nota_fiscal)
             nota = DocumentoFiscal.objects.create(
                 processo=processo,
+                content_type=ContentType.objects.get_for_model(DocumentoProcesso),
+                object_id=documento_pdf.pk,
                 nome_emitente=emitente,
                 cnpj_emitente=(emitente.cpf_cnpj if emitente else _fake_generator.cnpj()),
                 numero_nota_fiscal=numero_nota_fiscal,
@@ -454,7 +466,6 @@ def _create_fake_documentos_fiscais(n, processos):
             liquidacao, _ = LiquidacaoDocumentoFiscal.objects.get_or_create(documento_fiscal=nota)
             liquidacao.fiscal_contrato = fiscal
             liquidacao.save(update_fields=["fiscal_contrato", "updated_at"])
-            _create_fake_pdf_documento_fiscal(processo, numero_nota_fiscal, serie_nota_fiscal)
             created += 1
         except (DjangoValidationError, IntegrityError) as exc:
             logger.warning(

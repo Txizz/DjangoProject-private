@@ -1,20 +1,27 @@
 """Views centrais de suporte: página inicial e detalhe de processo."""
 
 from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.pagamentos.domain_models import Processo
+from apps.pagamentos.domain_models import STATUS_PROCESSO_PAGOS_E_POSTERIORES, Processo
 from apps.pagamentos.filters import ProcessoFilter
 from apps.pagamentos.validators import STATUS_BLOQUEADOS_TOTAL, STATUS_SOMENTE_DOCUMENTOS
 from apps.pagamentos.views.pre_payment.cadastro.actions import _status_bloqueia_gestao_fiscal
 from apps.retencoes.models import DocumentoFiscal, RetencaoImposto
 
 
-@permission_required("pagamentos.pode_visualizar_processos_pagamento", raise_exception=True)
 def home_page(request):
     """Painel principal com listagem filtrada de processos."""
+    if not request.user.has_perm("pagamentos.pode_visualizar_processos_pagamento"):
+        # Fiscal do contrato só atesta notas: a página inicial dele é o painel de atestes.
+        if request.user.has_perm("pagamentos.pode_atestar_liquidacao") or request.user.groups.filter(
+            name="FISCAL DE CONTRATO"
+        ).exists():
+            return redirect("pagamentos:liquidacoes_list")
+        raise PermissionDenied
     meu_filtro = ProcessoFilter(request.GET, queryset=Processo.objects.select_related(
         "status", "credor"
     ).order_by("-id"))
@@ -62,6 +69,7 @@ def process_detail_view(request, pk):
 
     return render(request, "pagamentos/process_detail.html", {
         "processo": processo,
+        "status_pagos": STATUS_PROCESSO_PAGOS_E_POSTERIORES,
         "pode_editar": pode_editar,
         "somente_documentos": somente_documentos,
         "pode_gerenciar_fiscal": pode_editar and not somente_documentos and not _status_bloqueia_gestao_fiscal(processo),

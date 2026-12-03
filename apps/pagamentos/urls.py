@@ -148,6 +148,7 @@ urlpatterns = [
     path('a-empenhar/registrar-empenho/action/', pre_payment_actions.registrar_empenho_action, name='registrar_empenho_action'),
     path('api/extrair-dados-empenho/', pre_payment_empenho_apis.api_extrair_dados_empenho, name='api_extrair_dados_empenho'),
     path('processos/liquidacoes/', pre_payment_liquidacoes_panels.painel_liquidacoes_view, name='liquidacoes_list'),
+    path('processos/liquidacoes/nota/<int:pk>/ateste/action/', pre_payment_liquidacoes_actions.alternar_ateste_nota_action, name='alternar_ateste_nota_action'),
     path('processo/<int:pk>/avancar-para-pagamento/action/', pre_payment_liquidacoes_actions.avancar_para_pagamento_action, name='avancar_para_pagamento_action'),
 
     # Contas fixas (do antigo backoffice)

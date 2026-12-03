@@ -68,8 +68,8 @@ def agrupar_retencoes_action(request: HttpRequest) -> HttpResponse:
             return redirect('retencoes:impostos_list')
 
         status_padrao, _ = StatusChoicesProcesso.objects.get_or_create(
-            status_choice__iexact="A PAGAR - PENDENTE AUTORIZAÇÃO",
-            defaults={"status_choice": "A PAGAR - PENDENTE AUTORIZAÇÃO"},
+            opcao_status__iexact="A PAGAR - PENDENTE AUTORIZAÇÃO",
+            defaults={"opcao_status": "A PAGAR - PENDENTE AUTORIZAÇÃO"},
         )
 
         credor_orgao, _ = Credor.objects.get_or_create(
