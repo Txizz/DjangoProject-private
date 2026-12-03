@@ -35,7 +35,6 @@ from apps.pagamentos.domain_models import (
     ProcessoStatus,
     StatusChoicesProcesso,
     TagChoices,
-    TiposDeDocumento,
     TiposDePagamento,
 )
 from apps.pagamentos.imports import download_template_csv_contas
@@ -50,6 +49,7 @@ from apps.retencoes.models import (
 from apps.suprimentos.pdf_generators import SUPRIMENTOS_DOCUMENT_REGISTRY
 from apps.verbas_indenizatorias.models import Diaria, MeiosDeTransporte, StatusChoicesVerbasIndenizatorias
 from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
+from commons.shared.document_services import obter_ou_criar_tipo_documento
 from commons.shared.pdf_tools import gerar_documento_pdf
 from commons.shared.text_tools import format_brl_currency
 
@@ -57,7 +57,21 @@ logger = logging.getLogger(__name__)
 
 _fake_generator = Faker("pt_BR")
 _MIN_FAKE_ANO_EXERCICIO = 2020
-_FAKE_PDF_BYTES = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
+def _gerar_pdf_fake(titulo):
+    """Gera um PDF válido de uma página para anexos fictícios de teste."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    pdf.setFont("Helvetica-Bold", 16)
+    pdf.drawString(72, 770, "DOCUMENTO FICTÍCIO DE TESTE")
+    pdf.setFont("Helvetica", 12)
+    pdf.drawString(72, 745, titulo)
+    pdf.showPage()
+    pdf.save()
+    return buffer.getvalue()
+
 
 _GRUPOS_PERMISSOES_FAKE = {
     "FUNCIONARIO(A) CONTAS A PAGAR": [
@@ -213,14 +227,11 @@ def _create_or_update_fake_users_with_permissions():
 
 def _create_fake_documento_orcamentario(processo, numero_nota_empenho, data_empenho, ano_exercicio):
     """Cria documento orçamentário canônico com arquivo e tipo obrigatórios."""
-    tipo_doc, _ = TiposDeDocumento.objects.get_or_create(
-        tipo_documento__iexact="DOCUMENTOS ORÇAMENTÁRIOS",
-        defaults={"tipo_documento": "DOCUMENTOS ORÇAMENTÁRIOS"},
-    )
+    tipo_doc = obter_ou_criar_tipo_documento("DOCUMENTOS ORÇAMENTÁRIOS", tipo_pagamento=processo.tipo_pagamento)
     nome_arquivo = f"doc_orcamentario_fake_{processo.id}_{ano_exercicio}.pdf"
     return DocumentoOrcamentario.objects.create(
         processo=processo,
-        arquivo=ContentFile(_FAKE_PDF_BYTES, name=nome_arquivo),
+        arquivo=ContentFile(_gerar_pdf_fake(f"Documento orçamentário - empenho {numero_nota_empenho}"), name=nome_arquivo),
         tipo=tipo_doc,
         numero_nota_empenho=numero_nota_empenho,
         data_empenho=data_empenho,
@@ -229,14 +240,15 @@ def _create_fake_documento_orcamentario(processo, numero_nota_empenho, data_empe
 
 def _create_fake_pdf_documento_fiscal(processo, numero_nota_fiscal, serie_nota_fiscal):
     """Anexa um PDF dummy de nota fiscal ao processo para validar lastro documental."""
-    tipo_nf, _ = TiposDeDocumento.objects.get_or_create(
-        tipo_documento__iexact="NOTA FISCAL (NF)",
-        defaults={"tipo_documento": "NOTA FISCAL (NF)"},
-    )
+    tipo_nf = obter_ou_criar_tipo_documento("NOTA FISCAL (NF)", tipo_pagamento=processo.tipo_pagamento)
     ordem = processo.documentos.count() + 1
     nome_arquivo = f"nota_fiscal_fake_{processo.id}_{serie_nota_fiscal}_{numero_nota_fiscal}.pdf"
     doc = DocumentoProcesso(processo=processo, tipo=tipo_nf, ordem=ordem)
-    doc.arquivo.save(nome_arquivo, ContentFile(_FAKE_PDF_BYTES), save=True)
+    doc.arquivo.save(
+        nome_arquivo,
+        ContentFile(_gerar_pdf_fake(f"Nota fiscal {numero_nota_fiscal} - série {serie_nota_fiscal}")),
+        save=True,
+    )
     return doc
 
 
@@ -671,9 +683,7 @@ def gerar_dummy_pdf_view(request, pk):
 
     processo = get_object_or_404(Processo, id=pk)
 
-    tipo_nf = TiposDeDocumento.objects.filter(tipo_documento__iexact="NOTA FISCAL (NF)").first()
-    if not tipo_nf:
-        tipo_nf = TiposDeDocumento.objects.create(tipo_documento="NOTA FISCAL (NF)")
+    tipo_nf = obter_ou_criar_tipo_documento("NOTA FISCAL (NF)", tipo_pagamento=processo.tipo_pagamento)
 
     buffer = io.BytesIO()
     c = rl_canvas.Canvas(buffer, pagesize=A4)

@@ -1,5 +1,6 @@
 """Testes das telas do fluxo de pagamento corrigidas no teste ponta a ponta."""
 
+import io
 import json
 from decimal import Decimal
 
@@ -213,3 +214,49 @@ def test_devolucao_avulsa_envia_arquivo(client, operador, processo_factory, pdf_
         },
     )
     assert processo.devolucoes.get().valor_devolvido == Decimal("15.00")
+
+
+@pytest.mark.django_db
+def test_pdf_do_processo_sem_documento_valido_explica_o_problema(client, operador, processo_factory, add_documento_processo):
+    processo = processo_factory()
+    add_documento_processo(processo, tipo_nome="BOLETO BANCÁRIO", conteudo=b"%PDF-1.4 quebrado")
+    client.force_login(operador)
+
+    resposta = client.get(reverse("pagamentos:processo_pdf_detail", kwargs={"processo_id": processo.id}))
+
+    assert resposta.status_code == 404
+    conteudo = resposta.content.decode()
+    assert "BOLETO BANCÁRIO" in conteudo
+    assert "não é um PDF válido" in conteudo
+
+
+@pytest.mark.django_db
+def test_pdf_do_processo_com_documento_valido_abre(client, operador, processo_factory, add_documento_processo):
+    processo = processo_factory()
+    add_documento_processo(processo, tipo_nome="BOLETO BANCÁRIO")
+    client.force_login(operador)
+
+    resposta = client.get(reverse("pagamentos:processo_pdf_detail", kwargs={"processo_id": processo.id}))
+
+    assert resposta.status_code == 200
+    assert resposta["Content-Type"] == "application/pdf"
+
+
+@pytest.mark.django_db
+def test_setup_headstart_cria_tipos_de_documento_para_todos_os_pagamentos():
+    from django.core.management import call_command
+
+    from apps.pagamentos.domain_models import TiposDeDocumento, TiposDePagamento
+    from apps.pagamentos.services.revisao_fluxo import obter_tipos_documento_para_processo
+
+    call_command("setup_headstart", stdout=io.StringIO())
+    call_command("setup_headstart", stdout=io.StringIO())
+
+    impostos = TiposDePagamento.objects.get(tipo_pagamento="IMPOSTOS")
+    assert TiposDeDocumento.objects.filter(tipo_pagamento=impostos, tipo_documento="BOLETO BANCÁRIO").count() == 1
+
+    class _Processo:
+        tipo_pagamento = impostos
+
+    nomes = {t.tipo_documento for t in obter_tipos_documento_para_processo(_Processo())}
+    assert {"BOLETO BANCÁRIO", "NOTA FISCAL (NF)"} <= nomes

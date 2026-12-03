@@ -317,7 +317,7 @@ class Processo(models.Model):
         Sem nenhum anexo (ex.: empenho informado já no cadastro), o registro fica sem arquivo e o
         lastro é exigido depois pelo turnpike de avanço de status.
         """
-        from apps.pagamentos.domain_models.catalogos import TiposDocumento
+        from commons.shared.document_services import obter_ou_criar_tipo_documento
 
         atual = self.documento_orcamentario_principal
         if atual and getattr(atual, "arquivo", None) and atual.tipo_id:
@@ -330,9 +330,9 @@ class Processo(models.Model):
         )
         if anexo:
             return anexo.arquivo, anexo.tipo
-        tipo, _ = TiposDocumento.objects.get_or_create(
-            tipo_documento__iexact="DOCUMENTOS ORÇAMENTÁRIOS",
-            defaults={"tipo_documento": "DOCUMENTOS ORÇAMENTÁRIOS"},
+        tipo = obter_ou_criar_tipo_documento(
+            "DOCUMENTOS ORÇAMENTÁRIOS",
+            tipo_pagamento=self.tipo_pagamento if self.tipo_pagamento_id else None,
         )
         return "", tipo
 

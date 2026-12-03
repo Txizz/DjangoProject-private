@@ -9,11 +9,12 @@ from django.db.models import F
 from django.shortcuts import redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from apps.pagamentos.domain_models import DocumentoProcesso, TiposDeDocumento
+from apps.pagamentos.domain_models import DocumentoProcesso
 from apps.pagamentos.validators import (
     STATUS_BLOQUEADOS_TOTAL,
     STATUS_SOMENTE_DOCUMENTOS,
 )
+from commons.shared.document_services import obter_ou_criar_tipo_documento
 
 
 def _salvar_processo_completo(processo_form, mutator_func=None, **formsets):
@@ -53,9 +54,9 @@ def _registrar_empenho_e_anexar_siscac(processo, n_empenho, data_empenho_str, si
 
     # O arquivo SISCAC entra primeiro para servir de lastro ao registro do empenho.
     if siscac_file:
-        tipo_doc, _ = TiposDeDocumento.objects.get_or_create(
-            tipo_documento__iexact="DOCUMENTOS ORÇAMENTÁRIOS",
-            defaults={"tipo_documento": "DOCUMENTOS ORÇAMENTÁRIOS"},
+        tipo_doc = obter_ou_criar_tipo_documento(
+            "DOCUMENTOS ORÇAMENTÁRIOS",
+            tipo_pagamento=processo.tipo_pagamento if processo.tipo_pagamento_id else None,
         )
         processo.documentos.all().update(ordem=F("ordem") + 1)
         DocumentoProcesso.objects.create(

@@ -1,12 +1,14 @@
 """Views de geração e visualização de PDFs do fluxo financeiro."""
 
 from django.contrib.auth.decorators import permission_required
-from django.http import Http404
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 
 from apps.pagamentos.domain_models import Processo
 from apps.pagamentos.pdf_generators import FLUXO_DOCUMENT_REGISTRY
-from apps.pagamentos.services.processo_documentos import gerar_pdf_consolidado_processo
+from apps.pagamentos.services.processo_documentos import (
+    diagnosticar_documentos_pdf,
+    gerar_pdf_consolidado_processo,
+)
 from commons.shared.pdf_response import gerar_documento_bytes, montar_resposta_pdf
 
 
@@ -20,9 +22,17 @@ def _render_fluxo_pdf(doc_type, processo, nome_arquivo, **kwargs):
 def visualizar_pdf_processo(request, processo_id):
     """Exibe o PDF consolidado do processo quando houver documentos válidos."""
     processo = get_object_or_404(Processo, id=processo_id)
-    pdf_buffer = gerar_pdf_consolidado_processo(processo)
+    try:
+        pdf_buffer = gerar_pdf_consolidado_processo(processo)
+    except RuntimeError:
+        pdf_buffer = None
     if pdf_buffer is None:
-        raise Http404("Processo sem documentos válidos para gerar PDF.")
+        return render(
+            request,
+            "pagamentos/pdf_indisponivel.html",
+            {"processo": processo, "problemas": diagnosticar_documentos_pdf(processo)},
+            status=404,
+        )
     return montar_resposta_pdf(pdf_buffer, f"processo_{processo.id}.pdf", inline=True)
 
 
