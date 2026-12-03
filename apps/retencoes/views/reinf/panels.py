@@ -10,6 +10,20 @@ from apps.retencoes.services import get_serie_2000_data, get_serie_4000_data
 
 from .shared import parse_competencia
 
+# Códigos de receita DARF: IRRF (ex.: 1708 serviços PJ, 0588 trabalho sem vínculo) e CSRF (PIS/COFINS/CSLL).
+CODIGOS_IRRF = frozenset({"0561", "0588", "1708", "3208", "3280", "5706", "8045", "8047"})
+CODIGOS_CSRF = frozenset({"5952", "5960", "5979", "5987"})
+
+
+def _classificar_tributo(codigo_imposto):
+    """Classifica o código de receita da retenção em IRRF, CSRF ou outro tributo."""
+    codigo = ((codigo_imposto.codigo if codigo_imposto else "") or "").strip().upper()
+    if codigo in CODIGOS_IRRF or codigo.startswith("IR"):
+        return "IRRF"
+    if codigo in CODIGOS_CSRF or codigo.startswith("CSRF"):
+        return "CSRF"
+    return "OUTRO"
+
 
 @permission_required("retencoes.acesso_backoffice", raise_exception=True)
 def painel_reinf_view(request):
@@ -23,14 +37,10 @@ def painel_reinf_view(request):
     retencoes_competencia = RetencaoImposto.objects.filter(competencia=competencia_date).select_related("codigo")
     base_total = sum((ret.rendimento_tributavel or Decimal(0)) for ret in retencoes_competencia)
     irrf_total = sum(
-        (ret.valor or Decimal(0))
-        for ret in retencoes_competencia
-        if ret.codigo and (ret.codigo.codigo or "").upper().startswith("IR")
+        (ret.valor or Decimal(0)) for ret in retencoes_competencia if _classificar_tributo(ret.codigo) == "IRRF"
     )
     csrf_total = sum(
-        (ret.valor or Decimal(0))
-        for ret in retencoes_competencia
-        if ret.codigo and not (ret.codigo.codigo or "").upper().startswith("IR")
+        (ret.valor or Decimal(0)) for ret in retencoes_competencia if _classificar_tributo(ret.codigo) == "CSRF"
     )
 
     serie_2000 = get_serie_2000_data(mes, ano)
@@ -54,6 +64,7 @@ def painel_reinf_view(request):
 
     context = {
         "competencia_atual": competencia_atual,
+        "competencia_iso": f"{ano:04d}-{mes:02d}",
         "resumo_valores": {
             "base_total": base_total,
             "irrf_total": irrf_total,

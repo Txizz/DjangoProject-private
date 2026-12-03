@@ -10,6 +10,7 @@ def criar_processo_e_vincular_verbas(itens, tipo_verba, credor_obj, usuario=None
     from django.db import transaction
 
     from apps.pagamentos.models import AssinaturaEletronica, Processo, StatusOpcoesProcesso, TiposPagamento
+    from apps.pagamentos.services.formas_pagamento import forma_pagamento_para_credor
     from apps.verbas_indenizatorias.models import Diaria
     from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
     from commons.shared.pdf_response import gerar_documento_bytes
@@ -34,6 +35,7 @@ def criar_processo_e_vincular_verbas(itens, tipo_verba, credor_obj, usuario=None
             detalhamento=f"Agrupamento de {tipo_verba.capitalize()}s",
             status=status_padrao,
             tipo_pagamento=tipo_pagamento_verbas,
+            forma_pagamento=forma_pagamento_para_credor(credor_obj),
         )
 
         for item in itens:

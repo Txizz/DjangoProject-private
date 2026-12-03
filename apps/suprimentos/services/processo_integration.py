@@ -10,6 +10,7 @@ def criar_processo_para_suprimento(suprimento, detalhamento):
     from django.db import transaction
 
     from apps.pagamentos.models import Processo, StatusChoicesProcesso, TiposDePagamento
+    from apps.pagamentos.services.formas_pagamento import CARTAO_PRE_PAGO, TED, obter_forma_pagamento
 
     # Definir status padrão
     status_padrao, _ = StatusChoicesProcesso.objects.get_or_create(
@@ -31,6 +32,7 @@ def criar_processo_para_suprimento(suprimento, detalhamento):
             detalhamento=detalhamento,
             status=status_padrao,
             tipo_pagamento=tipo_pagamento_suprimento,
+            forma_pagamento=obter_forma_pagamento(CARTAO_PRE_PAGO, TED),
         )
 
         suprimento.processo = novo_processo

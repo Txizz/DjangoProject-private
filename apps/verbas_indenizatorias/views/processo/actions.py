@@ -61,6 +61,18 @@ def agrupar_verbas_view(request, tipo_verba):
         )
         return redirect(url_retorno)
 
+    sem_valor = [item for item in itens if not item.valor_total or item.valor_total <= 0]
+    if sem_valor:
+        identificadores = ", ".join(
+            f"#{item.id}" + (f" ({item.beneficiario.nome})" if item.beneficiario_id else "") for item in sem_valor
+        )
+        messages.error(
+            request,
+            f"Não é possível gerar pagamento de item sem valor: {identificadores}. "
+            "Informe o valor (ou cadastre o valor unitário do cargo do beneficiário) antes de agrupar.",
+        )
+        return redirect(url_retorno)
+
     credor_obj = _obter_credor_agrupamento(itens)
     if not credor_obj:
         messages.error(request, 'Nao foi possivel determinar o credor para o agrupamento.')

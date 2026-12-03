@@ -76,7 +76,7 @@
 {% for retencao in retencoes %}
 <tr>
     <td>
-        <input class="form-check-input retencao-check" type="checkbox" name="retencao_ids" value="{{ retencao.id }}">
+        <input class="form-check-input retencao-check" type="checkbox" name="retencao_ids" value="{{ retencao.id }}"{% if retencao.nota_fiscal.processo.status.opcao_status == "CANCELADO / ANULADO" %} disabled title="Processo de origem cancelado"{% endif %}>
     </td>
     <td>{{ retencao.competencia|date:"m/Y"|default:"-" }}</td>
     <td>
@@ -98,6 +98,8 @@
     <td>
         {% if retencao.processo_pagamento_id %}
         <span class="badge bg-success"><i class="bi bi-check-all"></i> Agrupado</span>
+        {% elif retencao.nota_fiscal.processo.status.opcao_status == "CANCELADO / ANULADO" %}
+        <span class="badge bg-secondary" title="O processo de origem foi cancelado; não entra em guia."><i class="bi bi-x-circle"></i> Processo cancelado</span>
         {% else %}
         <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Pendente</span>
         {% endif %}

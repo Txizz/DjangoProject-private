@@ -1,4 +1,4 @@
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
 from django.utils.dateparse import parse_date
@@ -228,8 +228,9 @@ def gerenciar_prestacao_view(request, pk):
 
 
 @require_GET
-@permission_required("verbas_indenizatorias.pode_gerenciar_diarias", raise_exception=True)
+@login_required
 def painel_autorizacao_diarias_view(request):
+    """Qualquer usuário vê apenas as diárias em que foi indicado como proponente."""
     diarias_pendentes = listar_diarias_pendentes_para_proponente(request.user)
     ordem = request.GET.get('ordem', 'numero_sequencial')
     if ordem not in {'numero_sequencial', 'beneficiario', 'saida', 'retorno', 'destino', 'quantidade_diarias', 'valor_total'}:

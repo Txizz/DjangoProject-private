@@ -5,6 +5,7 @@ from simple_history.admin import SimpleHistoryAdmin
 
 from .models import (
     CodigosImposto,
+    DadosContribuinte,
     DocumentoFiscal,
     DocumentoPagamentoImposto,
     RetencaoImposto,
@@ -24,3 +25,9 @@ admin.site.register(DocumentoFiscal, SimpleHistoryAdmin)
 admin.site.register(DocumentoPagamentoImposto, SimpleHistoryAdmin)
 admin.site.register(RetencaoImposto, SimpleHistoryAdmin)
 admin.site.register(StatusChoicesRetencoes)
+
+
+@admin.register(DadosContribuinte)
+class DadosContribuinteAdmin(SimpleHistoryAdmin):
+    """CNPJ e razão social do órgão, usados no EFD-Reinf e nas contas bancárias próprias."""
+    list_display = ('razao_social', 'cnpj', 'tipo_inscricao')
