@@ -8,7 +8,6 @@ from apps.retencoes.models import CodigosImposto, DocumentoFiscal, RetencaoImpos
 from commons.shared.filters import (
     BaseStyledFilterSet,
     boolean_filter,
-    exact_text_filter,
     icontains_filter,
     month_filter,
     year_filter,
@@ -20,8 +19,8 @@ class RetencaoNotaFilter(BaseStyledFilterSet):
 
     mes = month_filter('data_emissao', label='Mês da Emissão')
     ano = year_filter('data_emissao', label='Ano da Emissão')
-    processo = exact_text_filter(field_name='processo__id', label='Nº do Processo')
-    emitente = icontains_filter(field_name='nome_emitente', label='Emitente/Credor')
+    processo = django_filters.NumberFilter(field_name='processo__id', label='Nº do Processo')
+    emitente = icontains_filter(field_name='nome_emitente__nome', label='Emitente/Credor')
     beneficiario = django_filters.ModelChoiceFilter(
         field_name='retencoes__beneficiario',
         queryset=Credor.objects.all(),
@@ -48,7 +47,7 @@ class RetencaoProcessoFilter(BaseStyledFilterSet):
 
     mes = month_filter('notas_fiscais__data_emissao', label='Mês da Emissão')
     ano = year_filter('notas_fiscais__data_emissao', label='Ano da Emissão')
-    processo = exact_text_filter(field_name='id', label='Nº do Processo')
+    processo = django_filters.NumberFilter(field_name='id', label='Nº do Processo')
     credor = icontains_filter(field_name='credor__nome', label='Credor')
     imposto = django_filters.ModelChoiceFilter(
         field_name='notas_fiscais__retencoes__codigo',
@@ -72,8 +71,10 @@ class RetencaoIndividualFilter(BaseStyledFilterSet):
     mes = month_filter('nota_fiscal__data_emissao', label='Mês (Emissão NF)')
     ano = year_filter('nota_fiscal__data_emissao', label='Ano (Emissão NF)')
     nota_fiscal = icontains_filter(field_name='nota_fiscal__numero_nota_fiscal', label='Nº Documento Fiscal')
-    processo_lancamento = exact_text_filter(field_name='nota_fiscal__processo__id', label='Processo de Lançamento')
-    emitente = exact_text_filter(field_name='nota_fiscal__nome_emitente', label='Emitente/Credor')
+    processo_lancamento = django_filters.NumberFilter(
+        field_name='nota_fiscal__processo__id', label='Processo de Lançamento'
+    )
+    emitente = icontains_filter(field_name='nota_fiscal__nome_emitente__nome', label='Emitente/Credor')
     beneficiario = django_filters.ModelChoiceFilter(
         field_name='beneficiario',
         queryset=Credor.objects.all(),

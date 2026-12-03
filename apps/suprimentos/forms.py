@@ -16,9 +16,9 @@ class SuprimentoForm(forms.ModelForm):
         model = SuprimentoDeFundos
         fields = ['suprido', 'lotacao', 'valor_liquido', 'taxa_saque', 'inicio_periodo', 'fim_periodo', 'data_recibo']
         widgets = {
-            'inicio_periodo': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'fim_periodo': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'data_recibo': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'inicio_periodo': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+            'fim_periodo': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+            'data_recibo': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
             'valor_liquido': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),
             'taxa_saque': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),
             'suprido': forms.Select(attrs={'class': 'form-select'}),
@@ -43,7 +43,7 @@ class DespesaSuprimentoForm(forms.ModelForm):
         model = DespesaSuprimento
         fields = ['data', 'estabelecimento', 'cnpj_cpf', 'nota_fiscal', 'detalhamento', 'valor', 'arquivo']
         widgets = {
-            'data': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-sm'}),
+            'data': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control form-control-sm'}),
             'estabelecimento': forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
             'cnpj_cpf': forms.TextInput(attrs={'class': 'form-control form-control-sm mask-cpf-cnpj', 'placeholder': 'Opcional'}),
             'nota_fiscal': forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
@@ -68,7 +68,7 @@ class EnviarPrestacaoSuprimentoForm(forms.Form):
     data_devolucao = forms.DateField(
         label="Data da Devolução do Saldo",
         required=False,
-        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+        widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
     )
     confirma_fidedignidade = forms.BooleanField(
         label=(

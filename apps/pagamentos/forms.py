@@ -1,9 +1,10 @@
 """Formulários de entrada e validação para o fluxo principal de processos."""
 
 from django import forms
+from django.db.models import Q
 from django.forms import inlineformset_factory
 
-from apps.cadastros.models import ContasBancarias
+from apps.cadastros.models import ContasBancarias, Credor
 from apps.pagamentos.domain_models import ContaFixa
 from apps.pagamentos.models import (
     ComprovanteDePagamento,
@@ -17,6 +18,13 @@ from apps.pagamentos.models import (
 )
 from apps.pagamentos.validators import STATUS_BLOQUEADOS_FORM, validar_regras_processo
 from apps.retencoes.models import DadosContribuinte
+
+
+def _credores_ativos_ou_atual(instance):
+    """Credores ativos, mantendo o credor já vinculado ao registro em edição."""
+    credor_atual_id = getattr(instance, "credor_id", None) if instance and instance.pk else None
+    filtro = Q(ativo=True) | Q(pk=credor_atual_id) if credor_atual_id else Q(ativo=True)
+    return Credor.objects.filter(filtro).order_by("nome")
 
 SUPRIMENTO_DE_FUNDOS = 'SUPRIMENTO DE FUNDOS'
 
@@ -91,6 +99,9 @@ class ProcessoForm(forms.ModelForm):
                     self.fields['credor'].widget.attrs['disabled'] = 'disabled'
                     self.fields['credor'].widget.attrs['class'] = self.fields['credor'].widget.attrs.get('class', '') + ' bg-light'
                     self.fields['credor'].required = False
+
+        if 'credor' in self.fields:
+            self.fields['credor'].queryset = _credores_ativos_ou_atual(self.instance)
 
         qs = TiposDePagamento.objects.exclude(tipo_pagamento__iexact=SUPRIMENTO_DE_FUNDOS)
         if self.instance and self.instance.pk and self.instance.tipo_pagamento:
@@ -238,7 +249,7 @@ DocumentoOrcamentarioFormSet = inlineformset_factory(
     can_delete=False,
     widgets={
         'numero_nota_empenho': forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
-        'data_empenho': forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        'data_empenho': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
         'ano_exercicio': forms.Select(attrs={'class': 'form-select form-select-sm'}),
     },
 )
@@ -253,7 +264,7 @@ ComprovanteDePagamentoFormSet = inlineformset_factory(
         'numero_comprovante': forms.TextInput(attrs={'class': 'form-control form-control-sm', 'placeholder': 'Nº do comprovante'}),
         'credor_nome': forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
         'valor_pago': forms.NumberInput(attrs={'class': 'form-control form-control-sm dinheiro'}),
-        'data_pagamento': forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        'data_pagamento': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
         'arquivo': forms.ClearableFileInput(attrs={'class': 'form-control form-control-sm'}),
     },
 )
@@ -311,6 +322,11 @@ class DevolucaoForm(forms.ModelForm):
 class ContaFixaForm(forms.ModelForm):
     """Formulário de conta fixa."""
 
+    def __init__(self, *args, **kwargs):
+        """Credores bloqueados não aparecem para novas contas fixas."""
+        super().__init__(*args, **kwargs)
+        self.fields["credor"].queryset = _credores_ativos_ou_atual(self.instance)
+
     class Meta:
         model = ContaFixa
         fields = ["credor", "referencia", "dia_vencimento", "data_inicio", "ativa"]
@@ -318,6 +334,6 @@ class ContaFixaForm(forms.ModelForm):
             "credor": forms.Select(attrs={"class": "form-select"}),
             "referencia": forms.TextInput(attrs={"class": "form-control"}),
             "dia_vencimento": forms.NumberInput(attrs={"class": "form-control", "min": 1, "max": 31}),
-            "data_inicio": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+            "data_inicio": forms.DateInput(format='%Y-%m-%d', attrs={"class": "form-control", "type": "date"}),
             "ativa": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }

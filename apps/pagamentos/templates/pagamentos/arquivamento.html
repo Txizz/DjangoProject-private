@@ -49,7 +49,7 @@
 	<td class="text-end pe-4 fw-bold text-dark">R$ {{ processo.valor_liquido|floatformat:2 }}</td>
 	<td class="text-center">
 		{% if processo.arquivo_final %}
-			<a href="{{ processo.arquivo_final.url }}" target="_blank" class="btn btn-sm btn-danger fw-bold shadow-sm">
+			<a href="{% url 'pagamentos:arquivo_seguro_detail' 'processo_final' processo.id %}" target="_blank" class="btn btn-sm btn-danger fw-bold shadow-sm">
 				<i class="bi bi-file-earmark-pdf-fill"></i> Baixar Processo Integral
 			</a>
 		{% else %}

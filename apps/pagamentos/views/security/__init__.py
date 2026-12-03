@@ -15,6 +15,7 @@ from apps.pagamentos.models import (
     DevolucaoProcessual,
     DocumentoOrcamentarioProcessual,
     DocumentoProcesso,
+    Processo,
     RegistroAcessoArquivoProcessual,
 )
 from apps.suprimentos.models import DespesaSuprimento, PrestacaoContasSuprimento
@@ -28,7 +29,7 @@ from apps.verbas_indenizatorias.models import (
 from commons.shared.access_utils import user_is_entity_owner
 
 _TIPOS_DOCUMENTO_PROCESSO = frozenset(
-    {"processo", "orcamentario", "comprovante_pagamento", "devolucao", "fiscal"}
+    {"processo", "processo_final", "orcamentario", "comprovante_pagamento", "devolucao", "fiscal"}
 )
 
 
@@ -37,6 +38,9 @@ def _resolve_documento(tipo_documento, documento_id):
     if tipo_documento == "processo":
         documento = get_object_or_404(DocumentoProcesso, id=documento_id)
         return documento, documento.processo
+    if tipo_documento == "processo_final":
+        processo = get_object_or_404(Processo, id=documento_id)
+        return processo, processo
     if tipo_documento == "orcamentario":
         documento = get_object_or_404(DocumentoOrcamentarioProcessual, id=documento_id)
         return documento, documento.processo
@@ -126,6 +130,8 @@ def _get_arquivo(documento, tipo_documento):
         return getattr(documento, "arquivo", None)
     if tipo_documento == "assinatura_assinado":
         return getattr(documento, "arquivo_assinado", None)
+    if tipo_documento == "processo_final":
+        return documento.arquivo_final
     return (
         getattr(documento, "arquivo", None)
         or getattr(documento, "comprovante", None)

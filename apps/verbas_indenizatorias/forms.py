@@ -26,13 +26,13 @@ class DiariaForm(forms.ModelForm):
         model = Diaria
         fields = ['data_solicitacao', 'beneficiario', 'proponente', 'tipo_solicitacao', 'diaria_inicial', 'data_saida', 'data_retorno', 'cidade_origem', 'cidade_destino', 'objetivo', 'meio_de_transporte', 'quantidade_diarias', 'valor_total']
         widgets = {
-            'data_solicitacao': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'data_solicitacao': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'beneficiario': forms.Select(attrs={'class': 'form-select'}),
             'proponente': forms.Select(attrs={'class': 'form-select'}),
             'tipo_solicitacao': forms.Select(attrs={'class': 'form-select'}),
             'diaria_inicial': forms.Select(attrs={'class': 'form-select'}),
-            'data_saida': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'data_retorno': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'data_saida': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
+            'data_retorno': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'cidade_origem': forms.TextInput(attrs={'class': 'form-control'}),
             'cidade_destino': forms.TextInput(attrs={'class': 'form-control'}),
             'objetivo': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
@@ -106,8 +106,8 @@ class ReembolsoForm(forms.ModelForm):
             'processo': forms.Select(attrs={'class': 'form-select'}),
             'diaria': forms.Select(attrs={'class': 'form-select'}),
             'beneficiario': forms.Select(attrs={'class': 'form-select'}),
-            'data_saida': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'data_retorno': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'data_saida': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
+            'data_retorno': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'cidade_origem': forms.TextInput(attrs={'class': 'form-control'}),
             'cidade_destino': forms.TextInput(attrs={'class': 'form-control'}),
             'distancia_km': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
@@ -128,7 +128,7 @@ class JetonForm(forms.ModelForm):
             'processo': forms.Select(attrs={'class': 'form-select'}),
             'beneficiario': forms.Select(attrs={'class': 'form-select'}),
             'reuniao': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Março/2026 ou 15ª Sessão'}),
-            'data_evento': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'data_evento': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'local_evento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Local de realização da reunião/sessão'}),
             'valor_total': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
         }
@@ -145,7 +145,7 @@ class AuxilioForm(forms.ModelForm):
             'processo': forms.Select(attrs={'class': 'form-select'}),
             'beneficiario': forms.Select(attrs={'class': 'form-select'}),
             'objetivo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Motivo ou evento da representação'}),
-            'data_evento': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'data_evento': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'local_evento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Local do evento ou ato de representação'}),
             'valor_total': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
         }
@@ -186,7 +186,7 @@ class DevolucaoDiariaForm(forms.ModelForm):
         fields = ['valor_devolvido', 'data_devolucao', 'motivo']
         widgets = {
             'valor_devolvido': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
-            'data_devolucao': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'data_devolucao': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'motivo': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
         }
 
