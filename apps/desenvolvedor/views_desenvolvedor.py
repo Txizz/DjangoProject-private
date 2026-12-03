@@ -16,6 +16,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.base import ContentFile
 from django.db import IntegrityError
+from django.db.models import Max
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
@@ -379,8 +380,21 @@ def _create_fake_processos(n):
             data_empenho=data_empenho,
             ano_exercicio=ano,
         )
+        _create_fake_boleto(processo)
         created += 1
     return created
+
+
+def _create_fake_boleto(processo):
+    """Anexa um boleto fictício para que o PDF do processo possa ser visualizado logo após a geração."""
+    tipo_boleto = obter_ou_criar_tipo_documento("BOLETO BANCÁRIO", tipo_pagamento=processo.tipo_pagamento)
+    doc = DocumentoProcesso(processo=processo, tipo=tipo_boleto, ordem=processo.documentos.count() + 1)
+    doc.arquivo.save(
+        f"boleto_fake_{processo.id}.pdf",
+        ContentFile(_gerar_pdf_fake(f"Boleto bancário - processo #{processo.id}")),
+        save=True,
+    )
+    return doc
 
 
 def _create_fake_documentos_fiscais(n, processos):
@@ -623,6 +637,7 @@ def gerar_dados_fake_view(request):
                 + ", ".join(usuarios_info["permissoes_ausentes"]),
             )
 
+        ultimo_processo_antes = Processo.objects.aggregate(maior=Max("id"))["maior"] or 0
         if n_processos > 0:
             criados = _create_fake_processos(n_processos)
             resultados["processos"] = criados
@@ -632,7 +647,10 @@ def gerar_dados_fake_view(request):
                 messages.warning(request, "Não foi possível criar processos. Verifique se há credores e contas bancárias cadastrados.")
 
         if n_documentos > 0:
-            processos_existentes = list(Processo.objects.all())
+            # Prefere os processos recém-gerados, para que os documentos apareçam neles.
+            processos_existentes = list(Processo.objects.filter(id__gt=ultimo_processo_antes)) or list(
+                Processo.objects.all()
+            )
             if not processos_existentes:
                 messages.warning(
                     request,

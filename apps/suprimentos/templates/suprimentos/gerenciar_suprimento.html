@@ -139,6 +139,10 @@
         <span class="d-block text-center text-warning fw-semibold small">
             <i class="bi bi-hourglass-split"></i> Aguardando revisão do operador
         </span>
+    {% elif prestacao.status == STATUS_ABERTA and suprimento.status.status_choice != 'CANCELADO / ANULADO' %}
+        <span class="d-block text-center text-muted fw-semibold small">
+            <i class="bi bi-hourglass"></i> Aguardando despesas e envio da prestação pelo suprido
+        </span>
     {% else %}
         <span class="text-success d-block text-center"><i class="bi bi-lock-fill"></i> Prestação Encerrada</span>
     {% endif %}
