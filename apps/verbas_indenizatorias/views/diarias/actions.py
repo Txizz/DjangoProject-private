@@ -421,6 +421,6 @@ def cancelar_diaria_action(request, pk):
             return redirect("verbas_indenizatorias:cancelar_diaria_spoke", pk=pk)
         logger.info("mutation=cancelar_diaria diaria_id=%s user_id=%s", diaria.id, request.user.pk)
 
-    messages.warning(request, f'Diária #{diaria.numero_siscac} cancelada.')
+    messages.warning(request, f'Diária #{diaria.numero_siscac or diaria.id} cancelada.')
     return redirect('verbas_indenizatorias:diaria_detail', pk=diaria.id)
 

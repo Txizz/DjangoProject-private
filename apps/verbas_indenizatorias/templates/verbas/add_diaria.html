@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
             calcularValorTotal();
             return;
         }
-        fetch(`/api/valor-unitario-diaria/${beneficiarioEl.value}/`)
+        fetch(`{% url 'verbas_indenizatorias:api_valor_unitario_diaria' beneficiario_id=0 %}`.replace('/0/', `/${beneficiarioEl.value}/`))
             .then(r => r.json())
             .then(data => {
                 valorUnitarioAtual = data && data.sucesso && data.valor_unitario ? parseFloat(data.valor_unitario) : null;
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        fetch(`/api/diarias-iniciais/${beneficiarioEl.value}/`)
+        fetch(`{% url 'verbas_indenizatorias:api_diarias_iniciais_por_beneficiario' beneficiario_id=0 %}`.replace('/0/', `/${beneficiarioEl.value}/`))
             .then(r => r.json())
             .then(data => {
                 diariaInicialEl.innerHTML = '<option value="">---------</option>';

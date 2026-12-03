@@ -110,7 +110,10 @@ def cancelar_verba(verba, justificativa: str, usuario, dados_devolucao: dict | N
     if not processo and hasattr(verba, "diaria") and verba.diaria:
         processo = verba.diaria.processo
     if not processo:
-        raise ValidationError("A verba precisa estar vinculada a um processo para ser cancelada.")
+        # Ainda sem processo de pagamento: não há o que estornar, basta anular a verba.
+        verba._change_reason = f"Cancelamento: {justificativa.strip()}"
+        verba.definir_status(StatusProcesso.CANCELADO_ANULADO, autorizada=False)
+        return
 
     status_verba = ((getattr(getattr(verba, "status", None), "status_choice", "") or "").upper())
     verba_paga = status_verba == "PAGA"

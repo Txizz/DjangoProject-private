@@ -6,8 +6,10 @@ Este módulo define formulários para cadastro, edição e validação de diári
 from django import forms
 from django.forms import inlineformset_factory
 
+from apps.pagamentos.domain_models import TiposDocumento
 from apps.verbas_indenizatorias.models import (
     _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA,
+    ROTULOS_CAMPOS_CONTINGENCIA_DIARIA,
     AuxilioRepresentacao,
     DevolucaoDiaria,
     Diaria,
@@ -164,9 +166,21 @@ class TabelaValoresUnitariosForm(forms.ModelForm):
         }
 
 
+class ComprovanteDiariaForm(forms.ModelForm):
+    """Comprovante da prestação: só oferece tipos documentais de verbas indenizatórias."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['tipo'].queryset = TiposDocumento.objects.filter(
+            ativo=True,
+            tipo_pagamento__tipo_pagamento__iexact="VERBAS INDENIZATÓRIAS",
+        )
+
+
 ComprovanteDiariaFormSet = inlineformset_factory(
     PrestacaoContasDiaria,
     DocumentoComprovacao,
+    form=ComprovanteDiariaForm,
     fields=['tipo', 'ordem', 'arquivo'],
     extra=1,
     can_delete=True,
@@ -192,7 +206,8 @@ class DevolucaoDiariaForm(forms.ModelForm):
 
 
 _CAMPO_CHOICES = [('', '---------')] + sorted(
-    [(c, c) for c in _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA]
+    ((c, ROTULOS_CAMPOS_CONTINGENCIA_DIARIA.get(c, c)) for c in _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA),
+    key=lambda opcao: opcao[1],
 )
 
 

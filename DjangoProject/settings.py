@@ -173,6 +173,9 @@ TIME_ZONE = 'America/Sao_Paulo'
 
 USE_I18N = True
 
+# Traduções próprias (ex.: textos novos do Django ainda sem pt-BR).
+LOCALE_PATHS = [BASE_DIR / 'locale']
+
 USE_TZ = True
 
 

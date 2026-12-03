@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.http import HttpResponse, HttpResponseForbidden
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_GET
 
@@ -142,9 +142,9 @@ def devolucao_diaria_spoke_view(request, pk):
 @require_GET
 @permission_required("verbas_indenizatorias.pode_gerenciar_diarias", raise_exception=True)
 def apostila_diaria_spoke_view(request, pk):
-    diaria = get_object_or_404(Diaria.objects.select_related('beneficiario', 'status'), id=pk)
-    context = {'diaria': diaria}
-    return render(request, 'verbas/apostila_diaria_spoke.html', context)
+    """A apostila foi substituída pela contingência; mantém o link antigo funcionando."""
+    get_object_or_404(Diaria, id=pk)
+    return redirect('verbas_indenizatorias:contingencia_diaria_create', pk=pk)
 
 
 @require_GET

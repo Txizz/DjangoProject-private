@@ -120,13 +120,15 @@ document.addEventListener('DOMContentLoaded', function () {
             <i class="bi bi-check-circle"></i> Aceitar Prestação
         </button>
     </form>
-    <form method="post" action="{% url 'verbas_indenizatorias:encerrar_prestacao_action' diaria.id %}" onsubmit="return confirm('Encerrar sem aceitar anexação ao processo?');">
+    <form method="post" action="{% url 'verbas_indenizatorias:encerrar_prestacao_action' diaria.id %}" onsubmit="return confirm('Encerrar sem anexar os comprovantes ao processo? Depois de encerrada, a prestação não poderá mais ser aceita.');">
         {% csrf_token %}
         <input type="hidden" name="next" value="{% if next_pk %}{% url 'verbas_indenizatorias:revisar_prestacao_detail' next_pk %}{% else %}{{ request.get_full_path }}{% endif %}">
         <button type="submit" class="btn btn-outline-danger fw-bold">
             <i class="bi bi-lock"></i> Encerrar sem Aceitar
         </button>
     </form>
+    {% elif prestacao.status == 'ENCERRADA' %}
+    <span class="text-muted small align-self-center"><i class="bi bi-info-circle"></i> Prestação encerrada{% if prestacao.encerrado_por %} por {{ prestacao.encerrado_por }}{% endif %}{% if prestacao.encerrado_em %} em {{ prestacao.encerrado_em|date:"d/m/Y H:i" }}{% endif %}.</span>
     {% endif %}
 </div>
 {% endblock %}

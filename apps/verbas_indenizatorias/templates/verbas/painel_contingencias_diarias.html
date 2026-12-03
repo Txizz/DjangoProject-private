@@ -45,7 +45,7 @@
         </a>
     </td>
     <td>{{ cont.diaria.beneficiario.nome }}</td>
-    <td><code>{{ cont.campo_corrigido }}</code></td>
+    <td>{{ cont.campo_corrigido_display }}</td>
     <td>{{ cont.solicitante.get_full_name|default:cont.solicitante.username }}</td>
     <td>
         {% if cont.status == "PENDENTE_SUPERVISOR" %}
@@ -72,7 +72,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        <p><strong>Campo:</strong> <code>{{ cont.campo_corrigido }}</code></p>
+                        <p><strong>Campo:</strong> {{ cont.campo_corrigido_display }}</p>
                         <p><strong>Valor anterior:</strong> {{ cont.valor_anterior|default:"—" }}</p>
                         <p><strong>Novo valor:</strong> {{ cont.valor_proposto }}</p>
                         <p><strong>Justificativa:</strong> {{ cont.justificativa }}</p>

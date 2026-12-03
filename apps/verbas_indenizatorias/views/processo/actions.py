@@ -105,7 +105,7 @@ def agrupar_verbas_view(request, tipo_verba):
         )
 
     messages.success(request, f"Processo #{novo_processo.id} gerado com sucesso!")
-    if not falhas_pcd:
+    if tipo_verba == "diaria" and not falhas_pcd:
         messages.info(request, 'PCDs gerados! Acesse o Painel de Assinaturas para enviar ao Autentique.')
     return redirect('verbas_indenizatorias:editar_processo_verbas_detail', pk=novo_processo.id)
 
