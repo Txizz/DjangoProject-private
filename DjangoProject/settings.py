@@ -257,8 +257,9 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # Test-run compatibility: avoid forced HTTPS redirects in Django test client
-# requests so legacy tests can exercise view logic directly.
-if "test" in sys.argv:
+# requests so legacy tests can exercise view logic directly. Covers both
+# "manage.py test" and pytest (o CI roda sem .env, com o redirecionamento ligado).
+if "test" in sys.argv or "pytest" in sys.modules:
     SECURE_SSL_REDIRECT = False
     SESSION_COOKIE_SECURE = False
     CSRF_COOKIE_SECURE = False
