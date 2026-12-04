@@ -5,7 +5,7 @@ logger = logging.getLogger(__name__)
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.pagamentos.services.cancelamentos import (
@@ -21,8 +21,8 @@ from apps.verbas_indenizatorias.models import AuxilioRepresentacao
 def add_auxilio_action(request):
     form = AuxilioForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Erro ao salvar. Verifique os campos.")
-        return redirect("verbas_indenizatorias:auxilio_create")
+        messages.error(request, "Erro ao salvar. Verifique os campos destacados.")
+        return render(request, "verbas/add_auxilio.html", {"form": form})
 
     auxilio = form.save()
     logger.info("mutation=add_auxilio auxilio_id=%s user_id=%s", auxilio.id, request.user.pk)

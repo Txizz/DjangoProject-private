@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, transaction
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.suprimentos.forms import SuprimentoForm
@@ -41,8 +41,8 @@ def add_suprimento_action(request: HttpRequest) -> HttpResponse:
     form = SuprimentoForm(request.POST)
 
     if not form.is_valid():
-        messages.error(request, "Verifique os erros no formulário.")
-        return redirect("suprimentos:suprimento_create")
+        messages.error(request, "Verifique os campos destacados.")
+        return render(request, "suprimentos/add_suprimento.html", {"form": form})
 
     try:
         suprimento = _persistir_suprimento_com_processo(form)

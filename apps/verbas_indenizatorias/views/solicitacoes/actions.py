@@ -9,6 +9,7 @@ from requests.exceptions import RequestException
 
 from apps.verbas_indenizatorias.constants import STATUS_VERBA_APROVADA, STATUS_VERBA_REVISADA
 from apps.verbas_indenizatorias.services.documentos import gerar_e_anexar_pcd_diaria
+from commons.shared.integracoes import autentique
 from commons.shared.integracoes.autentique import enviar_documento_para_assinatura
 from commons.shared.logging_gradients import log_audit, log_critical, log_recoverable
 
@@ -56,7 +57,7 @@ def _emitir_pcd_e_enviar_para_assinatura_beneficiario(diaria, criador):
                 )
 
     proponente_email = (getattr(diaria.proponente, "email", "") or "").strip()
-    if not proponente_email:
+    if not proponente_email or not autentique.AUTENTIQUE_API_TOKEN:
         return assinatura, False
 
     payload = enviar_documento_para_assinatura(
@@ -155,7 +156,12 @@ def aprovar_revisao_solicitacao_action(request, tipo_verba, pk):
             else:
                 messages.warning(
                     request,
-                    "Solicitação revisada. O PCD foi emitido, mas não foi enviado ao Autentique porque o proponente não possui e-mail.",
+                    "Solicitação revisada. O PCD foi emitido, mas não foi enviado ao Autentique porque "
+                    + (
+                        "a integração com a Autentique não está configurada."
+                        if not autentique.AUTENTIQUE_API_TOKEN
+                        else "o proponente não possui e-mail."
+                    ),
                 )
         else:
             messages.success(request, "Solicitação revisada e liberada para agrupamento.")

@@ -166,7 +166,6 @@ def _atualizar_campos_nota(nota, body):
 def add_process_action(request: HttpRequest) -> HttpResponse:
     """Persiste a capa inicial do processo."""
     processo_form = ProcessoForm(request.POST, prefix="processo")
-    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER", "")
     trigger_a_empenhar = request.POST.get("trigger_a_empenhar") == "on"
 
     if not processo_form.is_valid():
@@ -185,7 +184,8 @@ def add_process_action(request: HttpRequest) -> HttpResponse:
             request,
             f"Processo #{processo.id} inserido com sucesso! Complete documentos, fiscais e pendências na etapa de edição.",
         )
-        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:processo_edit_detail", processo.id)
+        # Próximo passo do cadastro é anexar documentos: abre o processo recém-criado.
+        return redirect("pagamentos:process_detail", pk=processo.id)
     except (DatabaseError, TypeError, ValueError):
         logger.exception("Erro crítico ao salvar processo na criação")
         messages.error(request, "Ocorreu um erro interno ao salvar no banco de dados.")
@@ -217,7 +217,7 @@ def editar_processo_capa_action(request: HttpRequest, pk: int) -> HttpResponse:
 
         processo_saved = _salvar_processo_completo(processo_form, mutator_func=_mutator)
         messages.success(request, f"Capa do Processo #{processo_saved.id} atualizada com sucesso!")
-        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:processo_edit_detail", processo_saved.id)
+        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:process_detail", processo_saved.id)
     except (DatabaseError, TypeError, ValueError):
         logger.exception("Erro ao atualizar capa do processo %s", pk)
         messages.error(request, "Erro interno ao salvar a capa do processo.")
@@ -258,7 +258,7 @@ def editar_processo_documentos_action(request: HttpRequest, pk: int) -> HttpResp
     try:
         _salvar_formsets_em_transacao(documento_formset)
         messages.success(request, f"Documentos do Processo #{pk} atualizados com sucesso!")
-        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:processo_edit_detail", pk)
+        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:process_detail", pk)
     except (DatabaseError, TypeError, ValueError, OSError):
         logger.exception("Erro ao atualizar documentos do processo %s", pk)
         messages.error(request, "Erro interno ao salvar os documentos.")
@@ -441,7 +441,7 @@ def editar_processo_pendencias_action(request: HttpRequest, pk: int) -> HttpResp
     try:
         _salvar_formsets_em_transacao(pendencia_formset)
         messages.success(request, f"Pendências do Processo #{pk} atualizadas com sucesso!")
-        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:processo_edit_detail", pk)
+        return _redirect_seguro_ou_fallback(request, next_url, "pagamentos:process_detail", pk)
     except (DatabaseError, TypeError, ValueError):
         logger.exception("Erro ao atualizar pendências do processo %s", pk)
         messages.error(request, "Erro interno ao salvar as pendências.")
@@ -467,10 +467,12 @@ def toggle_documento_fiscal_action(request, processo_pk, documento_pk):
             status=409,
         )
 
-    doc = get_object_or_404(Boleto_Bancario, id=documento_pk, processo=processo)
+    doc = get_object_or_404(DocumentoProcesso, id=documento_pk, processo=processo)
 
-    ct = ContentType.objects.get_for_model(doc)
-    nota = DocumentoFiscal.objects.filter(content_type=ct, object_id=doc.id).first()
+    # Notas antigas podiam apontar para o content type de BoletoBancario (mesma pk via herança).
+    ct = ContentType.objects.get_for_model(DocumentoProcesso)
+    ct_boleto = ContentType.objects.get_for_model(Boleto_Bancario)
+    nota = DocumentoFiscal.objects.filter(content_type__in=[ct, ct_boleto], object_id=doc.id).first()
 
     if nota is not None:
         nota.retencoes.all().delete()

@@ -45,19 +45,21 @@
 	<td>{{ pendencia.responsavel.get_full_name|default:"-" }}</td>
 	<td>
 		{% if pendencia.status %}
-			<span class="badge bg-warning text-dark">{{ pendencia.status.opcao_status }}</span>
+			<span class="badge {% if pendencia.status.opcao_status|upper == 'RESOLVIDO' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ pendencia.status.opcao_status }}</span>
 		{% else %}
 			<span class="badge bg-secondary">Sem status</span>
 		{% endif %}
 	</td>
 	<td class="text-center">
 		<div class="d-flex gap-1 justify-content-center flex-wrap">
+			{% if pendencia.status.opcao_status|upper != 'RESOLVIDO' %}
 			<form method="post" action="{% url 'pagamentos:atualizar_pendencias_lote_action' %}" class="d-inline">
 				{% csrf_token %}
 				<input type="hidden" name="pendencia_id" value="{{ pendencia.id }}">
 				<input type="hidden" name="acao_lote" value="resolver">
 				<button type="submit" class="btn btn-sm btn-outline-success pendencia-confirm-action" data-confirm-msg="Deseja resolver esta pendência?" aria-label="Resolver pendência #{{ pendencia.id }}">Resolver Pendência</button>
 			</form>
+			{% endif %}
 			<form method="post" action="{% url 'pagamentos:atualizar_pendencias_lote_action' %}" class="d-inline">
 				{% csrf_token %}
 				<input type="hidden" name="pendencia_id" value="{{ pendencia.id }}">

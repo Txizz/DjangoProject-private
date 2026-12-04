@@ -1,5 +1,6 @@
 """Document services for the Processo aggregate (standardized as 'documents')."""
 
+import io
 import logging
 from pathlib import PurePosixPath
 
@@ -63,6 +64,26 @@ def gerar_pdf_consolidado_processo(processo):
     except PdfMergeError as exc:
         logger.exception("Falha ao gerar PDF consolidado do processo %s", processo.id)
         raise RuntimeError(f"Falha técnica ao consolidar PDFs do processo {processo.id}.") from exc
+
+def diagnosticar_documentos_pdf(processo):
+    """Lista os documentos do processo que impedem gerar o PDF consolidado."""
+    from pypdf import PdfReader
+
+    problemas = []
+    for doc in processo.documentos.select_related("tipo").order_by("ordem"):
+        if not doc.arquivo or not doc.arquivo.name:
+            problemas.append((doc, "sem arquivo anexado"))
+            continue
+        if not doc.arquivo.storage.exists(doc.arquivo.name):
+            problemas.append((doc, "arquivo não encontrado no servidor"))
+            continue
+        try:
+            with doc.arquivo.open("rb") as arquivo:
+                PdfReader(io.BytesIO(arquivo.read()))
+        except Exception:
+            problemas.append((doc, "arquivo corrompido ou não é um PDF válido"))
+    return problemas
+
 
 def anexar_pdf_gerado_ao_processo(processo, pdf_bytes, nome_arquivo, tipo_documento_nome):
     """Anexa PDF gerado como DocumentoProcesso na próxima ordem disponível."""

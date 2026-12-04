@@ -12,14 +12,6 @@
 		<a href="{% url 'pagamentos:home_detail' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
 	</div>
 
-	{% if messages %}
-	{% for message in messages %}
-	<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-		{{ message }}
-		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-	</div>
-	{% endfor %}
-	{% endif %}
 
 	{% if not resultados %}
 	<div class="row g-3 mb-4">
@@ -167,7 +159,7 @@
 								</thead>
 								<tbody>
 									{% for item in resultados.divergencias %}
-									{% if item.credor_siscac != item.credor_sistema %}
+									{% if item.credor_diverge %}
 									<tr class="table-warning">
 										<td class="text-center">
 											<input type="checkbox" class="form-check-input divergencia-check" value="{{ item.processo_id }}|{{ item.siscac_pg }}" data-divergencia-id="{{ item.processo_id }}">
@@ -179,7 +171,7 @@
 										<td><code class="small">{{ item.siscac_pg }}</code></td>
 									</tr>
 									{% endif %}
-									{% if item.valor_siscac != item.valor_sistema %}
+									{% if item.valor_diverge %}
 									<tr class="table-warning">
 										<td class="text-center">
 											<input type="checkbox" class="form-check-input divergencia-check" value="{{ item.processo_id }}|{{ item.siscac_pg }}" data-divergencia-id="{{ item.processo_id }}">

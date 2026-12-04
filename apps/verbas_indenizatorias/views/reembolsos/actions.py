@@ -5,7 +5,7 @@ logger = logging.getLogger(__name__)
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.pagamentos.services.cancelamentos import (
@@ -26,8 +26,8 @@ from ..shared.registry import _get_tipos_documento_verbas
 def add_reembolso_action(request):
     form = ReembolsoForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Erro ao salvar. Verifique os campos.")
-        return redirect("verbas_indenizatorias:reembolso_create")
+        messages.error(request, "Erro ao salvar. Verifique os campos destacados.")
+        return render(request, "verbas/add_reembolso.html", {"form": form})
 
     reembolso = form.save()
     logger.info("mutation=add_reembolso reembolso_id=%s user_id=%s", reembolso.id, request.user.pk)

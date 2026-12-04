@@ -87,7 +87,6 @@
 {% endblock %}
 
 {% block review_panel %}
-{% if doc_formset %}
 <div class="card shadow-sm border-0 mb-3">
 	<div class="card-header bg-white border-bottom py-3">
 		<h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-file-earmark-text"></i> Dados do Processo</h6>
@@ -111,6 +110,7 @@
 
 <form method="post" enctype="multipart/form-data" id="fila-form" class="d-none">
 	{% csrf_token %}
+	{% if doc_formset %}
 	{{ doc_formset.management_form }}
 	{{ pendencia_formset.management_form }}
 	<div aria-hidden="true">
@@ -121,8 +121,8 @@
 			{{ form }}
 		{% endfor %}
 	</div>
+	{% endif %}
 </form>
-{% endif %}
 
 {% include "pagamentos/partials/_processo_review_verification.html" %}
 {% endblock %}
@@ -130,9 +130,11 @@
 {% block queue_navigation %}
 {% if pode_interagir %}
 <div class="container-fluid px-3 d-flex gap-2">
+	{% if doc_formset %}
 	<button type="submit" form="fila-form" name="action" value="salvar" class="btn btn-outline-primary fw-bold">
 		<i class="bi bi-floppy"></i> Salvar Alterações
 	</button>
+	{% endif %}
 	<button type="submit" form="fila-form" name="action" value="confirmar" class="btn btn-success fw-bold">
 		<i class="bi bi-check-lg"></i> Confirmar e Avançar
 	</button>

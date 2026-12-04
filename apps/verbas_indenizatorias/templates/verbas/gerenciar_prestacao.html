@@ -27,15 +27,17 @@ Prestação: <span class="badge {% if prestacao.status == 'ENCERRADA' %}bg-succe
         <p class="mb-1"><strong>Destino:</strong> {{ diaria.cidade_destino }}</p>
         <p class="mb-1"><strong>Período:</strong> {{ diaria.data_saida|date:"d/m/Y" }} a {{ diaria.data_retorno|date:"d/m/Y" }}</p>
         <p class="mb-2"><strong>Motivo:</strong> {{ diaria.objetivo }}</p>
-        <div class="fw-bold text-primary">Valor: R$ {{ diaria.valor_total|floatformat:2 }}</div>
+        <div class="fw-bold text-primary">Valor: {% if diaria.valor_total is not None %}R$ {{ diaria.valor_total|floatformat:2 }}{% else %}—{% endif %}</div>
     </div>
 </div>
 
+{% if pode_editar %}
 <div class="alert alert-light border small">
-    Use o padrão spoke para anexar comprovantes e salvar ao final.
+    Anexe os comprovantes da viagem e clique em <strong>Salvar Comprovantes</strong> ao final.
 </div>
+{% endif %}
 
-{% with formset=comprovante_formset form_prefix="comprovante" tipos_documento=tipos_documento add_btn_class="btn-outline-info" entity_label="Prestação da Diária" pode_interagir=pode_editar show_order_field=True show_immutable_badge=True download_tipo_documento="verba_diaria_comprov" show_preview_widget=True %}
+{% with formset=comprovante_formset form_prefix="comprovante" tipos_documento=tipos_documento add_btn_class="btn-outline-info" entity_label="Prestação" titulo_documentos="Comprovantes da Viagem" pode_interagir=pode_editar show_order_field=True show_immutable_badge=True download_tipo_documento="verba_diaria_comprov" show_preview_widget=True %}
   {% include "commons/partials/_documento_formset_generic.html" %}
 {% endwith %}
 {% endblock %}
@@ -50,8 +52,13 @@ Prestação: <span class="badge {% if prestacao.status == 'ENCERRADA' %}bg-succe
     <i class="bi bi-file-earmark-text"></i> Termo de Prestação de Contas
 </a>
 {% if pode_editar %}
-<button type="submit" formaction="{% url 'verbas_indenizatorias:encerrar_prestacao_action' diaria.id %}" formmethod="post" class="btn btn-outline-danger" onclick="return confirm('Deseja encerrar a prestação de contas desta diária?');">
-    <i class="bi bi-lock"></i> Encerrar Prestação
+{% if prestacao.pk and perms.verbas_indenizatorias.analisar_prestacao_contas %}
+<a href="{% url 'verbas_indenizatorias:revisar_prestacao_detail' prestacao.pk %}" class="btn btn-success fw-bold">
+    <i class="bi bi-check-circle"></i> Revisar e Aceitar
+</a>
+{% endif %}
+<button type="submit" formaction="{% url 'verbas_indenizatorias:encerrar_prestacao_action' diaria.id %}" formmethod="post" class="btn btn-outline-danger" onclick="return confirm('Encerrar sem anexar os comprovantes ao processo? Depois de encerrada, a prestação não poderá mais ser aceita.');">
+    <i class="bi bi-lock"></i> Encerrar sem Anexar ao Processo
 </button>
 {% endif %}
 {% endblock %}

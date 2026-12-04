@@ -60,7 +60,7 @@
         <i class="bi bi-lock text-muted small" title="Já agrupado"></i>
         {% endif %}
     </td>
-    <td class="fw-bold">{{ reg.numero_sequencial }}</td>
+    <td class="fw-bold">{{ reg.numero_sequencial|default:"—" }}</td>
     <td><span class="badge bg-secondary">{{ reg.status|default:"Em Aberto" }}</span></td>
     <td>{{ reg.beneficiario.nome|default:"---" }}</td>
     <td>{{ reg.reuniao }}</td>

@@ -15,34 +15,42 @@
 {% block form_action %}{% url 'suprimentos:add_suprimento_action' %}{% endblock %}
 
 {% block form_fields %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
     <div class="row g-3">
         <div class="col-md-6">
             <label class="form-label small fw-bold text-muted">Suprido (Responsável)</label>
             {{ form.suprido }}
+            {% for erro in form.suprido.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         <div class="col-md-6">
             <label class="form-label small fw-bold text-muted">Lotação / Setor</label>
             {{ form.lotacao }}
+            {% for erro in form.lotacao.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         <div class="col-md-6">
             <label class="form-label small fw-bold text-muted">Valor Liberado (R$)</label>
             {{ form.valor_liquido }}
+            {% for erro in form.valor_liquido.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         <div class="col-md-6">
             <label class="form-label small fw-bold text-muted">Taxa de Saque (R$)</label>
             {{ form.taxa_saque }}
+            {% for erro in form.taxa_saque.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         <div class="col-md-4">
             <label class="form-label small fw-bold text-muted">Início do Período</label>
             {{ form.inicio_periodo }}
+            {% for erro in form.inicio_periodo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         <div class="col-md-4">
             <label class="form-label small fw-bold text-muted">Fim do Período</label>
             {{ form.fim_periodo }}
+            {% for erro in form.fim_periodo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         <div class="col-md-4">
             <label class="form-label small fw-bold text-muted">Data do Depósito em Conta</label>
             {{ form.data_recibo }}
+            {% for erro in form.data_recibo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
     </div>
 {% endblock %}

@@ -1,6 +1,7 @@
 """Builders de payload para APIs de auditoria e historico do fluxo financeiro."""
 
 import logging
+import re
 
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -21,6 +22,14 @@ from commons.shared.text_tools import (
 )
 
 logger = logging.getLogger(__name__)
+_SUFIXO_HISTORICO = re.compile(r" as of \d{4}-\d{2}-\d{2}.*$")
+
+
+def descrever_registro_historico(record):
+    """Texto do registro histórico sem o sufixo técnico "as of <data>" do simple_history."""
+    return _SUFIXO_HISTORICO.sub("", str(record))
+
+
 TIPO_PAGAMENTO_GERENCIADOR_BOLETO = "GERENCIADOR/BOLETO BANCARIO"
 
 
@@ -257,7 +266,7 @@ def _build_history_record(record, modelo_label):
         "history_type_label": HISTORY_TYPE_LABELS.get(record.history_type, record.history_type),
         "get_history_type_display": HISTORY_TYPE_LABELS.get(record.history_type, record.history_type),
         "history_change_reason": getattr(record, "history_change_reason", None),
-        "str_repr": str(record),
+        "str_repr": descrever_registro_historico(record),
         "changed_fields": changed_fields,
     }
 

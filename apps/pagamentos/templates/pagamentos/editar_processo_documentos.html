@@ -39,7 +39,7 @@
 {% endblock %}
 
 {% block form_actions %}
-<a href="{{ next_url|default:'/' }}" class="btn btn-secondary px-4">Cancelar</a>
+<a href="{% if next_url %}{{ next_url }}{% else %}{% url 'pagamentos:process_detail' pk=processo.id %}{% endif %}" class="btn btn-secondary px-4">Cancelar</a>
 {% if pode_interagir %}
 <button type="submit" class="btn btn-success px-4 fw-bold">
     <i class="bi bi-check-lg"></i> Salvar Documentos

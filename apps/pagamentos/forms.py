@@ -1,9 +1,10 @@
 """Formulários de entrada e validação para o fluxo principal de processos."""
 
 from django import forms
+from django.db.models import Q
 from django.forms import inlineformset_factory
 
-from apps.cadastros.models import ContasBancarias
+from apps.cadastros.models import ContasBancarias, Credor
 from apps.pagamentos.domain_models import ContaFixa
 from apps.pagamentos.models import (
     ComprovanteDePagamento,
@@ -17,6 +18,13 @@ from apps.pagamentos.models import (
 )
 from apps.pagamentos.validators import STATUS_BLOQUEADOS_FORM, validar_regras_processo
 from apps.retencoes.models import DadosContribuinte
+
+
+def _credores_ativos_ou_atual(instance):
+    """Credores ativos, mantendo o credor já vinculado ao registro em edição."""
+    credor_atual_id = getattr(instance, "credor_id", None) if instance and instance.pk else None
+    filtro = Q(ativo=True) | Q(pk=credor_atual_id) if credor_atual_id else Q(ativo=True)
+    return Credor.objects.filter(filtro).order_by("nome")
 
 SUPRIMENTO_DE_FUNDOS = 'SUPRIMENTO DE FUNDOS'
 
@@ -92,6 +100,9 @@ class ProcessoForm(forms.ModelForm):
                     self.fields['credor'].widget.attrs['class'] = self.fields['credor'].widget.attrs.get('class', '') + ' bg-light'
                     self.fields['credor'].required = False
 
+        if 'credor' in self.fields:
+            self.fields['credor'].queryset = _credores_ativos_ou_atual(self.instance)
+
         qs = TiposDePagamento.objects.exclude(tipo_pagamento__iexact=SUPRIMENTO_DE_FUNDOS)
         if self.instance and self.instance.pk and self.instance.tipo_pagamento:
             if self.instance.tipo_pagamento.tipo_pagamento.upper() == SUPRIMENTO_DE_FUNDOS:
@@ -130,6 +141,23 @@ class ProcessoForm(forms.ModelForm):
                 return self.instance.valor_bruto
         return valor_enviado
 
+    def save(self, commit=True):
+        """Repassa os dados de empenho (campos não-modelo) ao processo, que os versiona no documento orçamentário."""
+        processo = super().save(commit=False)
+        for campo in ('n_nota_empenho', 'data_empenho', 'ano_exercicio'):
+            if campo not in self.cleaned_data:
+                continue
+            novo = self.cleaned_data.get(campo)
+            if campo == 'ano_exercicio':
+                novo = int(novo) if novo else None
+            atual = getattr(processo, campo) if processo.pk else None
+            if novo not in (None, '') and novo != atual:
+                setattr(processo, campo, novo)
+        if commit:
+            processo.save()
+            self.save_m2m()
+        return processo
+
     def clean(self):
         """Aplica validações de negócio do processo e agrega erros no formulário."""
         cleaned_data = super().clean()
@@ -138,31 +166,6 @@ class ProcessoForm(forms.ModelForm):
             for field, error in erros_processo.items():
                 self.add_error(field, error)
         return cleaned_data
-
-    def save(self, commit=True):
-        processo = super().save(commit=commit)
-
-        n_nota_empenho = self.cleaned_data.get('n_nota_empenho')
-        data_empenho = self.cleaned_data.get('data_empenho')
-        ano_exercicio = self.cleaned_data.get('ano_exercicio')
-        ano_exercicio = int(ano_exercicio) if ano_exercicio not in (None, '',) else None
-
-        if commit and any(v not in (None, '') for v in (n_nota_empenho, data_empenho, ano_exercicio)):
-            atual = processo.documento_orcamentario_principal
-            mudou = (
-                not atual
-                or atual.numero_nota_empenho != n_nota_empenho
-                or atual.data_empenho != data_empenho
-                or atual.ano_exercicio != ano_exercicio
-            )
-            if mudou:
-                processo.registrar_documento_orcamentario(
-                    numero_nota_empenho=n_nota_empenho,
-                    data_empenho=data_empenho,
-                    ano_exercicio=ano_exercicio,
-                )
-
-        return processo
 
 
 class ProcessoCapaEdicaoForm(ProcessoForm):
@@ -246,7 +249,7 @@ DocumentoOrcamentarioFormSet = inlineformset_factory(
     can_delete=False,
     widgets={
         'numero_nota_empenho': forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
-        'data_empenho': forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        'data_empenho': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
         'ano_exercicio': forms.Select(attrs={'class': 'form-select form-select-sm'}),
     },
 )
@@ -261,7 +264,7 @@ ComprovanteDePagamentoFormSet = inlineformset_factory(
         'numero_comprovante': forms.TextInput(attrs={'class': 'form-control form-control-sm', 'placeholder': 'Nº do comprovante'}),
         'credor_nome': forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
         'valor_pago': forms.NumberInput(attrs={'class': 'form-control form-control-sm dinheiro'}),
-        'data_pagamento': forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        'data_pagamento': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
         'arquivo': forms.ClearableFileInput(attrs={'class': 'form-control form-control-sm'}),
     },
 )
@@ -319,6 +322,11 @@ class DevolucaoForm(forms.ModelForm):
 class ContaFixaForm(forms.ModelForm):
     """Formulário de conta fixa."""
 
+    def __init__(self, *args, **kwargs):
+        """Credores bloqueados não aparecem para novas contas fixas."""
+        super().__init__(*args, **kwargs)
+        self.fields["credor"].queryset = _credores_ativos_ou_atual(self.instance)
+
     class Meta:
         model = ContaFixa
         fields = ["credor", "referencia", "dia_vencimento", "data_inicio", "ativa"]
@@ -326,6 +334,6 @@ class ContaFixaForm(forms.ModelForm):
             "credor": forms.Select(attrs={"class": "form-select"}),
             "referencia": forms.TextInput(attrs={"class": "form-control"}),
             "dia_vencimento": forms.NumberInput(attrs={"class": "form-control", "min": 1, "max": 31}),
-            "data_inicio": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+            "data_inicio": forms.DateInput(format='%Y-%m-%d', attrs={"class": "form-control", "type": "date"}),
             "ativa": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }

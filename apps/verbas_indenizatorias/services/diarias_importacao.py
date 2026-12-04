@@ -65,7 +65,7 @@ def _parse_data(raw_value, line_num, nome_coluna):
             continue
 
     raise DiariaCsvValidationError(
-        f"Linha {line_num}: {nome_coluna} invalida. Use o formato DD/MM/AAAA."
+        f"Linha {line_num}: {nome_coluna} inválida. Use o formato DD/MM/AAAA."
     )
 
 
@@ -89,13 +89,13 @@ def _build_xlsx_rows(planilha_file):
 
     cabecalho_bruto = next(linhas, None)
     if not cabecalho_bruto:
-        return None, "Cabecalho invalido. O arquivo XLSX esta vazio.", []
+        return None, "Cabeçalho inválido. O arquivo XLSX está vazio.", []
 
     colunas = [_normalizar_coluna(valor) for valor in cabecalho_bruto]
     faltantes = [col for col in _COLUNAS_IMPORTACAO_DIARIAS if col not in colunas]
     if faltantes:
         faltantes_str = ", ".join(faltantes)
-        return None, f"Cabecalho invalido. Colunas ausentes: {faltantes_str}", []
+        return None, f"Cabeçalho inválido. Colunas ausentes: {faltantes_str}", []
 
     rows = []
     for indice, valores in enumerate(linhas, start=2):
@@ -135,13 +135,13 @@ def _parse_diaria_row(row, line_num):
         nome__icontains=nome, tipo="PF"
     ).first()
     if not credor:
-        raise DiariaCsvValidationError(f"Linha {line_num}: Beneficiario '{nome}' nao encontrado no sistema.")
+        raise DiariaCsvValidationError(f"Linha {line_num}: Beneficiário '{nome}' não encontrado no sistema.")
 
     data_saida = _parse_data(row.get("DATA_SAIDA"), line_num, "DATA_SAIDA")
     data_retorno = _parse_data(row.get("DATA_RETORNO"), line_num, "DATA_RETORNO")
     if not data_saida or not data_retorno:
         raise DiariaCsvValidationError(
-            f"Linha {line_num}: DATA_SAIDA e DATA_RETORNO sao obrigatorias no formato DD/MM/AAAA."
+            f"Linha {line_num}: DATA_SAIDA e DATA_RETORNO são obrigatórias no formato DD/MM/AAAA."
         )
 
     raw_solicitacao = row.get("DATA_SOLICITACAO")
@@ -154,7 +154,7 @@ def _parse_diaria_row(row, line_num):
 
     if data_retorno < data_saida:
         raise DiariaCsvValidationError(
-            f"Linha {line_num}: Data de retorno ({_valor_texto(row, 'DATA_RETORNO')}) nao pode ser anterior a data de saida ({_valor_texto(row, 'DATA_SAIDA')})."
+            f"Linha {line_num}: Data de retorno ({_valor_texto(row, 'DATA_RETORNO')}) não pode ser anterior à data de saída ({_valor_texto(row, 'DATA_SAIDA')})."
         )
 
     tipo_solicitacao = (_valor_texto(row, "TIPO_SOLICITACAO") or "INICIAL").upper()
@@ -166,6 +166,9 @@ def _parse_diaria_row(row, line_num):
         "data_solicitacao": data_solicitacao.isoformat(),
         "data_saida": data_saida.isoformat(),
         "data_retorno": data_retorno.isoformat(),
+        "data_solicitacao_display": data_solicitacao.strftime("%d/%m/%Y"),
+        "data_saida_display": data_saida.strftime("%d/%m/%Y"),
+        "data_retorno_display": data_retorno.strftime("%d/%m/%Y"),
         "quantidade_diarias": str(qtd),
         "cidade_origem": _valor_texto(row, "CIDADE_ORIGEM"),
         "cidade_destino": _valor_texto(row, "CIDADE_DESTINO"),

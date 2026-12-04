@@ -11,6 +11,7 @@ from django.shortcuts import render
 from commons.shared.text_tools import normalize_choice
 
 from ..helpers import _aplicar_filtros_historico
+from ..helpers.audit_builders import descrever_registro_historico
 
 
 @lru_cache(maxsize=1)
@@ -98,7 +99,7 @@ def auditoria_view(request):
                     "history_type": record.history_type,
                     "history_type_label": history_type_labels.get(record.history_type, record.history_type),
                     "history_change_reason": getattr(record, "history_change_reason", None),
-                    "str_repr": str(record),
+                    "str_repr": descrever_registro_historico(record),
                 }
             )
 

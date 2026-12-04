@@ -46,14 +46,15 @@
                     </div>
                 </div>
 
-                <div class="d-none" id="all-filter-fields-catalog">
+                {# <template> mantém o catálogo fora do envio do formulário; só os campos clonados são enviados. #}
+                <template id="all-filter-fields-catalog">
                     {% for field in filter.form %}
                     <div class="col-md-3 all-filter-field" data-field-name="{{ field.html_name }}">
                         <label class="small fw-bold text-secondary mb-1">{{ field.label }}</label>
                         {{ field }}
                     </div>
                     {% endfor %}
-                </div>
+                </template>
                 {% endif %}
                 <div class="col-md-auto">
                     <button type="submit" class="btn btn-primary fw-bold shadow-sm">
@@ -134,7 +135,7 @@
     });
 
     var advancedCount = 0;
-    catalog.querySelectorAll('.all-filter-field').forEach(function (fieldWrap) {
+    catalog.content.querySelectorAll('.all-filter-field').forEach(function (fieldWrap) {
         var fieldName = fieldWrap.getAttribute('data-field-name');
         if (!fieldName || basicFieldNames.has(fieldName)) {
             return;
@@ -237,6 +238,7 @@
             'input[type="checkbox"].check-linha,' +
             'input[type="checkbox"].item-check,' +
             'input[type="checkbox"].comp-check,' +
+            'input[type="checkbox"].prestacao-row-check,' +
             'input[type="checkbox"].base-row-check,' +
             'input[type="checkbox"][name="processos_selecionados"],' +
             'input[type="checkbox"][name="verbas_selecionadas"],' +

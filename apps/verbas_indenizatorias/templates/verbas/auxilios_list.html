@@ -55,11 +55,11 @@
             <i class="bi bi-lock text-muted small" title="Ja agrupado"></i>
         {% endif %}
     </td>
-    <td class="fw-bold">{{ reg.numero_sequencial }}</td>
+    <td class="fw-bold">{{ reg.numero_sequencial|default:"—" }}</td>
     <td><span class="badge bg-secondary">{{ reg.status|default:"Em Aberto" }}</span></td>
     <td>{{ reg.beneficiario.nome|default:"---" }}</td>
     <td>{{ reg.objetivo|default:"Nao informado" }}</td>
-    <td class="text-success fw-bold">R$ {{ reg.valor_total }}</td>
+    <td class="text-success fw-bold">{% if reg.valor_total is not None %}R$ {{ reg.valor_total|floatformat:2 }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
     <td class="text-center">
         {% if reg.processo %}
             <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_detail' pk=reg.processo.id %}" class="btn btn-sm btn-outline-info"><i class="bi bi-folder2-open"></i> #{{ reg.processo.id }}</a>

@@ -10,6 +10,8 @@
 
 {% block form_action %}{% url 'pagamentos:registrar_devolucao_action' processo_id=processo.id %}{% endblock %}
 
+{% block form_enctype %}multipart/form-data{% endblock %}
+
 {% block form_fields %}
 {% for field in form %}
 <div class="mb-3">

@@ -72,6 +72,11 @@ def _criar_devolucao(processo, dados_devolucao: dict, motivo_padrao: str):
 def registrar_cancelamento_processo(processo, justificativa: str, usuario, dados_devolucao: dict | None = None):
     """Cancela processo e registra devolução quando o processo já foi pago."""
     _validar_justificativa(justificativa)
+    status_atual = _status_processo(processo)
+    if status_atual == StatusProcesso.CANCELADO_ANULADO.upper():
+        raise ValidationError("Este processo já está cancelado.")
+    if status_atual == StatusProcesso.ARQUIVADO.upper():
+        raise ValidationError("Processo arquivado não pode ser cancelado. Ajustes devem ser feitos por contingência.")
     processo_pago = _processo_pago_ou_posterior(processo)
     _validar_dados_devolucao(dados_devolucao, processo_pago, "Processo")
 
@@ -105,7 +110,10 @@ def cancelar_verba(verba, justificativa: str, usuario, dados_devolucao: dict | N
     if not processo and hasattr(verba, "diaria") and verba.diaria:
         processo = verba.diaria.processo
     if not processo:
-        raise ValidationError("A verba precisa estar vinculada a um processo para ser cancelada.")
+        # Ainda sem processo de pagamento: não há o que estornar, basta anular a verba.
+        verba._change_reason = f"Cancelamento: {justificativa.strip()}"
+        verba.definir_status(StatusProcesso.CANCELADO_ANULADO, autorizada=False)
+        return
 
     status_verba = ((getattr(getattr(verba, "status", None), "status_choice", "") or "").upper())
     verba_paga = status_verba == "PAGA"

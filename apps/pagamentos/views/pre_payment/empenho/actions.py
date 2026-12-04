@@ -42,10 +42,7 @@ def registrar_empenho_action(request: HttpRequest) -> HttpResponse:
                 siscac_file,
                 ano_exercicio=ano_exercicio_int,
             )
-            try:
-                processo.avancar_status(ProcessoStatus.AGUARDANDO_LIQUIDACAO, usuario=request.user)
-            except ValidationError as ve:
-                raise ValueError(str(ve))
+            processo.avancar_status(ProcessoStatus.AGUARDANDO_LIQUIDACAO, usuario=request.user)
 
         messages.success(
             request,
@@ -53,6 +50,9 @@ def registrar_empenho_action(request: HttpRequest) -> HttpResponse:
         )
     except Processo.DoesNotExist:
         messages.error(request, "Processo não encontrado.")
+    except ValidationError as ve:
+        for erro in ve.messages:
+            messages.error(request, f"Processo #{processo_id}: {erro}")
     except (DatabaseError, OSError, TypeError, ValueError):
         logger.exception("Erro inesperado ao salvar empenho do processo %s", processo_id)
         messages.error(request, "Erro interno ao salvar empenho. Tente novamente.")

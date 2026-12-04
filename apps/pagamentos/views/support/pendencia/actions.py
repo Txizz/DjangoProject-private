@@ -36,8 +36,8 @@ def atualizar_pendencias_lote_action(request: HttpRequest) -> HttpResponse:
 
     status_destino = PENDENCIA_ACAO_STATUS[acao_lote]
     status_obj, _ = StatusChoicesPendencias.objects.get_or_create(
-        status_choice__iexact=status_destino,
-        defaults={"status_choice": status_destino},
+        opcao_status__iexact=status_destino,
+        defaults={"opcao_status": status_destino},
     )
 
     pendencias = Pendencia.objects.filter(id__in=ids_selecionados).select_related("status")

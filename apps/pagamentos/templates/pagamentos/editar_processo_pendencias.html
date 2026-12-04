@@ -41,5 +41,5 @@
 {% endblock %}
 {% block form_actions %}
 <button type="submit" class="btn btn-success fw-bold"><i class="bi bi-floppy"></i> Salvar Pendências</button>
-<a href="{{ next_url|default:'/' }}" class="btn btn-outline-secondary">Cancelar</a>
+<a href="{% if next_url %}{{ next_url }}{% else %}{% url 'pagamentos:process_detail' pk=processo.id %}{% endif %}" class="btn btn-outline-secondary">Cancelar</a>
 {% endblock %}

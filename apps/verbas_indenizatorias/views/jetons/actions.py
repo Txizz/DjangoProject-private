@@ -5,7 +5,7 @@ logger = logging.getLogger(__name__)
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.verbas_indenizatorias.forms import JetonForm
@@ -19,8 +19,8 @@ from commons.shared.views import extrair_dados_devolucao_do_post
 def add_jeton_action(request):
     form = JetonForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Erro ao salvar. Verifique os campos.")
-        return redirect("verbas_indenizatorias:jeton_create")
+        messages.error(request, "Erro ao salvar. Verifique os campos destacados.")
+        return render(request, "verbas/add_jeton.html", {"form": form})
 
     jeton = form.save()
     logger.info("mutation=add_jeton jeton_id=%s user_id=%s", jeton.id, request.user.pk)

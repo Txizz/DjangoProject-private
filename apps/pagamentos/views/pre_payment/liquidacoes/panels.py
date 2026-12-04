@@ -6,8 +6,9 @@ from apps.retencoes.models import DocumentoFiscal
 
 
 def painel_liquidacoes_view(request):
+    """Notas fiscais para ateste: o fiscal vê as suas; contas a pagar vê todas."""
     queryset_base = DocumentoFiscal.objects.select_related(
-        "processo", "nome_emitente", "liquidacao__fiscal_contrato"
+        "processo", "processo__credor", "processo__status", "nome_emitente", "liquidacao__fiscal_contrato"
     ).all().order_by("-id")
 
     is_backoffice = request.user.has_perm("pagamentos.operador_contas_a_pagar")

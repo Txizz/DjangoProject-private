@@ -24,7 +24,7 @@ TIPOS_PAGAMENTO_CANONICOS = [
     "SUPRIMENTO DE FUNDOS",
 ]
 
-DOCUMENTOS_CONTAS_FIXAS_CANONICOS = [
+DOCUMENTOS_CANONICOS = [
     "BOLETO BANCÁRIO",
     "NOTA FISCAL (NF)",
     "DOCUMENTOS ORÇAMENTÁRIOS",
@@ -185,57 +185,66 @@ class Command(BaseCommand):
                 tipos_atualizados += 1
                 self.stdout.write(f"Tipo de pagamento atualizado: {nome}")
 
-        contas_fixas = TiposDePagamento.objects.get(tipo_pagamento="CONTAS FIXAS")
         docs_existentes = list(TiposDeDocumento.objects.select_related("tipo_pagamento"))
-        for nome_doc in DOCUMENTOS_CONTAS_FIXAS_CANONICOS:
-            doc_vinculado = next(
-                (
-                    d
-                    for d in docs_existentes
-                    if d.tipo_pagamento_id == contas_fixas.id
-                    and _normalizar_rotulo(d.tipo_documento) == _normalizar_rotulo(nome_doc)
-                ),
-                None,
-            )
-            if doc_vinculado:
-                mudou = False
-                if doc_vinculado.tipo_documento != nome_doc:
-                    doc_vinculado.tipo_documento = nome_doc
-                    mudou = True
-                if not doc_vinculado.ativo:
-                    doc_vinculado.ativo = True
-                    mudou = True
-                if mudou:
-                    doc_vinculado.save(update_fields=["tipo_documento", "ativo"])
-                    docs_atualizados += 1
-                    self.stdout.write(f"Documento atualizado (CONTAS FIXAS): {nome_doc}")
-                continue
+        tipos_pagamento = [
+            t for t in TiposDePagamento.objects.all()
+            if _normalizar_rotulo(t.tipo_pagamento) in {_normalizar_rotulo(n) for n in TIPOS_PAGAMENTO_CANONICOS}
+        ]
+        for tipo_pagamento in tipos_pagamento:
+            eh_contas_fixas = _normalizar_rotulo(tipo_pagamento.tipo_pagamento) == _normalizar_rotulo("CONTAS FIXAS")
+            for nome_doc in DOCUMENTOS_CANONICOS:
+                doc_vinculado = next(
+                    (
+                        d
+                        for d in docs_existentes
+                        if d.tipo_pagamento_id == tipo_pagamento.id
+                        and _normalizar_rotulo(d.tipo_documento) == _normalizar_rotulo(nome_doc)
+                    ),
+                    None,
+                )
+                if doc_vinculado:
+                    mudou = False
+                    if doc_vinculado.tipo_documento != nome_doc:
+                        doc_vinculado.tipo_documento = nome_doc
+                        mudou = True
+                    if not doc_vinculado.ativo:
+                        doc_vinculado.ativo = True
+                        mudou = True
+                    if mudou:
+                        doc_vinculado.save(update_fields=["tipo_documento", "ativo"])
+                        docs_atualizados += 1
+                        self.stdout.write(f"Documento atualizado ({tipo_pagamento.tipo_pagamento}): {nome_doc}")
+                    continue
 
-            doc_geral = next(
-                (
-                    d
-                    for d in docs_existentes
-                    if d.tipo_pagamento_id is None
-                    and _normalizar_rotulo(d.tipo_documento) == _normalizar_rotulo(nome_doc)
-                ),
-                None,
-            )
-            if doc_geral:
-                doc_geral.tipo_pagamento = contas_fixas
-                doc_geral.tipo_documento = nome_doc
-                doc_geral.ativo = True
-                doc_geral.save(update_fields=["tipo_pagamento", "tipo_documento", "ativo"])
-                docs_reatribuidos += 1
-                self.stdout.write(f"Documento reatribuído para CONTAS FIXAS: {nome_doc}")
-                continue
+                doc_geral = None
+                if eh_contas_fixas:
+                    doc_geral = next(
+                        (
+                            d
+                            for d in docs_existentes
+                            if d.tipo_pagamento_id is None
+                            and _normalizar_rotulo(d.tipo_documento) == _normalizar_rotulo(nome_doc)
+                        ),
+                        None,
+                    )
+                if doc_geral:
+                    doc_geral.tipo_pagamento = tipo_pagamento
+                    doc_geral.tipo_documento = nome_doc
+                    doc_geral.ativo = True
+                    doc_geral.save(update_fields=["tipo_pagamento", "tipo_documento", "ativo"])
+                    docs_reatribuidos += 1
+                    self.stdout.write(f"Documento reatribuído para {tipo_pagamento.tipo_pagamento}: {nome_doc}")
+                    continue
 
-            TiposDeDocumento.objects.create(
-                tipo_pagamento=contas_fixas,
-                tipo_documento=nome_doc,
-                ativo=True,
-            )
-            docs_criados += 1
-            self.stdout.write(f"Documento criado (CONTAS FIXAS): {nome_doc}")
+                docs_existentes.append(
+                    TiposDeDocumento.objects.create(
+                        tipo_pagamento=tipo_pagamento,
+                        tipo_documento=nome_doc,
+                        ativo=True,
+                    )
+                )
+                docs_criados += 1
+                self.stdout.write(f"Documento criado ({tipo_pagamento.tipo_pagamento}): {nome_doc}")
 
         for nome_grupo, permissoes in GRUPOS_PERMISSOES.items():
             grupo, created = Group.objects.get_or_create(name=nome_grupo)
@@ -282,7 +291,7 @@ class Command(BaseCommand):
                 "Headstart concluído. "
                 f"Formas (criadas={formas_criadas}, atualizadas={formas_atualizadas}) | "
                 f"Tipos (criadas={tipos_criados}, atualizadas={tipos_atualizados}) | "
-                f"Docs CONTAS FIXAS (criadas={docs_criados}, atualizadas={docs_atualizados}, reatribuidas={docs_reatribuidos}) | "
+                f"Tipos de documento (criados={docs_criados}, atualizados={docs_atualizados}, reatribuidos={docs_reatribuidos}) | "
                 f"Grupos (criados={grupos_criados}, atualizados={grupos_atualizados}, legados_removidos={grupos_legados_removidos}, "
                 f"permissoes_vinculadas={permissoes_vinculadas}, permissoes_ausentes={permissoes_ausentes})"
             )

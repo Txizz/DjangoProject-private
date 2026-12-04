@@ -92,7 +92,7 @@ def painel_impostos_view(request):
         queryset_base = RetencaoImposto.objects.select_related(
             "codigo",
             "status",
-            "nota_fiscal",
+            "nota_fiscal__processo__status",
             "nota_fiscal__nome_emitente",
             "beneficiario",
         ).order_by("-id")

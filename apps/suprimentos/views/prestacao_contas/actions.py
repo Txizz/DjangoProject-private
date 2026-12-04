@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.suprimentos.forms import DespesaSuprimentoForm, EnviarPrestacaoSuprimentoForm
@@ -54,9 +54,12 @@ def adicionar_despesa_action(request: HttpRequest, pk: int) -> HttpResponse:
         )
         messages.success(request, "Despesa e documento anexados com sucesso!")
         return redirect("suprimentos:suprimento_detail", pk=suprimento.id)
-    else:
-        messages.error(request, "Verifique os campos da despesa e tente novamente.")
-        return redirect("suprimentos:adicionar_despesa_create", pk=suprimento.id)
+    messages.error(request, "Verifique os campos destacados.")
+    return render(
+        request,
+        "suprimentos/add_despesa_suprimento.html",
+        {"suprimento": suprimento, "pode_editar": True, "form": form},
+    )
 
 
 @require_POST

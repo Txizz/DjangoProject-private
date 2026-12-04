@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.retencoes.services import gerar_lotes_reinf
@@ -39,14 +40,16 @@ def gerar_lote_reinf_action(request: HttpRequest) -> HttpResponse:
     try:
         mes, ano = _parse_competencia_post(request)
     except ValidationError as exc:
-        return HttpResponse(str(exc), status=400)
+        messages.error(request, " ".join(exc.messages))
+        return redirect("retencoes:reinf_list")
 
     logger.info("mutation=gerar_lote_reinf user_id=%s competencia=%02d/%04d", request.user.pk, mes, ano)
 
     try:
         xmls = gerar_lotes_reinf(mes, ano)
     except ValueError as exc:
-        return HttpResponse(str(exc), status=404)
+        messages.warning(request, str(exc))
+        return redirect(f"{reverse('retencoes:reinf_list')}?mes={mes}&ano={ano}")
 
     return build_zip_response(xmls, mes, ano)
 

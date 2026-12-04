@@ -46,7 +46,6 @@
 
 {% block detail_body %}
 
-{% include "layouts/_messages.html" %}
 
     <!-- ┌ COLLAPSIBLE PROCESS INFO ──────────────────────────────────────┐ -->
     <div class="card shadow-sm border-0 mb-4">
@@ -393,7 +392,7 @@
                                             <select class="form-select form-select-sm tax-code-select">
                                                 <option value="">---------</option>
                                                 {% for ci in codigos_imposto %}
-                                                <option value="{{ ci.id }}" data-codigo="{{ ci.codigo }}" {% if ret.codigo_id == ci.id %}selected{% endif %}>{{ ci.codigo }}</option>
+                                                <option value="{{ ci.id }}" data-codigo="{{ ci.codigo }}" data-aliquota="{{ ci.aliquota|default_if_none:''|stringformat:'s' }}" {% if ret.codigo_id == ci.id %}selected{% endif %}>{{ ci.codigo }}</option>
                                                 {% endfor %}
                                             </select>
                                         </td>
@@ -427,7 +426,6 @@
         </div>
     </div>
 </div>
-{% endblock %}
 
 <!-- Hidden template row for new imposto rows (cloned by JS) -->
 <template id="tax-row-template">
@@ -445,7 +443,7 @@
             <select class="form-select form-select-sm tax-code-select">
                 <option value="">---------</option>
                 {% for ci in codigos_imposto %}
-                <option value="{{ ci.id }}" data-codigo="{{ ci.codigo }}">{{ ci.codigo }}</option>
+                <option value="{{ ci.id }}" data-codigo="{{ ci.codigo }}" data-aliquota="{{ ci.aliquota|default_if_none:''|stringformat:'s' }}">{{ ci.codigo }}</option>
                 {% endfor %}
             </select>
         </td>
@@ -462,11 +460,14 @@
     </button>
 </div>
 
+{% endblock %}
+
 {% block extra_js %}
 {{ block.super }}
 <script>
 const CSRF_TOKEN = '{{ csrf_token }}';
 const PROCESSO_URL = "{% url 'pagamentos:process_detail' pk=processo.id %}";
+const CREDOR_API_URL = "{% url 'cadastros:api_dados_credor' 0 %}";
 const FISCAL_LOCKED = {% if pode_gerenciar_fiscal %}false{% else %}true{% endif %};
 
 /* ── Unsaved changes tracking ── */
@@ -545,7 +546,7 @@ document.addEventListener('change', function(e) {
         const credorId = e.target.value;
         if (!cnpjInput) return;
         if (!credorId) { cnpjInput.value = ''; return; }
-        fetch(`/api/credor/${credorId}/`)
+        fetch(CREDOR_API_URL.replace('/0/', `/${credorId}/`))
             .then(r => r.json())
             .then(data => { cnpjInput.value = data.cpf_cnpj || ''; })
             .catch(err => { console.error('Erro ao buscar CPF/CNPJ do emitente:', err); cnpjInput.value = ''; });
@@ -560,7 +561,7 @@ document.addEventListener('change', function(e) {
         const credorId = e.target.value;
         if (!cnpjInput) return;
         if (!credorId) { cnpjInput.value = ''; return; }
-        fetch(`/api/credor/${credorId}/`)
+        fetch(CREDOR_API_URL.replace('/0/', `/${credorId}/`))
             .then(r => r.json())
             .then(data => { cnpjInput.value = data.cpf_cnpj || ''; })
             .catch(err => { console.error('Erro ao buscar CPF/CNPJ do beneficiário:', err); cnpjInput.value = ''; });
@@ -609,10 +610,34 @@ function updateCodigoServicoInss(panel) {
     }
 }
 
-/* Re-evaluate when tax code changes */
+/* ── Retenção: calcula valor retido pela alíquota do código (rendimento padrão = valor bruto) ── */
+function calcularRetencaoLinha(row, preencherRendimento) {
+    const panel = row.closest('.nf-form-panel');
+    const sel = row.querySelector('.tax-code-select');
+    const rendInput = row.querySelector('.tax-rend-input');
+    const valInput = row.querySelector('.tax-val-input');
+    if (!sel || !rendInput || !valInput) return;
+    const opt = sel.options[sel.selectedIndex];
+    const aliquota = parseFloat(((opt && opt.dataset.aliquota) || '').replace(',', '.'));
+    if (preencherRendimento && !rendInput.value && panel) {
+        const bruto = panel.querySelector('.nf-field[data-field="valor_bruto"]');
+        if (bruto && bruto.value) rendInput.value = parseFloat(bruto.value).toFixed(2);
+    }
+    const rend = parseFloat(rendInput.value);
+    if (!isNaN(aliquota) && !isNaN(rend)) {
+        valInput.value = (Math.round(rend * aliquota) / 100).toFixed(2);
+    }
+    recalcularValorLiquido(panel);
+}
+
+/* Re-evaluate when tax code or rendimento changes */
 document.addEventListener('change', function(e) {
     if (e.target.classList.contains('tax-code-select')) {
         updateCodigoServicoInss(e.target.closest('.nf-form-panel'));
+        calcularRetencaoLinha(e.target.closest('tr'), true);
+    }
+    if (e.target.classList.contains('tax-rend-input')) {
+        calcularRetencaoLinha(e.target.closest('tr'), false);
     }
 });
 

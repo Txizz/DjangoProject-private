@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>PDF indisponível — Processo #{{ processo.id }}</title>
+	<style>
+		body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f5f6f8; color: #212529; margin: 0; padding: 32px 16px; }
+		.caixa { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.12); padding: 24px 28px; }
+		h1 { font-size: 1.25rem; margin: 0 0 8px; color: #8a1c1c; }
+		p { margin: 0 0 12px; line-height: 1.5; }
+		ul { padding-left: 20px; margin: 0 0 16px; }
+		li { margin-bottom: 6px; }
+		.motivo { color: #8a1c1c; }
+		a.botao { display: inline-block; padding: 8px 14px; border-radius: 6px; background: #0d6efd; color: #fff; text-decoration: none; font-weight: 600; }
+	</style>
+</head>
+<body>
+	<div class="caixa">
+		<h1>Não foi possível gerar o PDF do processo #{{ processo.id }}</h1>
+		{% if problemas %}
+		<p>Os documentos abaixo precisam ser substituídos por um PDF válido:</p>
+		<ul>
+			{% for doc, motivo in problemas %}
+			<li><strong>{{ doc.ordem }}. {{ doc.tipo|default:"Documento" }}</strong> — <span class="motivo">{{ motivo }}</span></li>
+			{% endfor %}
+		</ul>
+		{% else %}
+		<p>O processo ainda não tem nenhum documento PDF anexado.</p>
+		{% endif %}
+		<a class="botao" href="{% url 'pagamentos:processo_documentos_detail' pk=processo.id %}" target="_top">Gerenciar documentos</a>
+	</div>
+</body>
+</html>
