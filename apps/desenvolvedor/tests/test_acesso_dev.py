@@ -4,6 +4,8 @@ from django.contrib.auth.models import Permission
 from django.test import override_settings
 from django.urls import clear_url_caches, reverse
 
+pytest.importorskip("faker")
+
 
 @pytest.mark.django_db
 @override_settings(DEBUG=True)
