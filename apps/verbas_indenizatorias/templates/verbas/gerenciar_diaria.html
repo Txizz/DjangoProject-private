@@ -34,7 +34,7 @@
         <p><strong>Período:</strong> {{ diaria.data_saida|date:"d/m/Y" }} a {{ diaria.data_retorno|date:"d/m/Y" }}</p>
         <p><strong>Motivo:</strong> {{ diaria.objetivo }}</p>
         <hr>
-        <h4 class="text-primary text-end">{% if diaria.valor_total is not None %}R$ {{ diaria.valor_total|floatformat:2 }}{% else %}—{% endif %}</h4>
+        <h4 class="text-primary text-end">{% if diaria.valor_total is not None %}{{ diaria.valor_total|br_currency }}{% else %}—{% endif %}</h4>
     </div>
 </div>
 

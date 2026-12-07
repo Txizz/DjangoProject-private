@@ -72,9 +72,9 @@
 						<td>{{ processo.data_empenho|br_date }}</td>
 						<td>
 							{% if processo.status.opcao_status == 'ARQUIVADO' %}
-								<span class="badge bg-secondary px-3 py-2"><i class="bi bi-archive-fill"></i> Arquivado</span>
+								<span class="badge bg-secondary px-3 py-2"><i class="bi bi-archive-fill"></i> ARQUIVADO</span>
 							{% elif 'PENDÊNCIAS' in processo.status.opcao_status or 'NÃO RESOLVIDO' in processo.status.opcao_status %}
-								<span class="badge bg-danger px-3 py-2"><i class="bi bi-exclamation-triangle-fill"></i> Pendências</span>
+								<span class="badge bg-danger px-3 py-2"><i class="bi bi-exclamation-triangle-fill"></i> {{ processo.status.opcao_status|truncatechars:25 }}</span>
 							{% else %}
 								<span class="badge bg-primary px-3 py-2">{{ processo.status.opcao_status|truncatechars:25 }}</span>
 							{% endif %}
@@ -444,7 +444,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			fetch('/api/processo/' + processoId + '/documentos/')
 				.then(function(resp) { return resp.json(); })
 				.then(function(data) {
-					previewProcessoLabel.textContent = '#' + data.n_nota_empenho;
+					previewProcessoLabel.textContent = '#' + data.processo_id;
 					previewCredorLabel.textContent   = data.credor;
 					populateInfoHeader(data);
 					renderSidebar(data.documentos);

@@ -35,7 +35,7 @@
 	<td class="fw-bold text-muted">#{{ processo.id }}</td>
 	<td>{{ processo.credor|default:"-" }}</td>
 	<td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td>
-	<td class="fw-bold">R$ {{ processo.valor_liquido|default:"0,00" }}</td>
+	<td class="fw-bold">{{ processo.valor_liquido|default_if_none:0|br_currency }}</td>
 	<td>
 		{% if processo.status %}
 			<span class="badge bg-info text-dark">{{ processo.status.opcao_status }}</span>

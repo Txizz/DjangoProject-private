@@ -155,7 +155,7 @@ def _serializar_processo_base(processo):
     """Serializa campos centrais comuns do processo para reutilização em múltiplos payloads."""
     return {
         "processo_id": processo.id,
-        "n_nota_empenho": processo.n_nota_empenho or str(processo.id),
+        "n_nota_empenho": processo.n_nota_empenho or "S/N",
         "credor_id": processo.credor_id,
         "credor": str(processo.credor) if processo.credor else "-",
         "valor_bruto": format_brl_currency(processo.valor_bruto),

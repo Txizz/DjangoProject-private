@@ -37,5 +37,27 @@ def validar_arquivo_seguro(file):
             f"Apenas PDF, JPEG e PNG são aceitos."
         )
 
+    if mime_type == "application/pdf":
+        _validar_estrutura_pdf(file)
+
+
+def _validar_estrutura_pdf(file):
+    """Abre o PDF para garantir que ele poderá ser lido e mesclado depois."""
+    from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
+
+    try:
+        file.seek(0)
+        paginas = len(PdfReader(file).pages)
+    except (PyPdfError, OSError, ValueError, TypeError, KeyError, AttributeError):
+        paginas = 0
+    finally:
+        file.seek(0)
+
+    if not paginas:
+        raise ValidationError(
+            "O PDF enviado está corrompido ou não pôde ser lido. Gere o arquivo novamente e tente outra vez."
+        )
+
 
 __all__ = ["ALLOWED_MIME_TYPES", "validar_arquivo_seguro"]

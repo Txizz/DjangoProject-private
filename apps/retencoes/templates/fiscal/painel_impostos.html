@@ -93,8 +93,8 @@
         {% endif %}
     </td>
     <td><span class="badge bg-dark">{{ retencao.codigo.codigo }}</span></td>
-    <td>R$ {{ retencao.rendimento_tributavel|floatformat:2|default:"0,00" }}</td>
-    <td class="text-danger fw-bold">R$ {{ retencao.valor|floatformat:2 }}</td>
+    <td>{{ retencao.rendimento_tributavel|default_if_none:0|br_currency }}</td>
+    <td class="text-danger fw-bold">{{ retencao.valor|br_currency }}</td>
     <td>
         {% if retencao.processo_pagamento_id %}
         <span class="badge bg-success"><i class="bi bi-check-all"></i> Agrupado</span>
@@ -133,7 +133,7 @@
     <td>{{ nota.nome_emitente.nome|default:"-" }}</td>
     <td>{{ nota.data_emissao|date:"d/m/Y"|default:"-" }}</td>
     <td>{{ nota.qtd_retencoes }}</td>
-    <td class="text-danger fw-bold">R$ {{ nota.total_retido|default_if_none:0|floatformat:2 }}</td>
+    <td class="text-danger fw-bold">{{ nota.total_retido|default_if_none:0|br_currency }}</td>
 </tr>
 {% empty %}
 <tr>
@@ -151,7 +151,7 @@
     <td>{{ processo.credor.nome|default:"-" }}</td>
     <td>{{ processo.qtd_notas }}</td>
     <td>{{ processo.qtd_retencoes }}</td>
-    <td class="text-danger fw-bold">R$ {{ processo.total_retido|default_if_none:0|floatformat:2 }}</td>
+    <td class="text-danger fw-bold">{{ processo.total_retido|default_if_none:0|br_currency }}</td>
 </tr>
 {% empty %}
 <tr>

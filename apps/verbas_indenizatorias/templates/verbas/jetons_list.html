@@ -64,7 +64,7 @@
     <td><span class="badge bg-secondary">{{ reg.status|default:"Em Aberto" }}</span></td>
     <td>{{ reg.beneficiario.nome|default:"---" }}</td>
     <td>{{ reg.reuniao }}</td>
-    <td class="text-success fw-bold">R$ {{ reg.valor_total|floatformat:2 }}</td>
+    <td class="text-success fw-bold">{{ reg.valor_total|br_currency }}</td>
     <td class="text-center">
         {% if reg.processo %}
         <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_detail' pk=reg.processo.id %}" class="btn btn-sm btn-outline-info"><i class="bi bi-folder2-open"></i> #{{ reg.processo.id }}</a>

@@ -43,6 +43,18 @@ pip install \
   "ipython>=8.0.0" \
   "django-extensions>=3.2.0"
 
+# Cria um .env de desenvolvimento (SQLite, DEBUG) se ainda não existir
+if [ ! -f ".env" ]; then
+  echo "🗝️  Criando .env de desenvolvimento..."
+  cat > .env <<ENV
+SECRET_KEY=dev-$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+SECURE_SSL_REDIRECT=False
+ORGAO_NOME_COMPLETO=Conselho Regional de Corretores de Imóveis de Santa Catarina - 11ª Região (CRECI-SC)
+ENV
+fi
+
 # Create Django superuser prompt
 echo ""
 echo "✨ Development environment setup complete!"

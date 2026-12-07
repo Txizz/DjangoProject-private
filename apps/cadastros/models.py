@@ -42,7 +42,13 @@ class ContasBancarias(models.Model):
 
     def __str__(self):
         """Retorna representação textual da conta bancária com titular, banco e agência."""
-        return f"Titular: {self.titular} - Banco: {self.banco} - Ag: {self.agencia} / Cc: {self.conta}"
+        partes = [
+            f"Banco: {self.banco}" if self.banco else "",
+            f"Ag: {self.agencia}" if self.agencia else "",
+            f"Cc: {self.conta}" if self.conta else "",
+        ]
+        dados = " / ".join(p for p in partes if p) or "Sem dados bancários"
+        return f"{self.titular} - {dados}" if self.titular else dados
 
 
 class Credor(models.Model):

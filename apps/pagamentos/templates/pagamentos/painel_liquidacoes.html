@@ -5,10 +5,16 @@
 {% block page_subtitle %}Notas fiscais aguardando liquidação{% endblock %}
 
 {% block page_actions %}
+{% if mostrar_todas %}
+<a href="?" class="btn btn-outline-primary btn-sm"><i class="bi bi-funnel"></i> Só pendentes de liquidação</a>
+{% else %}
+<a href="?todas=1" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-ul"></i> Mostrar notas de todos os processos</a>
+{% endif %}
 <a href="{% url 'pagamentos:home_detail' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
 {% endblock %}
 
 {% block filter_form %}
+{% if mostrar_todas %}<input type="hidden" name="todas" value="1">{% endif %}
 <div class="col-md-3">
 	<label class="small fw-bold text-secondary mb-1">{{ filter.form.numero_nota_fiscal.label }}</label>
 	{{ filter.form.numero_nota_fiscal }}
@@ -45,7 +51,7 @@
 		<div class="small text-muted">{{ nota.processo.status|default:"" }}</div>
 	</td>
 	<td>{{ nota.processo.credor|default:"-" }}</td>
-	<td class="fw-bold">R$ {{ nota.valor_bruto|default:"0,00" }}</td>
+	<td class="fw-bold">{{ nota.valor_bruto|default_if_none:0|br_currency }}</td>
 	<td>{{ nota.data_emissao|date:"d/m/Y"|default:"-" }}</td>
 	<td class="small">{% with f=nota.liquidacao.fiscal_contrato %}{% if f %}{{ f.get_full_name|default:f.username }}{% else %}<span class="text-danger">Não definido</span>{% endif %}{% endwith %}</td>
 	<td class="text-center">

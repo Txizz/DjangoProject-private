@@ -216,6 +216,9 @@ LETTERHEAD_PATH = os.getenv('LETTERHEAD_PATH') or os.getenv('CRECI_LETTERHEAD_PA
 # ORGAO_CNPJ / ORGAO_BANCO_AGENCIA / ORGAO_BANCO_CONTA are required for
 # automatic payment-slip reconciliation in the comprovantes module.
 ORGAO_NOME_COMPLETO = os.getenv('ORGAO_NOME_COMPLETO', '')
+if DEBUG and not ORGAO_NOME_COMPLETO:
+    # Em desenvolvimento os PDFs saem com um nome provisório em vez de falhar.
+    ORGAO_NOME_COMPLETO = 'Órgão de Desenvolvimento (configure ORGAO_NOME_COMPLETO no .env)'
 ORGAO_CNPJ = os.getenv('ORGAO_CNPJ', '')
 ORGAO_BANCO_AGENCIA = os.getenv('ORGAO_BANCO_AGENCIA', '')
 ORGAO_BANCO_CONTA = os.getenv('ORGAO_BANCO_CONTA', '')

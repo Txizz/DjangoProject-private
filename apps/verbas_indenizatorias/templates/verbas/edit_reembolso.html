@@ -25,7 +25,7 @@
                 <p><strong>Descrição:</strong> {{ reembolso.objetivo|default:"Não informado" }}</p>
                 <p><strong>Período da Despesa:</strong> {{ reembolso.data_saida|date:"d/m/Y" }} a {{ reembolso.data_retorno|date:"d/m/Y" }}</p>
                 <hr>
-                <h4 class="text-info text-end">R$ {{ reembolso.valor_total|floatformat:2 }}</h4>
+                <h4 class="text-info text-end">{{ reembolso.valor_total|br_currency }}</h4>
             </div>
         </div>
     </div>

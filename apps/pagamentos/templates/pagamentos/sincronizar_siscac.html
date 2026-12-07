@@ -114,7 +114,7 @@
 									<td class="fw-bold text-muted">{{ item.id }}</td>
 									<td><code>{{ item.siscac_pg }}</code></td>
 									<td>{{ item.credor }}</td>
-									<td class="text-end fw-bold">R$ {{ item.valor|floatformat:2 }}</td>
+									<td class="text-end fw-bold">{{ item.valor|br_currency }}</td>
 									<td class="text-center"><span class="badge bg-success"><i class="bi bi-check-lg"></i> Ok</span></td>
 								</tr>
 								{% endfor %}
@@ -178,8 +178,8 @@
 										</td>
 										<td><strong>#{{ item.processo_id }}</strong></td>
 										<td><span class="badge bg-secondary">Valor</span></td>
-										<td class="bg-primary-subtle"><small>R$ {{ item.valor_sistema|floatformat:2 }}</small></td>
-										<td class="bg-warning-subtle"><small>R$ {{ item.valor_siscac|floatformat:2 }}</small></td>
+										<td class="bg-primary-subtle"><small>{{ item.valor_sistema|br_currency }}</small></td>
+										<td class="bg-warning-subtle"><small>{{ item.valor_siscac|br_currency }}</small></td>
 										<td><code class="small">{{ item.siscac_pg }}</code></td>
 									</tr>
 									{% endif %}
@@ -232,7 +232,7 @@
 									<td class="fw-bold text-muted">#{{ item.id }}</td>
 									<td>{{ item.credor }}</td>
 									<td>{{ item.data_pagamento|date:"d/m/Y" }}</td>
-									<td class="text-end">R$ {{ item.valor_liquido|floatformat:2 }}</td>
+									<td class="text-end">{{ item.valor_liquido|br_currency }}</td>
 								</tr>
 								{% endfor %}
 							</tbody>

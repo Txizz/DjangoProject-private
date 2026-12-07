@@ -28,11 +28,11 @@
 <div class="row g-3 mb-3">
     <div class="col-md-4">
         <label class="form-label">Valor Bruto (automático)</label>
-        <input type="text" class="form-control" value="R$ {{ totais.total_geral|floatformat:2 }}" readonly>
+        <input type="text" class="form-control" value="{{ totais.total_geral|br_currency }}" readonly>
     </div>
     <div class="col-md-4">
         <label class="form-label">Valor Líquido (automático)</label>
-        <input type="text" class="form-control" value="R$ {{ totais.total_geral|floatformat:2 }}" readonly>
+        <input type="text" class="form-control" value="{{ totais.total_geral|br_currency }}" readonly>
     </div>
     <div class="col-md-4">
         <label class="form-label">Credor</label>

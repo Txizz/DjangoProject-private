@@ -50,7 +50,7 @@
 							<li class="list-group-item px-0 small d-flex justify-content-between gap-2">
 								<div>
 									<strong>{{ retencao.codigo|default:'Imposto' }}</strong><br>
-									<span class="text-muted">R$ {{ retencao.valor|floatformat:2 }}{% if retencao.data_pagamento %} • {{ retencao.data_pagamento|date:"d/m/Y" }}{% endif %}</span>
+									<span class="text-muted">{{ retencao.valor|br_currency }}{% if retencao.data_pagamento %} • {{ retencao.data_pagamento|date:"d/m/Y" }}{% endif %}</span>
 								</div>
 								{% if retencao.status %}<span class="badge bg-info text-dark align-self-start">{{ retencao.status }}</span>{% endif %}
 							</li>
@@ -103,7 +103,7 @@
 						<ul class="list-group list-group-flush">
 							{% for devolucao in processo_devolucoes %}
 							<li class="list-group-item px-0 small">
-								<strong>R$ {{ devolucao.valor_devolvido|floatformat:2 }}</strong>
+								<strong>{{ devolucao.valor_devolvido|br_currency }}</strong>
 								<span class="text-muted"> • {{ devolucao.data_devolucao|date:"d/m/Y" }}</span><br>
 								<span class="text-break">{{ devolucao.motivo|truncatechars:70 }}</span>
 							</li>

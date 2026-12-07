@@ -155,12 +155,12 @@ class Processo(models.Model):
     credor = models.ForeignKey("cadastros.Credor", on_delete=models.PROTECT, blank=False, null=False)
     valor_bruto = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, validators=[MinValueValidator(0)])
     valor_liquido = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, validators=[MinValueValidator(0)])
-    n_pagamento_siscac = models.CharField(max_length=50, blank=True, null=True)
-    data_vencimento = models.DateField(blank=True, null=True)
-    data_pagamento = models.DateField(blank=True, null=True)
+    n_pagamento_siscac = models.CharField("Nº Pagamento SISCAC", max_length=50, blank=True, null=True)
+    data_vencimento = models.DateField("Data de Vencimento", blank=True, null=True)
+    data_pagamento = models.DateField("Data de Pagamento", blank=True, null=True)
     forma_pagamento = models.ForeignKey("pagamentos.FormasPagamento", on_delete=models.PROTECT, blank=False, null=False)
     tipo_pagamento = models.ForeignKey("pagamentos.TiposPagamento", on_delete=models.PROTECT, blank=False, null=False)
-    observacao = models.CharField(max_length=200, blank=True, null=True)
+    observacao = models.CharField("Observação", max_length=200, blank=True, null=True)
     conta = models.ForeignKey(
         "cadastros.ContasBancarias",
         on_delete=models.SET_NULL,

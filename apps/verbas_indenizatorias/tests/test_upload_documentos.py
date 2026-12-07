@@ -4,7 +4,20 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 from apps.verbas_indenizatorias.views.shared.documents import _validar_upload_documento
 
-PDF_MINIMO = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+
+def _pdf_valido():
+    import io
+
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+PDF_MINIMO = _pdf_valido()
 
 
 def test_aceita_pdf_real():

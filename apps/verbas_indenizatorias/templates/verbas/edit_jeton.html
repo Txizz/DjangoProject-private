@@ -25,7 +25,7 @@
                 <p><strong>Referência:</strong> {{ jeton.reuniao }}</p>
                 <p><strong>Conselheiro(a):</strong> {{ jeton.beneficiario.nome|upper }}</p>
                 <hr>
-                <h4 class="text-warning text-end">R$ {{ jeton.valor_total|floatformat:2 }}</h4>
+                <h4 class="text-warning text-end">{{ jeton.valor_total|br_currency }}</h4>
             </div>
         </div>
     </div>

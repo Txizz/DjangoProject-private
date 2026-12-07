@@ -1,11 +1,11 @@
 {% extends "layouts/base_list.html" %}
 
 {% block page_heading %}
-<i class="bi bi-arrow-return-left text-danger"></i> Painel de Devolucoes ao Erario
+<i class="bi bi-arrow-return-left text-danger"></i> Painel de Devoluções ao Erário
 {% endblock %}
 
 {% block page_subtitle %}
-Listagem e controle de devolucoes registradas nos processos.
+Listagem e controle de devoluções registradas nos processos.
 {% endblock %}
 
 {% block page_actions %}
@@ -28,7 +28,7 @@ Listagem e controle de devolucoes registradas nos processos.
     {{ filter.form.data_devolucao__gte }}
 </div>
 <div class="col-md-2">
-    <label class="small fw-bold text-secondary mb-1">Data (ate)</label>
+    <label class="small fw-bold text-secondary mb-1">Data (até)</label>
     {{ filter.form.data_devolucao__lte }}
 </div>
 <div class="col-md-2">
@@ -40,7 +40,7 @@ Listagem e controle de devolucoes registradas nos processos.
 {% block table_headers %}
 <th data-campo="processo">Processo</th>
 <th data-campo="credor">Credor</th>
-<th data-campo="data_devolucao">Data da Devolucao</th>
+<th data-campo="data_devolucao">Data da Devolução</th>
 <th class="text-end" data-campo="valor_devolvido">Valor Devolvido</th>
 <th data-campo="motivo">Motivo</th>
 <th class="text-center no-sort">Comprovante</th>
@@ -57,7 +57,7 @@ Listagem e controle de devolucoes registradas nos processos.
     </td>
     <td>{{ devolucao.processo.credor|default:"-" }}</td>
     <td>{{ devolucao.data_devolucao|date:"d/m/Y" }}</td>
-    <td class="text-end text-danger fw-bold">R$ {{ devolucao.valor_devolvido }}</td>
+    <td class="text-end text-danger fw-bold">{{ devolucao.valor_devolvido|br_currency }}</td>
     <td>
         <span class="text-truncate d-inline-block" style="max-width: 250px;" title="{{ devolucao.motivo }}">
             {{ devolucao.motivo }}
@@ -78,7 +78,7 @@ Listagem e controle de devolucoes registradas nos processos.
 <tr>
     <td colspan="7" class="text-center text-muted py-5">
         <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
-        Nenhuma devolucao encontrada com os filtros atuais.
+        Nenhuma devolução encontrada com os filtros atuais.
     </td>
 </tr>
 {% endfor %}
@@ -92,7 +92,7 @@ Listagem e controle de devolucoes registradas nos processos.
                 <i class="bi bi-currency-dollar fs-3"></i>
                 <div>
                     <div class="small fw-bold text-white-50">Total Devolvido (filtro atual)</div>
-                    <div class="fs-5 fw-bold">R$ {{ total_valor }}</div>
+                    <div class="fs-5 fw-bold">{{ total_valor|br_currency }}</div>
                 </div>
             </div>
         </div>

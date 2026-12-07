@@ -27,7 +27,7 @@ Prestação: <span class="badge {% if prestacao.status == 'ENCERRADA' %}bg-succe
         <p class="mb-1"><strong>Destino:</strong> {{ diaria.cidade_destino }}</p>
         <p class="mb-1"><strong>Período:</strong> {{ diaria.data_saida|date:"d/m/Y" }} a {{ diaria.data_retorno|date:"d/m/Y" }}</p>
         <p class="mb-2"><strong>Motivo:</strong> {{ diaria.objetivo }}</p>
-        <div class="fw-bold text-primary">Valor: {% if diaria.valor_total is not None %}R$ {{ diaria.valor_total|floatformat:2 }}{% else %}—{% endif %}</div>
+        <div class="fw-bold text-primary">Valor: {% if diaria.valor_total is not None %}{{ diaria.valor_total|br_currency }}{% else %}—{% endif %}</div>
     </div>
 </div>
 

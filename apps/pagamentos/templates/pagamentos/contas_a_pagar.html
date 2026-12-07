@@ -147,7 +147,7 @@
 		{% endif %}
 	</td>
 	<td>{{ processo.tipo_pagamento|default:"-" }}</td>
-	<td class="text-end pe-4 fw-bold text-dark">R$ {{ processo.valor_liquido|floatformat:2 }}</td>
+	<td class="text-end pe-4 fw-bold text-dark">{{ processo.valor_liquido|br_currency }}</td>
 	<td>
 		<button type="button" class="btn btn-sm btn-primary fw-bold shadow-sm btn-preview"
 				data-processo-id="{{ processo.id }}"

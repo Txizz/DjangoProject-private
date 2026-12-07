@@ -9,7 +9,7 @@
 		<div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
 			<div>
 				<h4 class="mb-0 fw-bold"><i class="bi bi-calculator text-primary me-2"></i> Contabilização — Processo #{{ processo.id }}</h4>
-				<p class="text-muted mb-0">{{ processo.credor|default:"-" }} &mdash; R$ {{ processo.valor_liquido|default:"0,00" }}</p>
+				<p class="text-muted mb-0">{{ processo.credor|default:"-" }} &mdash; {{ processo.valor_liquido|default_if_none:0|br_currency }}</p>
 			</div>
 			<span class="badge bg-info text-dark fs-6">{{ processo.status.opcao_status|default:"—" }}</span>
 		</div>
@@ -81,8 +81,8 @@
 			<dt class="col-sm-5">Data do Empenho</dt><dd class="col-sm-7">{{ processo.data_empenho|date:"d/m/Y"|default:"-" }}</dd>
 			<dt class="col-sm-5">Data de Pagamento</dt><dd class="col-sm-7">{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</dd>
 			<dt class="col-sm-5">Nº Pagamento SISCAC</dt><dd class="col-sm-7">{{ processo.n_pagamento_siscac|default:"-" }}</dd>
-			<dt class="col-sm-5">Valor Bruto</dt><dd class="col-sm-7">R$ {{ processo.valor_bruto|default:"0,00" }}</dd>
-			<dt class="col-sm-5">Valor Líquido</dt><dd class="col-sm-7"><strong>R$ {{ processo.valor_liquido|default:"0,00" }}</strong></dd>
+			<dt class="col-sm-5">Valor Bruto</dt><dd class="col-sm-7">{{ processo.valor_bruto|default_if_none:0|br_currency }}</dd>
+			<dt class="col-sm-5">Valor Líquido</dt><dd class="col-sm-7"><strong>{{ processo.valor_liquido|default_if_none:0|br_currency }}</strong></dd>
 			<dt class="col-sm-5">Extraorçamentário</dt>
 			<dd class="col-sm-7">{% if processo.extraorcamentario %}Sim{% else %}Não{% endif %}</dd>
 		</dl>

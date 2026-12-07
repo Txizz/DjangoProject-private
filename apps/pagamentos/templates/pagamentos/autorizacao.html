@@ -11,7 +11,7 @@
 {% block filter_form %}
 <div class="p-3 small">
 	<div class="d-flex justify-content-between"><span class="text-muted">Aguardando autorização</span><strong>{{ processos|length }}</strong></div>
-	<div class="d-flex justify-content-between"><span class="text-muted">Total a autorizar</span><strong>R$ {{ total_pendente|floatformat:2 }}</strong></div>
+	<div class="d-flex justify-content-between"><span class="text-muted">Total a autorizar</span><strong>{{ total_pendente|br_currency }}</strong></div>
 	<div class="d-flex justify-content-between mt-2"><span class="text-muted">Já autorizados</span><strong>{{ processos_autorizados|length }}</strong></div>
 	<hr>
 	<p class="text-muted mb-0">Abra o processo para conferir documentos antes de autorizar. Para recusar, informe a pendência: o processo volta ao contas a pagar.</p>
@@ -36,7 +36,7 @@
 	<td>{{ processo.credor|default:"-" }}<div class="small text-muted">{{ processo.detalhamento|default:""|truncatechars:50 }}</div></td>
 	<td>{{ processo.n_nota_empenho|default:"-" }}</td>
 	<td>{{ processo.data_vencimento|date:"d/m/Y"|default:"-" }}</td>
-	<td class="text-end fw-bold">R$ {{ processo.valor_liquido|floatformat:2 }}</td>
+	<td class="text-end fw-bold">{{ processo.valor_liquido|br_currency }}</td>
 	<td class="text-center text-nowrap">
 		<a href="{% url 'pagamentos:process_detail' pk=processo.id %}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Processo</a>
 		{% if pode_interagir %}
@@ -70,7 +70,7 @@
 			<thead class="table-light"><tr><th>#</th><th>Credor</th><th>Pagamento</th><th class="text-end">Valor Líquido</th></tr></thead>
 			<tbody>
 			{% for processo in processos_autorizados %}
-			<tr><td>#{{ processo.id }}</td><td>{{ processo.credor|default:"-" }}</td><td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td><td class="text-end">R$ {{ processo.valor_liquido|floatformat:2 }}</td></tr>
+			<tr><td>#{{ processo.id }}</td><td>{{ processo.credor|default:"-" }}</td><td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td><td class="text-end">{{ processo.valor_liquido|br_currency }}</td></tr>
 			{% empty %}
 			<tr><td colspan="4" class="text-center text-muted py-2">Nenhum.</td></tr>
 			{% endfor %}

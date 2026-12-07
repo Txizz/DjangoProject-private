@@ -11,7 +11,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import DatabaseError, transaction
 from django.db.models import Sum
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from pypdf.errors import PdfReadError
 
@@ -169,11 +169,16 @@ def add_process_action(request: HttpRequest) -> HttpResponse:
     trigger_a_empenhar = request.POST.get("trigger_a_empenhar") == "on"
 
     if not processo_form.is_valid():
-        for field_errors in processo_form.errors.values():
-            for err in field_errors:
-                messages.error(request, err)
         messages.error(request, "Verifique os erros no formulário da capa do processo.")
-        return redirect("pagamentos:processo_create")
+        return render(
+            request,
+            "pagamentos/add_process.html",
+            {
+                "processo_form": processo_form,
+                "next_url": request.POST.get("next") or "",
+                "trigger_a_empenhar_checked": trigger_a_empenhar,
+            },
+        )
 
     try:
         def mutator(processo_instancia):
@@ -196,7 +201,7 @@ def add_process_action(request: HttpRequest) -> HttpResponse:
 @permission_required("pagamentos.pode_editar_processos_pagamento", raise_exception=True)
 def editar_processo_capa_action(request: HttpRequest, pk: int) -> HttpResponse:
     """Persiste alterações da capa do processo."""
-    processo, _status_inicial, redirecionamento, somente_documentos = obter_contexto_edicao(request, pk)
+    processo, status_inicial, redirecionamento, somente_documentos = obter_contexto_edicao(request, pk)
     if redirecionamento:
         return redirecionamento
     if somente_documentos:
@@ -208,7 +213,16 @@ def editar_processo_capa_action(request: HttpRequest, pk: int) -> HttpResponse:
 
     if not processo_form.is_valid():
         messages.error(request, "Verifique os erros na capa do processo.")
-        return redirect("pagamentos:processo_capa_detail", pk=pk)
+        return render(
+            request,
+            "pagamentos/editar_processo_capa.html",
+            {
+                "processo": processo,
+                "processo_form": processo_form,
+                "status_inicial": status_inicial,
+                "next_url": next_url,
+            },
+        )
 
     confirmar_extra = request.POST.get("confirmar_extra_orcamentario") == "on"
     try:
@@ -404,7 +418,7 @@ def extrair_codigos_barras_lote_action(request: HttpRequest, pk: int) -> HttpRes
 @permission_required("pagamentos.pode_editar_processos_pagamento", raise_exception=True)
 def editar_processo_pendencias_action(request: HttpRequest, pk: int) -> HttpResponse:
     """Persiste pendências administrativas do processo."""
-    processo, _, redirecionamento, somente_documentos = obter_contexto_edicao(request, pk)
+    processo, status_inicial, redirecionamento, somente_documentos = obter_contexto_edicao(request, pk)
     if redirecionamento:
         return redirecionamento
     if somente_documentos:
@@ -436,7 +450,16 @@ def editar_processo_pendencias_action(request: HttpRequest, pk: int) -> HttpResp
 
     if not pendencia_formset.is_valid():
         messages.error(request, "Verifique os erros nas pendências.")
-        return redirect("pagamentos:processo_pendencias_detail", pk=pk)
+        return render(
+            request,
+            "pagamentos/editar_processo_pendencias.html",
+            {
+                "processo": processo,
+                "pendencia_formset": pendencia_formset,
+                "status_inicial": status_inicial,
+                "next_url": next_url,
+            },
+        )
 
     try:
         _salvar_formsets_em_transacao(pendencia_formset)

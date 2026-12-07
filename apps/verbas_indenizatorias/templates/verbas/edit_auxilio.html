@@ -24,7 +24,7 @@
             <div class="card-body">
                 <p><strong>Motivo:</strong> {{ auxilio.objetivo|default:"Não informado" }}</p>
                 <hr>
-                <h4 class="text-success text-center">R$ {{ auxilio.valor_total|floatformat:2 }}</h4>
+                <h4 class="text-success text-center">{{ auxilio.valor_total|br_currency }}</h4>
             </div>
         </div>
     </div>

@@ -20,14 +20,14 @@
 	<div class="col-6 col-md-3">
 		<div class="card border-0 shadow-sm text-center h-100"><div class="card-body py-3">
 			<div class="text-muted small">{{ forma }}</div>
-			<div class="fw-bold fs-5">R$ {{ valor|floatformat:2 }}</div>
+			<div class="fw-bold fs-5">{{ valor|br_currency }}</div>
 		</div></div>
 	</div>
 	{% endfor %}
 	<div class="col-6 col-md-3">
 		<div class="card border-0 shadow-sm text-center h-100 bg-light"><div class="card-body py-3">
 			<div class="text-muted small">A lançar / Lançado</div>
-			<div class="fw-bold fs-6">R$ {{ total_a_pagar|floatformat:2 }} / R$ {{ total_lancados|floatformat:2 }}</div>
+			<div class="fw-bold fs-6">{{ total_a_pagar|br_currency }} / {{ total_lancados|br_currency }}</div>
 		</div></div>
 	</div>
 </div>
@@ -70,7 +70,7 @@
 							Remessa bancária
 						{% endif %}
 					</td>
-					<td class="text-end fw-bold">R$ {{ processo.valor_liquido|floatformat:2 }}</td>
+					<td class="text-end fw-bold">{{ processo.valor_liquido|br_currency }}</td>
 					<td>{{ processo.data_vencimento|date:"d/m/Y"|default:"-" }}</td>
 					<td class="text-center">
 						{% if secao.lancado %}

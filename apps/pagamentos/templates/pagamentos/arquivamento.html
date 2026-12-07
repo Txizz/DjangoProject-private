@@ -46,7 +46,7 @@
 	<td>{{ processo.n_nota_empenho|default:"-" }}</td>
 	<td class="fw-medium">{{ processo.credor|truncatechars:40 }}</td>
 	<td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td>
-	<td class="text-end pe-4 fw-bold text-dark">R$ {{ processo.valor_liquido|floatformat:2 }}</td>
+	<td class="text-end pe-4 fw-bold text-dark">{{ processo.valor_liquido|br_currency }}</td>
 	<td class="text-center">
 		{% if processo.arquivo_final %}
 			<a href="{% url 'pagamentos:arquivo_seguro_detail' 'processo_final' processo.id %}" target="_blank" class="btn btn-sm btn-danger fw-bold shadow-sm">
@@ -97,7 +97,7 @@
 						<td>{{ processo.n_nota_empenho|default:"-" }}</td>
 						<td class="fw-medium">{{ processo.credor|truncatechars:40 }}</td>
 						<td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td>
-						<td class="text-end pe-4 fw-bold text-dark">R$ {{ processo.valor_liquido|floatformat:2 }}</td>
+						<td class="text-end pe-4 fw-bold text-dark">{{ processo.valor_liquido|br_currency }}</td>
 						<td class="text-center d-flex justify-content-center gap-1">
 							{% if pode_interagir %}
 							<a href="{% url 'pagamentos:arquivar_processo_detail' pk=processo.id %}" class="btn btn-sm btn-outline-secondary fw-bold shadow-sm">

@@ -74,6 +74,7 @@
 
         <hr class="my-4 text-muted">
 
+        {% if user.is_superuser %}
         <h6 class="sidebar-section-title module-dev"><i class="bi bi-code-slash"></i> Ferramentas de Desenvolvedor</h6>
         {% url 'desenvolvedor:gerar_dados_fake' as gerar_dados_fake_url %}
         {% if gerar_dados_fake_url %}
@@ -89,6 +90,7 @@
         {% endif %}
 
         <hr class="my-4 text-muted">
+        {% endif %}
 
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

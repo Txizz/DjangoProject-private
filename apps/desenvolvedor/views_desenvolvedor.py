@@ -10,16 +10,16 @@ from unittest.mock import MagicMock
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import PermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.base import ContentFile
 from django.db import IntegrityError
 from django.db.models import Max
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.csrf import csrf_exempt
 from faker import Faker
 
 from apps.cadastros.imports import (
@@ -58,6 +58,15 @@ logger = logging.getLogger(__name__)
 
 _fake_generator = Faker("pt_BR")
 _MIN_FAKE_ANO_EXERCICIO = 2020
+
+def _exige_superusuario(user):
+    if user.is_authenticated and not user.is_superuser:
+        raise PermissionDenied
+    return user.is_authenticated
+
+
+somente_superusuario = user_passes_test(_exige_superusuario)
+
 def _gerar_pdf_fake(titulo):
     """Gera um PDF válido de uma página para anexos fictícios de teste."""
     from reportlab.lib.pagesizes import A4
@@ -601,8 +610,7 @@ def _create_fake_diarias(n, credores_pf, processos):
     return created
 
 
-@csrf_exempt
-@permission_required("pagamentos.operador_contas_a_pagar", raise_exception=True)
+@somente_superusuario
 def gerar_dados_fake_view(request):
     """Gera dados fictícios de processos, fiscais, retenções e diárias via formulário."""
     context = {"resultados": None}
@@ -692,7 +700,7 @@ def gerar_dados_fake_view(request):
     return render(request, "gerar_dados_fake.html", context)
 
 
-@permission_required("pagamentos.operador_contas_a_pagar", raise_exception=True)
+@somente_superusuario
 def gerar_dummy_pdf_view(request, pk):
     """Gera PDF fictício e anexa ao processo como documento de nota fiscal para testes."""
     from django.utils import timezone as tz
@@ -739,18 +747,19 @@ def gerar_dummy_pdf_view(request, pk):
     return redirect("pagamentos:processo_fiscais_detail", pk=pk)
 
 
+@somente_superusuario
 def painel_teste_pdfs(request):
     """Renderiza o painel de testes de geração de PDFs."""
     return render(request, "pagamentos/teste_pdfs.html")
 
 
-@permission_required("pagamentos.operador_contas_a_pagar", raise_exception=True)
+@somente_superusuario
 def painel_permissoes_dev_view(request):
     """Renderiza o painel de inspeção de RBAC para depuração operacional."""
     return render(request, "painel_permissoes_dev.html")
 
 
-@permission_required("pagamentos.operador_contas_a_pagar", raise_exception=True)
+@somente_superusuario
 def api_permissoes_dev_view(request):
     """Retorna visão completa de permissões, grupos e usuários para auditoria de acesso."""
     if request.method != "GET":
@@ -979,6 +988,7 @@ def api_permissoes_dev_view(request):
     )
 
 
+@somente_superusuario
 def gerar_pdf_fake_view(request, doc_type):
     """Gera e retorna PDF fictício do tipo informado para validação visual de templates."""
 

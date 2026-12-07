@@ -30,7 +30,7 @@
             <div class="card border-0 shadow-sm text-center py-3">
                 <div class="card-body">
                     <p class="text-muted small mb-1">Base de Cálculo Total</p>
-                    <h3 class="fw-bold mb-0 text-secondary">R$ {{ total_base|floatformat:2 }}</h3>
+                    <h3 class="fw-bold mb-0 text-secondary">{{ total_base|br_currency }}</h3>
                 </div>
             </div>
         </div>
@@ -38,7 +38,7 @@
             <div class="card border-0 shadow-sm text-center py-3 border-danger border-opacity-50">
                 <div class="card-body">
                     <p class="text-muted small mb-1">Total a Recolher</p>
-                    <h3 class="fw-bold mb-0 text-danger">R$ {{ total_valor|floatformat:2 }}</h3>
+                    <h3 class="fw-bold mb-0 text-danger">{{ total_valor|br_currency }}</h3>
                 </div>
             </div>
         </div>
@@ -69,16 +69,16 @@
                             <td><strong>{{ retencao.fonte_retentora_nome|upper }}</strong></td>
                             <td class="text-muted small">{{ retencao.nota_fiscal.numero_nota_fiscal|default:"-" }}</td>
                             <td><span class="badge bg-dark">{{ retencao.codigo.codigo }}</span></td>
-                            <td>R$ {{ retencao.rendimento_tributavel|floatformat:2|default:"0,00" }}</td>
-                            <td class="text-end text-danger fw-bold">R$ {{ retencao.valor|floatformat:2 }}</td>
+                            <td>{{ retencao.rendimento_tributavel|default_if_none:0|br_currency }}</td>
+                            <td class="text-end text-danger fw-bold">{{ retencao.valor|br_currency }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                     <tfoot class="table-light">
                         <tr>
                             <td colspan="4" class="text-end fw-bold text-muted">Total ({{ qtd }} retenções)</td>
-                            <td class="fw-bold text-secondary">R$ {{ total_base|floatformat:2 }}</td>
-                            <td class="text-end fw-bold text-danger">R$ {{ total_valor|floatformat:2 }}</td>
+                            <td class="fw-bold text-secondary">{{ total_base|br_currency }}</td>
+                            <td class="text-end fw-bold text-danger">{{ total_valor|br_currency }}</td>
                         </tr>
                     </tfoot>
                 </table>

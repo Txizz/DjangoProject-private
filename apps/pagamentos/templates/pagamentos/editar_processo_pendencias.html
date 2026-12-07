@@ -18,9 +18,9 @@
 		<table class="table table-hover align-middle mb-0">
 			<thead class="table-dark">
 				<tr>
+					<th style="width: 25%;">Tipo</th>
 					<th>Descrição</th>
-					<th>Status</th>
-					<th>Responsável</th>
+					<th style="width: 15%;">Status</th>
 					<th class="text-center">Remover</th>
 				</tr>
 			</thead>
@@ -28,9 +28,9 @@
 				{% for form in pendencia_formset %}
 				<tr>
 					{{ form.id }}
-					<td>{{ form.descricao }}</td>
-					<td>{{ form.status }}</td>
-					<td>{{ form.responsavel }}</td>
+					<td>{{ form.tipo }}{% for e in form.tipo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+					<td>{{ form.descricao }}{% for e in form.descricao.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% for e in form.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+					<td>{% if form.instance.pk %}{{ form.instance.status.opcao_status|default:"-" }}{% else %}<span class="text-muted small">Nova (A RESOLVER)</span>{% endif %}</td>
 					<td class="text-center">{{ form.DELETE }}</td>
 				</tr>
 				{% endfor %}

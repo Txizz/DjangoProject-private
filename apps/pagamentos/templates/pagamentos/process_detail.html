@@ -28,8 +28,8 @@
 <div class="row g-3 mt-1">
 	<div class="col-6 col-md-3"><span class="text-muted small">Empenho</span><div class="fw-bold">{{ processo.n_nota_empenho|default:"-" }}</div></div>
 	<div class="col-6 col-md-3"><span class="text-muted small">Data Empenho</span><div class="fw-bold">{{ processo.data_empenho|date:"d/m/Y"|default:"-" }}</div></div>
-	<div class="col-6 col-md-3"><span class="text-muted small">Valor Bruto</span><div class="fw-bold">R$ {{ processo.valor_bruto|default:"0,00" }}</div></div>
-	<div class="col-6 col-md-3"><span class="text-muted small">Valor Líquido</span><div class="fw-bold text-success">R$ {{ processo.valor_liquido|default:"0,00" }}</div></div>
+	<div class="col-6 col-md-3"><span class="text-muted small">Valor Bruto</span><div class="fw-bold">{{ processo.valor_bruto|default_if_none:0|br_currency }}</div></div>
+	<div class="col-6 col-md-3"><span class="text-muted small">Valor Líquido</span><div class="fw-bold text-success">{{ processo.valor_liquido|default_if_none:0|br_currency }}</div></div>
 </div>
 {% endblock %}
 
@@ -59,7 +59,7 @@
 	</div>
 	<div class="col-6 col-md-3">
 		<div class="card text-center border-0 shadow-sm h-100"><div class="card-body py-3">
-			<div class="fs-4 fw-bold text-danger">R$ {{ total_retido|floatformat:2 }}</div>
+			<div class="fs-4 fw-bold text-danger">{{ total_retido|br_currency }}</div>
 			<div class="small text-muted">Total retido</div>
 		</div></div>
 	</div>
@@ -174,8 +174,8 @@
 							<td>{{ nf.numero_nota_fiscal|default:"-" }}</td>
 							<td class="small">{{ nf.nome_emitente.nome|default:"-"|truncatechars:25 }}</td>
 							<td>{{ nf.data_emissao|date:"d/m/Y"|default:"-" }}</td>
-							<td class="text-end">R$ {{ nf.valor_bruto|default:"0,00" }}</td>
-							<td class="text-end text-danger">R$ {{ nf.total_retido|default_if_none:0|floatformat:2 }}</td>
+							<td class="text-end">{{ nf.valor_bruto|default_if_none:0|br_currency }}</td>
+							<td class="text-end text-danger">{{ nf.total_retido|default_if_none:0|br_currency }}</td>
 							<td>{% if nf.atestada %}<span class="badge bg-success">Sim</span>{% else %}<span class="badge bg-secondary">Não</span>{% endif %}</td>
 						</tr>
 						{% empty %}
@@ -204,8 +204,8 @@
 							<td>{{ ret.codigo.codigo|default:"-" }}</td>
 							<td>{{ ret.nota_fiscal.numero_nota_fiscal|default:"-" }}</td>
 							<td>{{ ret.competencia|date:"m/Y"|default:"-" }}</td>
-							<td class="text-end">R$ {{ ret.rendimento_tributavel|default:"0,00" }}</td>
-							<td class="text-end text-danger fw-bold">R$ {{ ret.valor }}</td>
+							<td class="text-end">{{ ret.rendimento_tributavel|default_if_none:0|br_currency }}</td>
+							<td class="text-end text-danger fw-bold">{{ ret.valor|br_currency }}</td>
 							<td><span class="badge bg-light text-dark border">{{ ret.status|default:"-" }}</span></td>
 						</tr>
 						{% empty %}

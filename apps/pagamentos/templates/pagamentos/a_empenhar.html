@@ -48,7 +48,7 @@
 	<td class="fw-bold">{{ p.credor|default:"---" }}</td>
 	<td><span class="badge bg-warning px-2 py-1">{{ p.status|default:"---" }}</span></td>
 	<td>{{ p.tipo_pagamento|default:"---" }}</td>
-	<td class="text-success fw-bold">R$ {{ p.valor_liquido|default:"0,00" }}</td>
+	<td class="text-success fw-bold">{{ p.valor_liquido|default_if_none:0|br_currency }}</td>
 	<td>
 		{% if p.data_vencimento %}
 			{{ p.data_vencimento|date:"d/m/Y" }}

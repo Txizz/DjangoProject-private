@@ -54,7 +54,7 @@
                         <td class="fw-bold">{{ despesa.nota_fiscal }}</td>
                         <td>{{ despesa.estabelecimento }}</td>
                         <td>{{ despesa.detalhamento|truncatechars:40 }}</td>
-                        <td class="text-end pe-3 fw-bold text-danger">R$ {{ despesa.valor|floatformat:2 }}</td>
+                        <td class="text-end pe-3 fw-bold text-danger">{{ despesa.valor|br_currency }}</td>
                         <td class="text-center">
                             {% if despesa.arquivo %}
                                 <a href="{% url 'pagamentos:arquivo_seguro_detail' 'suprimento' despesa.id %}" target="_blank" class="btn btn-sm btn-danger py-0" title="Ver Comprovante">
@@ -80,19 +80,19 @@
     <div class="card shadow-sm border-0 border-start border-primary border-4 mb-3">
         <div class="card-body">
             <h6 class="text-muted mb-1">Numerário Liberado</h6>
-            <h4 class="text-primary mb-0">R$ {{ suprimento.valor_liquido|floatformat:2 }}</h4>
+            <h4 class="text-primary mb-0">{{ suprimento.valor_liquido|br_currency }}</h4>
         </div>
     </div>
     <div class="card shadow-sm border-0 border-start border-danger border-4 mb-3">
         <div class="card-body">
             <h6 class="text-muted mb-1">Total de Despesas</h6>
-            <h4 class="text-danger mb-0">R$ {{ suprimento.valor_gasto|floatformat:2 }}</h4>
+            <h4 class="text-danger mb-0">{{ suprimento.valor_gasto|br_currency }}</h4>
         </div>
     </div>
     <div class="card shadow-sm border-0 border-start border-success border-4 mb-3">
         <div class="card-body">
             <h6 class="text-muted mb-1">Saldo Remanescente</h6>
-            <h4 class="text-success mb-0">R$ {{ suprimento.saldo_remanescente|floatformat:2 }}</h4>
+            <h4 class="text-success mb-0">{{ suprimento.saldo_remanescente|br_currency }}</h4>
         </div>
     </div>
 
@@ -168,7 +168,7 @@
                     {% if suprimento.saldo_remanescente > 0 %}
                     <div class="alert alert-info small mb-3">
                         <i class="bi bi-info-circle"></i>
-                        Há um <strong>saldo remanescente de R$ {{ suprimento.saldo_remanescente|floatformat:2 }}</strong>
+                        Há um <strong>saldo remanescente de {{ suprimento.saldo_remanescente|br_currency }}</strong>
                         que não foi utilizado. Ao enviar a prestação, esse valor será
                         registrado automaticamente como devolução. Anexe o comprovante bancário abaixo.
                     </div>
