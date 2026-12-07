@@ -16,7 +16,12 @@
         <h4 class="mb-1 text-primary fw-bold"><i class="bi bi-diagram-3"></i> Hub de Edição - Processo de Verbas #{{ processo.id }}</h4>
         <div class="text-muted small">Credor: {{ processo.credor|default:"-" }} | Status: {{ processo.status|default:"-" }}</div>
     </div>
-    <a href="{% url 'verbas_indenizatorias:verbas_list' %}" class="btn btn-outline-secondary btn-sm">Voltar ao Painel</a>
+    <div class="d-flex gap-2">
+        {% if processo.status.opcao_status != 'CANCELADO / ANULADO' and processo.status.opcao_status != 'ARQUIVADO' %}
+        <a href="{% url 'pagamentos:cancelar_processo_spoke_detail' pk=processo.id %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Cancelar Processo Inteiro</a>
+        {% endif %}
+        <a href="{% url 'verbas_indenizatorias:verbas_list' %}" class="btn btn-outline-secondary btn-sm">Voltar ao Painel</a>
+    </div>
 </div>
 <hr class="my-3">
 <div class="row g-3 small">

@@ -1,7 +1,7 @@
 {% extends "layouts/base_form.html" %}
 
 {% block page_heading %}Cancelar Jeton #{{ jeton.id }}{% endblock %}
-{% block page_subtitle %}A ação altera o status do jeton e do processo vinculado.{% endblock %}
+{% block page_subtitle %}Cancela somente este jeton; o processo de pagamento continua.{% endblock %}
 
 {% block page_actions %}
 <a href="{% url 'verbas_indenizatorias:jeton_detail' pk=jeton.id %}" class="btn btn-outline-secondary btn-sm">Voltar ao Hub</a>
@@ -11,6 +11,10 @@
 {% block form_enctype %}multipart/form-data{% endblock %}
 
 {% block form_fields %}
+<div class="alert alert-info">
+    Só este jeton será cancelado. {% if jeton.processo %}O Processo #{{ jeton.processo.id }} continua ativo e, se ainda não foi pago, o valor dele passa a ser a soma das verbas restantes.
+    Para cancelar o processo inteiro (com todas as verbas), use <a href="{% url 'pagamentos:cancelar_processo_spoke_detail' pk=jeton.processo.id %}" class="alert-link">Cancelar Processo Inteiro</a>.{% endif %}
+</div>
 <div class="alert alert-danger mb-0">
     <p class="mb-2"><strong>Confirma o cancelamento deste jeton?</strong></p>
 </div>
