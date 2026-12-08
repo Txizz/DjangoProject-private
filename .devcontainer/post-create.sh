@@ -56,6 +56,17 @@ ORGAO_NOME_COMPLETO=Conselho Regional de Corretores de Imóveis de Santa Catarin
 ENV
 fi
 
+# Prepara o banco de desenvolvimento e um superusuário (somente se ainda não houver usuários)
+echo "🗄️  Aplicando migrações..."
+python manage.py migrate --noinput
+python manage.py shell -c "
+from django.contrib.auth import get_user_model
+U = get_user_model()
+if not U.objects.exists():
+    U.objects.create_superuser('admin', 'admin@example.com', 'admin123')
+    print('Superusuário de desenvolvimento criado: admin / admin123')
+"
+
 # Create Django superuser prompt
 echo ""
 echo "✨ Development environment setup complete!"
