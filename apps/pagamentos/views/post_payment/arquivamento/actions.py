@@ -4,6 +4,7 @@ import logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -11,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from apps.pagamentos.domain_models import Processo, ProcessoStatus
 from apps.pagamentos.services.arquivamento import executar_arquivamento_definitivo
+from apps.pagamentos.validators import verificar_turnpike
 from apps.pagamentos.views.helpers import (
     ArquivamentoDefinitivoError,
     ArquivamentoSemDocumentosError,
@@ -35,7 +37,17 @@ def arquivar_processo_action(request: HttpRequest, pk: int) -> HttpResponse:
                 messages.error(request, f"Processo #{processo.id} não está no status correto para arquivamento.")
                 return redirect("pagamentos:arquivamento_list")
 
+            erros = verificar_turnpike(processo, status_atual, ProcessoStatus.ARQUIVADO)
+            if erros:
+                for erro in erros:
+                    messages.error(request, f"Processo #{processo.id}: {erro}")
+                return redirect("pagamentos:arquivamento_list")
+
             executar_arquivamento_definitivo(processo, request.user)
+    except ValidationError as exc:
+        for erro in exc.messages:
+            messages.error(request, f"Processo #{pk}: {erro}")
+        return redirect("pagamentos:arquivamento_list")
     except ArquivamentoSemDocumentosError:
         messages.error(request, f"Processo #{processo.id} não possui documentos para arquivar.")
         return redirect("pagamentos:arquivamento_list")

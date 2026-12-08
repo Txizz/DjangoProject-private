@@ -21,6 +21,7 @@ from apps.pagamentos.views.helpers import (
     processar_revisao_contadora_contingencia,
     sincronizar_flag_contingencia_processo,
 )
+from apps.pagamentos.views.helpers.contingencias import CAMPOS_ACEITOS_CONTINGENCIA
 
 
 @require_POST
@@ -42,10 +43,20 @@ def add_contingencia_action(request: HttpRequest) -> HttpResponse:
     processo = get_object_or_404(Processo, pk=int(processo_id))
 
     try:
-        dados_propostos_raw_obj = json.loads(dados_propostos_raw) if dados_propostos_raw else {}
-        dados_propostos = dados_propostos_raw_obj if isinstance(dados_propostos_raw_obj, dict) else {}
+        dados_propostos = json.loads(dados_propostos_raw) if dados_propostos_raw else {}
     except (json.JSONDecodeError, ValueError):
-        dados_propostos = {}
+        dados_propostos = None
+    if not isinstance(dados_propostos, dict):
+        messages.error(
+            request,
+            'Dados propostos em formato inválido. Use o formato {"campo": "valor"}, por exemplo '
+            '{"valor_liquido": "1500,00"}.',
+        )
+        return redirect("pagamentos:contingencia_create")
+
+    if Contingencia.objects.filter(processo=processo).exclude(status__in=["APROVADA", "REJEITADA"]).exists():
+        messages.error(request, f"O Processo #{processo.pk} já tem uma contingência em andamento.")
+        return redirect("pagamentos:contingencia_create")
 
     try:
         dados_propostos = normalizar_dados_propostos_contingencia(dados_propostos)
@@ -55,6 +66,13 @@ def add_contingencia_action(request: HttpRequest) -> HttpResponse:
             processo_id,
         )
         messages.error(request, "Dados propostos inválidos. Verifique o formato e tente novamente.")
+        return redirect("pagamentos:contingencia_create")
+
+    if not dados_propostos:
+        messages.error(
+            request,
+            "Nenhum campo alterável foi informado. Campos aceitos: " + ", ".join(sorted(CAMPOS_ACEITOS_CONTINGENCIA)) + ".",
+        )
         return redirect("pagamentos:contingencia_create")
 
     status_atual_processo = processo.status.opcao_status if processo.status else ""

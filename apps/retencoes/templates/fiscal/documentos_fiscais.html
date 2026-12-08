@@ -768,8 +768,8 @@ function saveNotaFiscal(panel) {
     .then(r => r.json())
     .then(function(data) {
         if (data.status === 'ok') {
-            if (statusEl) { statusEl.textContent = '✓ Salvo'; statusEl.classList.add('text-success'); }
-            setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
+            if (statusEl) { statusEl.textContent = '✓ Nota fiscal salva'; statusEl.classList.add('text-success'); }
+            if (data.aviso_valores) { alert(data.aviso_valores); }
             return { success: true };
         } else {
             if (statusEl) { statusEl.textContent = 'Erro: ' + (data.message || 'desconhecido'); statusEl.classList.add('text-danger'); }

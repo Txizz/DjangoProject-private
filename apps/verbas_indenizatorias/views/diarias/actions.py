@@ -369,7 +369,7 @@ def aceitar_prestacao_action(request, pk):
         )
         diaria = prestacao.diaria
         if not diaria.processo:
-            messages.error(request, 'A diária precisa estar vinculada a um processo para aceitar a prestação.')
+            messages.error(request, 'A diária ainda não está em um processo de pagamento. Revise-a em “Revisar Solicitações” e use “Agrupar para Pagamento” na lista de diárias antes de aceitar a prestação.')
             return redirect('verbas_indenizatorias:revisar_prestacao_detail', pk=prestacao.id)
 
         try:

@@ -3,10 +3,13 @@
 Este módulo define formulários para cadastro, edição e validação de suprimentos de fundos e despesas relacionadas.
 """
 
+from decimal import Decimal
+
 from django import forms
 
 from apps.suprimentos.models import DespesaSuprimento, SuprimentoDeFundos
 from apps.suprimentos.validators import validar_regras_suprimento
+from commons.shared.text_tools import format_brl_currency
 
 
 class SuprimentoForm(forms.ModelForm):
@@ -51,6 +54,38 @@ class DespesaSuprimentoForm(forms.ModelForm):
             'valor': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control form-control-sm'}),
             'arquivo': forms.ClearableFileInput(attrs={'class': 'form-control form-control-sm', 'accept': '.pdf'}),
         }
+
+    def __init__(self, *args, suprimento=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.suprimento = suprimento
+
+    def clean(self):
+        """Despesa precisa caber no saldo e estar dentro do período do suprimento."""
+        cleaned = super().clean()
+        suprimento = self.suprimento
+        if suprimento is None:
+            return cleaned
+
+        data = cleaned.get('data')
+        if data and suprimento.inicio_periodo and suprimento.fim_periodo:
+            if not (suprimento.inicio_periodo <= data <= suprimento.fim_periodo):
+                self.add_error(
+                    'data',
+                    f"A data deve estar dentro do período do suprimento "
+                    f"({suprimento.inicio_periodo:%d/%m/%Y} a {suprimento.fim_periodo:%d/%m/%Y}).",
+                )
+
+        valor = cleaned.get('valor')
+        if valor is not None:
+            outras = suprimento.despesas.exclude(pk=self.instance.pk) if self.instance.pk else suprimento.despesas.all()
+            gasto = sum((d.valor or 0 for d in outras), Decimal(0))
+            saldo = (suprimento.valor_liquido or Decimal(0)) - gasto
+            if valor > saldo:
+                self.add_error(
+                    'valor',
+                    f"Valor acima do saldo disponível do suprimento ({format_brl_currency(saldo)}).",
+                )
+        return cleaned
 
 
 class EnviarPrestacaoSuprimentoForm(forms.Form):

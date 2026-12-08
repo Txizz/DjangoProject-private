@@ -30,7 +30,7 @@ from apps.retencoes.models import (
     RetencaoImposto,
     StatusChoicesRetencoes,
 )
-from commons.shared.text_tools import normalize_text
+from commons.shared.text_tools import format_brl_currency, normalize_text
 
 from ..helpers import (
     _redirect_seguro_ou_fallback,
@@ -563,14 +563,16 @@ def salvar_nota_fiscal_action(request, processo_pk, nota_pk):
     if erro:
         return erro
 
-    _sincronizar_totais_processo_fiscal(processo)
+    aviso_valores = _sincronizar_totais_processo_fiscal(processo)
     _atualizar_pendencia_ateste(processo, nota)
 
     logger.info(
         "mutation=salvar_nota_fiscal processo_id=%s nota_id=%s user_id=%s",
         processo.pk, nota.pk, request.user.pk
     )
-    return JsonResponse({"status": "ok", "message": "Nota fiscal salva com sucesso."})
+    return JsonResponse(
+        {"status": "ok", "message": "Nota fiscal salva com sucesso.", "aviso_valores": aviso_valores}
+    )
 
 
 def _salvar_retencoes(nota, body):
@@ -641,13 +643,38 @@ def _salvar_retencoes(nota, body):
     return None
 
 
+def _processo_tem_valor_proprio(processo):
+    """Processos de verbas e suprimento têm o valor definido pelas verbas/numerário, não pelas notas."""
+    tipo = (processo.tipo_pagamento.tipo_pagamento if processo.tipo_pagamento_id else "") or ""
+    tipo = tipo.upper()
+    return "VERBAS" in tipo or "SUPRIMENTO" in tipo
+
+
 def _sincronizar_totais_processo_fiscal(processo):
-    """Sincroniza valores do processo com base nas notas fiscais e retenções associadas."""
+    """Atualiza bruto/líquido do processo pelas notas fiscais e retenções.
+
+    Retorna um aviso descrevendo a mudança (ou None se nada mudou). Não mexe em
+    processos de verbas/suprimento nem zera o processo enquanto as notas ainda
+    estão sem valor preenchido.
+    """
+    if _processo_tem_valor_proprio(processo):
+        return None
     total_bruto = processo.notas_fiscais.aggregate(total=Sum("valor_bruto"))["total"] or Decimal(0)
+    if total_bruto <= 0:
+        return None
     total_retencoes = RetencaoImposto.objects.filter(nota_fiscal__processo=processo).aggregate(total=Sum("valor"))["total"] or Decimal(0)
+    novo_liquido = total_bruto - total_retencoes
+    if processo.valor_bruto == total_bruto and processo.valor_liquido == novo_liquido:
+        return None
+    aviso = (
+        f"Valores do processo atualizados pelas notas fiscais: bruto {format_brl_currency(processo.valor_bruto)} → "
+        f"{format_brl_currency(total_bruto)}, líquido {format_brl_currency(processo.valor_liquido)} → "
+        f"{format_brl_currency(novo_liquido)}."
+    )
     processo.valor_bruto = total_bruto
-    processo.valor_liquido = total_bruto - total_retencoes
+    processo.valor_liquido = novo_liquido
     processo.save(update_fields=["valor_bruto", "valor_liquido"])
+    return aviso
 
 
 def _atualizar_pendencia_ateste(processo, nota):

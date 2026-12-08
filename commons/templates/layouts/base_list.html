@@ -265,7 +265,11 @@
         return !!getRowCheckbox(row);
     });
 
-    if (!hasAnyRowCheckbox) {
+    // Tabelas que já têm coluna de seleção própria (checkbox no cabeçalho) controlam
+    // quais linhas são selecionáveis; não injeta caixas genéricas nelas.
+    var tabelaTemColunaDeSelecao = !!headerRow.querySelector('th input[type="checkbox"]');
+
+    if (!hasAnyRowCheckbox && !tabelaTemColunaDeSelecao) {
         dataRows.forEach(function (row, index) {
             var checkboxCell = document.createElement('td');
             checkboxCell.className = 'text-center';
