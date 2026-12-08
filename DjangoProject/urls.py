@@ -1,5 +1,7 @@
 """Roteador raiz do projeto — agrega todos os sub-roteadores por domínio."""
 
+import importlib.util
+
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
@@ -14,7 +16,8 @@ urlpatterns = [
     path('accounts/', include('django.contrib.auth.urls')),
 ]
 
-if settings.DEBUG:
+# Ferramentas de desenvolvedor dependem do Faker (requirements-dev.txt); sem ele o site sobe sem elas.
+if settings.DEBUG and importlib.util.find_spec("faker") is not None:
     urlpatterns += [
         path('desenvolvedor/', include('apps.desenvolvedor.urls')),
     ]
