@@ -49,7 +49,8 @@ if [ ! -f ".env" ]; then
   cat > .env <<ENV
 SECRET_KEY=dev-$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
 DEBUG=True
-ALLOWED_HOSTS=127.0.0.1,localhost
+ALLOWED_HOSTS=127.0.0.1,localhost,.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000${CODESPACE_NAME:+,https://${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}}
 SECURE_SSL_REDIRECT=False
 ORGAO_NOME_COMPLETO=Conselho Regional de Corretores de Imóveis de Santa Catarina - 11ª Região (CRECI-SC)
 ENV
