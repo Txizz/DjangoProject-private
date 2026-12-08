@@ -20,6 +20,11 @@ class DocumentoProcesso(DocumentoBase):
         default=False,
         help_text="Documento bloqueado para exclusão. Definido automaticamente durante a etapa de Conferência.",
     )
+    nota_referente = GenericRelation(
+        "retencoes.DocumentoFiscal",
+        content_type_field="content_type",
+        object_id_field="object_id",
+    )
     history = HistoricalRecords()
     class Meta:
         verbose_name = "Documento do Processo"
@@ -30,11 +35,6 @@ class DocumentoProcesso(DocumentoBase):
 class BoletoBancario(DocumentoProcesso):
     """Especialização documental para anexos com metadados bancários."""
     codigo_barras = models.CharField("Código de Barras", max_length=60, null=True, blank=True)
-    nota_referente = GenericRelation(
-        "retencoes.DocumentoFiscal",
-        content_type_field="content_type",
-        object_id_field="object_id",
-    )
     class Meta:
         verbose_name = "Boleto Bancário"
         verbose_name_plural = "Boletos Bancários"

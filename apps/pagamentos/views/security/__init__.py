@@ -15,6 +15,7 @@ from apps.pagamentos.models import (
     DevolucaoProcessual,
     DocumentoOrcamentarioProcessual,
     DocumentoProcesso,
+    Processo,
     RegistroAcessoArquivoProcessual,
 )
 from apps.suprimentos.models import DespesaSuprimento, PrestacaoContasSuprimento
@@ -28,7 +29,7 @@ from apps.verbas_indenizatorias.models import (
 from commons.shared.access_utils import user_is_entity_owner
 
 _TIPOS_DOCUMENTO_PROCESSO = frozenset(
-    {"processo", "orcamentario", "comprovante_pagamento", "devolucao", "fiscal"}
+    {"processo", "processo_final", "orcamentario", "comprovante_pagamento", "devolucao", "fiscal"}
 )
 
 
@@ -37,6 +38,9 @@ def _resolve_documento(tipo_documento, documento_id):
     if tipo_documento == "processo":
         documento = get_object_or_404(DocumentoProcesso, id=documento_id)
         return documento, documento.processo
+    if tipo_documento == "processo_final":
+        processo = get_object_or_404(Processo, id=documento_id)
+        return processo, processo
     if tipo_documento == "orcamentario":
         documento = get_object_or_404(DocumentoOrcamentarioProcessual, id=documento_id)
         return documento, documento.processo
@@ -111,12 +115,23 @@ def _has_access(user, tipo_documento, objeto_pai):
     return user_is_entity_owner(user, objeto_pai)
 
 
+def _eh_fiscal_da_nota(user, nota_id):
+    """Fiscal do contrato precisa abrir a nota fiscal que vai atestar."""
+    from apps.retencoes.models import LiquidacaoDocumentoFiscal
+
+    return bool(user and user.is_authenticated) and LiquidacaoDocumentoFiscal.objects.filter(
+        documento_fiscal_id=nota_id, fiscal_contrato=user
+    ).exists()
+
+
 def _get_arquivo(documento, tipo_documento):
     """Retorna o campo de arquivo correspondente ao tipo de documento."""
     if tipo_documento == "assinatura_rascunho":
         return getattr(documento, "arquivo", None)
     if tipo_documento == "assinatura_assinado":
         return getattr(documento, "arquivo_assinado", None)
+    if tipo_documento == "processo_final":
+        return documento.arquivo_final
     return (
         getattr(documento, "arquivo", None)
         or getattr(documento, "comprovante", None)
@@ -134,7 +149,10 @@ def download_arquivo_seguro(request, tipo_documento, documento_id):
     """
     documento, objeto_pai = _resolve_documento(tipo_documento, documento_id)
 
-    if not _has_access(request.user, tipo_documento, objeto_pai):
+    if not (
+        _has_access(request.user, tipo_documento, objeto_pai)
+        or (tipo_documento == "fiscal" and _eh_fiscal_da_nota(request.user, documento_id))
+    ):
         return HttpResponseForbidden("Acesso negado a este arquivo.")
 
     arquivo = _get_arquivo(documento, tipo_documento)

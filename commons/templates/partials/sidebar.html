@@ -65,6 +65,7 @@
         <a href="{% url 'verbas_indenizatorias:reembolsos_list' %}" class="btn sidebar-link module-verbas w-100 fw-bold shadow-sm mt-2"><i class="bi bi-cash"></i> Reembolsos</a>
         <a href="{% url 'verbas_indenizatorias:jetons_list' %}" class="btn sidebar-link module-verbas w-100 fw-bold shadow-sm mt-2"><i class="bi bi-award-fill"></i> Jetons</a>
         <a href="{% url 'verbas_indenizatorias:auxilios_list' %}" class="btn sidebar-link module-verbas w-100 fw-bold shadow-sm mt-2"><i class="bi bi-heart-pulse-fill"></i> Auxílios</a>
+        <a href="{% url 'verbas_indenizatorias:painel_autorizacao_diarias' %}" class="btn sidebar-link module-verbas w-100 fw-bold shadow-sm mt-2"><i class="bi bi-person-check-fill"></i> Autorizar Diárias (Proponente)</a>
 
         <hr class="my-4 text-muted">
 
@@ -73,6 +74,7 @@
 
         <hr class="my-4 text-muted">
 
+        {% if user.is_superuser %}
         <h6 class="sidebar-section-title module-dev"><i class="bi bi-code-slash"></i> Ferramentas de Desenvolvedor</h6>
         {% url 'desenvolvedor:gerar_dados_fake' as gerar_dados_fake_url %}
         {% if gerar_dados_fake_url %}
@@ -88,6 +90,7 @@
         {% endif %}
 
         <hr class="my-4 text-muted">
+        {% endif %}
 
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

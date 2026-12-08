@@ -9,7 +9,7 @@
 		<div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
 			<div>
 				<h4 class="mb-0 fw-bold"><i class="bi bi-people text-primary me-2"></i> Conselho — Processo #{{ processo.id }}</h4>
-				<p class="text-muted mb-0">{{ processo.credor|default:"-" }} &mdash; R$ {{ processo.valor_liquido|default:"0,00" }}</p>
+				<p class="text-muted mb-0">{{ processo.credor|default:"-" }} &mdash; {{ processo.valor_liquido|default_if_none:0|br_currency }}</p>
 			</div>
 			<span class="badge bg-primary fs-6">{{ processo.status.opcao_status|default:"—" }}</span>
 		</div>
@@ -77,8 +77,8 @@
 			<dt class="col-sm-4">Empenho</dt><dd class="col-sm-8">{{ processo.n_nota_empenho|default:"-" }}</dd>
 			<dt class="col-sm-4">Data Empenho</dt><dd class="col-sm-8">{{ processo.data_empenho|date:"d/m/Y"|default:"-" }}</dd>
 			<dt class="col-sm-4">Data Pagamento</dt><dd class="col-sm-8">{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</dd>
-			<dt class="col-sm-4">Valor Bruto</dt><dd class="col-sm-8">R$ {{ processo.valor_bruto|default:"0,00" }}</dd>
-			<dt class="col-sm-4">Valor Líquido</dt><dd class="col-sm-8"><strong>R$ {{ processo.valor_liquido|default:"0,00" }}</strong></dd>
+			<dt class="col-sm-4">Valor Bruto</dt><dd class="col-sm-8">{{ processo.valor_bruto|default_if_none:0|br_currency }}</dd>
+			<dt class="col-sm-4">Valor Líquido</dt><dd class="col-sm-8"><strong>{{ processo.valor_liquido|default_if_none:0|br_currency }}</strong></dd>
 		</dl>
 	</div>
 </div>
@@ -93,10 +93,7 @@
 		{% csrf_token %}
 		<button name="action" value="aprovar" class="btn btn-success fw-bold"><i class="bi bi-check-lg"></i> Aprovar no Conselho</button>
 	</form>
-	<form method="post" class="m-0">
-		{% csrf_token %}
-		<button name="action" value="rejeitar" class="btn btn-outline-danger fw-bold"><i class="bi bi-x-circle"></i> Rejeitar</button>
-	</form>
+	{% include "pagamentos/partials/_recusa_fila_modal.html" with rotulo="Rejeitar" destino="O processo volta para a Contabilização com esta pendência." %}
 </div>
 {% endif %}
 {% endblock %}

@@ -4,7 +4,7 @@ import logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.verbas_indenizatorias.models import Tabela_Valores_Unitarios_Verbas_Indenizatorias
@@ -20,8 +20,8 @@ def add_tabela_valor_unitario_action(request):
     """Cria novo item da tabela de valores unitários."""
     form = TabelaValoresUnitariosForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Erro ao salvar. Verifique os campos.")
-        return redirect("verbas_indenizatorias:tabela_valor_unitario_create")
+        messages.error(request, "Erro ao salvar. Verifique os campos destacados.")
+        return render(request, "verbas/add_tabela_valor_unitario.html", {"form": form})
 
     item = form.save()
     logger.info("mutation=add_tabela_valor_unitario tabela_id=%s user_id=%s", item.id, request.user.pk)

@@ -50,7 +50,7 @@
 	<td>{{ processo.credor|default:"-" }}</td>
 	<td>{{ processo.n_nota_empenho|default:"-" }}</td>
 	<td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td>
-	<td class="fw-bold">R$ {{ processo.valor_liquido|default:"0,00" }}</td>
+	<td class="fw-bold">{{ processo.valor_liquido|default_if_none:0|br_currency }}</td>
 	<td>
 		{% if processo.tem_pendencia %}<span class="badge bg-danger me-1"><i class="bi bi-exclamation-triangle-fill"></i> Pendência</span>{% endif %}
 		{% if processo.tem_retencao %}<span class="badge bg-warning text-dark"><i class="bi bi-receipt"></i> Retenção</span>{% endif %}

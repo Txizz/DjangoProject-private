@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			fetch(withProcessoId(apiDocumentosTemplate, processoId))
 				.then(function(resp) { return resp.json(); })
 				.then(function(data) {
-					previewProcessoLabel.textContent = '#' + data.n_nota_empenho;
+					previewProcessoLabel.textContent = '#' + data.processo_id;
 					previewCredorLabel.textContent = data.credor;
 					populateInfoHeader(data);
 					renderSidebar(data.documentos || []);

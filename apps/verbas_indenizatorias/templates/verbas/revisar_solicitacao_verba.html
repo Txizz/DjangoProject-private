@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <dt class="col-sm-4">Tipo</dt><dd class="col-sm-8">{{ solicitacao.tipo_label }}</dd>
             <dt class="col-sm-4">Referência</dt><dd class="col-sm-8">{{ solicitacao.referencia }}</dd>
             <dt class="col-sm-4">Beneficiário</dt><dd class="col-sm-8">{{ solicitacao.beneficiario_nome }}</dd>
-            <dt class="col-sm-4">Valor</dt><dd class="col-sm-8">R$ {{ solicitacao.valor_total|floatformat:2 }}</dd>
+            <dt class="col-sm-4">Valor</dt><dd class="col-sm-8">{{ solicitacao.valor_total|br_currency }}</dd>
             <dt class="col-sm-4">Processo</dt>
             <dd class="col-sm-8">{% if obj.processo_id %}#{{ obj.processo_id }}{% else %}<span class="text-muted">Não vinculado</span>{% endif %}</dd>
         </dl>

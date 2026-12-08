@@ -41,7 +41,7 @@
     </td>
     <td>{{ dev.diaria.beneficiario.nome }}</td>
     <td>{{ dev.data_devolucao|date:"d/m/Y" }}</td>
-    <td class="text-end text-danger fw-bold">R$ {{ dev.valor_devolvido }}</td>
+    <td class="text-end text-danger fw-bold">{{ dev.valor_devolvido|br_currency }}</td>
     <td>
         <span class="text-truncate d-inline-block" style="max-width:260px;" title="{{ dev.motivo }}">
             {{ dev.motivo }}
@@ -68,7 +68,7 @@
                 <i class="bi bi-currency-dollar fs-3"></i>
                 <div>
                     <div class="small fw-bold text-white-50">Total Devolvido</div>
-                    <div class="fs-5 fw-bold">R$ {{ total_devolvido|floatformat:2 }}</div>
+                    <div class="fs-5 fw-bold">{{ total_devolvido|br_currency }}</div>
                 </div>
             </div>
         </div>

@@ -22,9 +22,9 @@
                 <h5 class="card-title mb-0">Resumo da Competência</h5>
             </div>
             <div class="card-body">
-                <p><strong>Total Base de Cálculo (Série 2000):</strong> <span class="float-end">R$ {{ resumo_valores.base_total|floatformat:2 }}</span></p>
-                <p><strong>Total IRRF Retido:</strong> <span class="float-end text-danger">R$ {{ resumo_valores.irrf_total|floatformat:2 }}</span></p>
-                <p><strong>Total CSRF Retido:</strong> <span class="float-end text-danger">R$ {{ resumo_valores.csrf_total|floatformat:2 }}</span></p>
+                <p><strong>Total Base de Cálculo (Série 2000):</strong> <span class="float-end">{{ resumo_valores.base_total|br_currency }}</span></p>
+                <p><strong>Total IRRF Retido:</strong> <span class="float-end text-danger">{{ resumo_valores.irrf_total|br_currency }}</span></p>
+                <p><strong>Total CSRF Retido:</strong> <span class="float-end text-danger">{{ resumo_valores.csrf_total|br_currency }}</span></p>
                 <hr>
                 <p class="mb-0 text-muted small"><i class="bi bi-info-circle"></i> Os valores acima refletem notas fiscais atestadas com retenções vinculadas.</p>
             </div>
@@ -62,7 +62,7 @@
 {% block detail_actions %}
 <form method="post" action="{% url 'retencoes:gerar_lote_reinf_action' %}">
     {% csrf_token %}
-    <input type="hidden" name="competencia" value="{{ competencia_atual }}">
+    <input type="hidden" name="competencia" value="{{ competencia_iso }}">
     <button type="submit" class="btn btn-dark w-100">
         <i class="bi bi-boxes"></i> Gerar Lote XML (Eventos 2010/2020)
     </button>

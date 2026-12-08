@@ -1,14 +1,14 @@
 {% extends "layouts/base_list.html" %}
 
-{% block title %}Lista de Auxilios{% endblock %}
-{% block page_heading %}Gestao de Auxilios Representacao{% endblock %}
-{% block page_subtitle %}Acompanhe, filtre e organize solicitacoes de auxilio.{% endblock %}
+{% block title %}Lista de Auxílios{% endblock %}
+{% block page_heading %}Gestão de Auxílios Representação{% endblock %}
+{% block page_subtitle %}Acompanhe, filtre e organize solicitações de auxílio.{% endblock %}
 
 {% block page_actions %}
 <button type="submit" form="form-agrupar" class="btn btn-warning btn-sm fw-bold" onclick="return confirm('Gerar um novo processo com os auxilios selecionados?');">
     <i class="bi bi-boxes"></i> Agrupar para Pagamento
 </button>
-<a href="{% url 'verbas_indenizatorias:auxilio_create' %}" class="btn btn-success btn-sm fw-bold"><i class="bi bi-plus-circle"></i> Novo Auxilio</a>
+<a href="{% url 'verbas_indenizatorias:auxilio_create' %}" class="btn btn-success btn-sm fw-bold"><i class="bi bi-plus-circle"></i> Novo Auxílio</a>
 <a href="{% url 'verbas_indenizatorias:verbas_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
 {% endblock %}
 
@@ -18,7 +18,7 @@
     {{ filter.form.numero_sequencial__icontains }}
 </div>
 <div class="col-md-4">
-    <label class="small fw-bold text-secondary mb-1">Beneficiario</label>
+    <label class="small fw-bold text-secondary mb-1">Beneficiário</label>
     {{ filter.form.beneficiario }}
 </div>
 <div class="col-md-3">
@@ -36,7 +36,7 @@
 <th class="text-center no-sort" style="width: 40px;"><input class="form-check-input" type="checkbox" id="checkAll"></th>
 <th data-campo="numero_sequencial">N Seq.</th>
 <th data-campo="status">Status</th>
-<th data-campo="beneficiario">Beneficiario</th>
+<th data-campo="beneficiario">Beneficiário</th>
 <th data-campo="objetivo">Motivo / Evento</th>
 <th data-campo="valor_total">Valor Total</th>
 <th class="text-center" data-campo="processo">Processo</th>
@@ -55,11 +55,11 @@
             <i class="bi bi-lock text-muted small" title="Ja agrupado"></i>
         {% endif %}
     </td>
-    <td class="fw-bold">{{ reg.numero_sequencial }}</td>
+    <td class="fw-bold">{{ reg.numero_sequencial|default:"—" }}</td>
     <td><span class="badge bg-secondary">{{ reg.status|default:"Em Aberto" }}</span></td>
     <td>{{ reg.beneficiario.nome|default:"---" }}</td>
     <td>{{ reg.objetivo|default:"Nao informado" }}</td>
-    <td class="text-success fw-bold">R$ {{ reg.valor_total }}</td>
+    <td class="text-success fw-bold">{% if reg.valor_total is not None %}{{ reg.valor_total|br_currency }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
     <td class="text-center">
         {% if reg.processo %}
             <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_detail' pk=reg.processo.id %}" class="btn btn-sm btn-outline-info"><i class="bi bi-folder2-open"></i> #{{ reg.processo.id }}</a>
@@ -74,7 +74,7 @@
     </td>
 </tr>
 {% empty %}
-<tr><td colspan="8" class="text-center text-muted py-4">Nenhum auxilio encontrado.</td></tr>
+<tr><td colspan="8" class="text-center text-muted py-4">Nenhum auxílio encontrado.</td></tr>
 {% endfor %}
 {% endblock %}
 

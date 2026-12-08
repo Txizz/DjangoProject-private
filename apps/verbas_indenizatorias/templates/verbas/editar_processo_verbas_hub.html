@@ -16,21 +16,26 @@
         <h4 class="mb-1 text-primary fw-bold"><i class="bi bi-diagram-3"></i> Hub de Edição - Processo de Verbas #{{ processo.id }}</h4>
         <div class="text-muted small">Credor: {{ processo.credor|default:"-" }} | Status: {{ processo.status|default:"-" }}</div>
     </div>
-    <a href="{% url 'verbas_indenizatorias:verbas_list' %}" class="btn btn-outline-secondary btn-sm">Voltar ao Painel</a>
+    <div class="d-flex gap-2">
+        {% if processo.status.opcao_status != 'CANCELADO / ANULADO' and processo.status.opcao_status != 'ARQUIVADO' %}
+        <a href="{% url 'pagamentos:cancelar_processo_spoke_detail' pk=processo.id %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Cancelar Processo Inteiro</a>
+        {% endif %}
+        <a href="{% url 'verbas_indenizatorias:verbas_list' %}" class="btn btn-outline-secondary btn-sm">Voltar ao Painel</a>
+    </div>
 </div>
 <hr class="my-3">
 <div class="row g-3 small">
     <div class="col-md-3"><strong>Total de Itens:</strong> {{ total_itens }}</div>
     {% if tipo_verba_ativo == "diarias" %}
-    <div class="col-md-6"><strong>Total Diárias:</strong> R$ {{ totais.total_diarias|floatformat:2 }}</div>
+    <div class="col-md-6"><strong>Total Diárias:</strong> {{ totais.total_diarias|br_currency }}</div>
     {% elif tipo_verba_ativo == "reembolsos" %}
-    <div class="col-md-6"><strong>Total Reembolsos:</strong> R$ {{ totais.total_reembolsos|floatformat:2 }}</div>
+    <div class="col-md-6"><strong>Total Reembolsos:</strong> {{ totais.total_reembolsos|br_currency }}</div>
     {% elif tipo_verba_ativo == "jetons" %}
-    <div class="col-md-6"><strong>Total Jetons:</strong> R$ {{ totais.total_jetons|floatformat:2 }}</div>
+    <div class="col-md-6"><strong>Total Jetons:</strong> {{ totais.total_jetons|br_currency }}</div>
     {% elif tipo_verba_ativo == "auxilios" %}
-    <div class="col-md-6"><strong>Total Auxílios:</strong> R$ {{ totais.total_auxilios|floatformat:2 }}</div>
+    <div class="col-md-6"><strong>Total Auxílios:</strong> {{ totais.total_auxilios|br_currency }}</div>
     {% endif %}
-    <div class="col-md-3"><strong>Valor Líquido:</strong> R$ {{ processo.valor_liquido|floatformat:2 }}</div>
+    <div class="col-md-3"><strong>Valor Líquido:</strong> {{ processo.valor_liquido|br_currency }}</div>
 </div>
 <div class="mt-2 small text-muted">
     Regras canônicas aplicadas automaticamente: Extraorçamentário = Não, Tipo de Pagamento = VERBAS INDENIZATÓRIAS, Valor Bruto = Valor Líquido = soma das verbas.
@@ -61,28 +66,28 @@
         <h6 class="text-primary">Diárias</h6>
         <ul class="small mb-0">
             {% for diaria in diarias|slice:":5" %}
-            <li>#{{ diaria.id }} - {{ diaria.beneficiario.nome|default:"-" }} (R$ {{ diaria.valor_total|floatformat:2 }})</li>
+            <li>#{{ diaria.id }} - {{ diaria.beneficiario.nome|default:"-" }} ({{ diaria.valor_total|br_currency }})</li>
             {% endfor %}
         </ul>
         {% elif tipo_verba_ativo == "reembolsos" %}
         <h6 class="text-success">Reembolsos de Combustível</h6>
         <ul class="small mb-0">
             {% for reembolso in reembolsos|slice:":5" %}
-            <li>#{{ reembolso.id }} - {{ reembolso.beneficiario.nome|default:"-" }} (R$ {{ reembolso.valor_total|floatformat:2 }})</li>
+            <li>#{{ reembolso.id }} - {{ reembolso.beneficiario.nome|default:"-" }} ({{ reembolso.valor_total|br_currency }})</li>
             {% endfor %}
         </ul>
         {% elif tipo_verba_ativo == "jetons" %}
         <h6 class="text-warning">Jetons</h6>
         <ul class="small mb-0">
             {% for jeton in jetons|slice:":5" %}
-            <li>#{{ jeton.id }} - {{ jeton.beneficiario.nome|default:"-" }} (R$ {{ jeton.valor_total|floatformat:2 }})</li>
+            <li>#{{ jeton.id }} - {{ jeton.beneficiario.nome|default:"-" }} ({{ jeton.valor_total|br_currency }})</li>
             {% endfor %}
         </ul>
         {% elif tipo_verba_ativo == "auxilios" %}
         <h6 class="text-info">Auxílios de Representação</h6>
         <ul class="small mb-0">
             {% for auxilio in auxilios|slice:":5" %}
-            <li>#{{ auxilio.id }} - {{ auxilio.beneficiario.nome|default:"-" }} (R$ {{ auxilio.valor_total|floatformat:2 }})</li>
+            <li>#{{ auxilio.id }} - {{ auxilio.beneficiario.nome|default:"-" }} ({{ auxilio.valor_total|br_currency }})</li>
             {% endfor %}
         </ul>
         {% else %}

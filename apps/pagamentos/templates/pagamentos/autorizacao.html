@@ -1,45 +1,118 @@
-{% extends "layouts/base_list.html" %}
+{% extends "layouts/base_batch.html" %}
 
 {% block page_title %}Painel de Autorização{% endblock %}
-{% block page_heading %}Autorização de Pagamentos{% endblock %}
-{% block page_subtitle %}Processos aguardando autorização do ordenador{% endblock %}
+{% block page_heading %}<i class="bi bi-person-badge text-primary me-2"></i> Autorização de Pagamentos{% endblock %}
+{% block page_subtitle %}Processos enviados pelo contas a pagar para autorização do ordenador de despesa{% endblock %}
 
 {% block page_actions %}
 <a href="{% url 'pagamentos:home_detail' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
 {% endblock %}
 
-{% block filter_card %}{% endblock %}
+{% block filter_form %}
+<div class="p-3 small">
+	<div class="d-flex justify-content-between"><span class="text-muted">Aguardando autorização</span><strong>{{ processos|length }}</strong></div>
+	<div class="d-flex justify-content-between"><span class="text-muted">Total a autorizar</span><strong>{{ total_pendente|br_currency }}</strong></div>
+	<div class="d-flex justify-content-between mt-2"><span class="text-muted">Já autorizados</span><strong>{{ processos_autorizados|length }}</strong></div>
+	<hr>
+	<p class="text-muted mb-0">Abra o processo para conferir documentos antes de autorizar. Para recusar, informe a pendência: o processo volta ao contas a pagar.</p>
+</div>
+{% endblock %}
 
 {% block table_headers %}
-<th data-campo="id">#</th>
-<th data-campo="credor">Credor</th>
-<th data-campo="empenho">Empenho</th>
-<th data-campo="valor_liquido">Valor Líquido</th>
-<th data-campo="status">Status</th>
-<th class="text-center no-sort">Ações</th>
+<th style="width:40px"></th>
+<th><a class="text-white text-decoration-none" href="?ordem=id&direcao={% if ordem == 'id' and direcao == 'asc' %}desc{% else %}asc{% endif %}">#</a></th>
+<th><a class="text-white text-decoration-none" href="?ordem=credor&direcao={% if ordem == 'credor' and direcao == 'asc' %}desc{% else %}asc{% endif %}">Credor</a></th>
+<th>Empenho</th>
+<th>Vencimento</th>
+<th class="text-end"><a class="text-white text-decoration-none" href="?ordem=valor_liquido&direcao={% if ordem == 'valor_liquido' and direcao == 'asc' %}desc{% else %}asc{% endif %}">Valor Líquido</a></th>
+<th class="text-center">Ações</th>
 {% endblock %}
 
 {% block table_rows %}
 {% for processo in processos %}
 <tr>
+	<td>{% if pode_interagir %}<input type="checkbox" name="processos_selecionados" value="{{ processo.id }}" class="form-check-input batch-item-check" aria-label="Selecionar processo {{ processo.id }}">{% endif %}</td>
 	<td class="fw-bold text-muted">#{{ processo.id }}</td>
-	<td>{{ processo.credor|default:"-" }}</td>
+	<td>{{ processo.credor|default:"-" }}<div class="small text-muted">{{ processo.detalhamento|default:""|truncatechars:50 }}</div></td>
 	<td>{{ processo.n_nota_empenho|default:"-" }}</td>
-	<td class="fw-bold">R$ {{ processo.valor_liquido|default:"0,00" }}</td>
-	<td>
-		{% if processo.status %}
-			<span class="badge bg-warning text-dark">{{ processo.status.opcao_status }}</span>
-		{% endif %}
-	</td>
-	<td class="text-center">
+	<td>{{ processo.data_vencimento|date:"d/m/Y"|default:"-" }}</td>
+	<td class="text-end fw-bold">{{ processo.valor_liquido|br_currency }}</td>
+	<td class="text-center text-nowrap">
+		<a href="{% url 'pagamentos:process_detail' pk=processo.id %}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Processo</a>
 		{% if pode_interagir %}
-		<a href="{% url 'pagamentos:process_detail' pk=processo.id %}" class="btn btn-sm btn-primary fw-bold">
-			<i class="bi bi-eye"></i> Detalhar
-		</a>
+		<button type="button" class="btn btn-sm btn-outline-danger btn-recusar"
+			data-url="{% url 'pagamentos:recusar_autorizacao_action' pk=processo.id %}" data-processo="{{ processo.id }}"
+			data-bs-toggle="modal" data-bs-target="#recusarModal">
+			<i class="bi bi-x-circle"></i> Recusar
+		</button>
 		{% endif %}
 	</td>
 </tr>
 {% empty %}
-<tr><td colspan="6" class="text-center py-4 text-muted">Nenhum processo aguardando autorização.</td></tr>
+<tr><td colspan="7" class="text-center py-4 text-muted">Nenhum processo aguardando autorização.</td></tr>
 {% endfor %}
+{% endblock %}
+
+{% block batch_actions %}
+{% if pode_interagir %}
+<button type="submit" formaction="{% url 'pagamentos:autorizar_pagamento_action' %}" class="btn btn-success fw-bold shadow-sm"
+	onclick="return confirm('Autorizar o pagamento dos processos selecionados?');">
+	<i class="bi bi-check2-all"></i> Autorizar selecionados
+</button>
+{% endif %}
+{% endblock %}
+
+{% block list_footer %}
+<div class="card shadow-sm border-0 mt-4">
+	<div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-success small"><i class="bi bi-check-circle"></i> Autorizados aguardando lançamento</h6></div>
+	<div class="card-body p-0">
+		<table class="table table-sm mb-0">
+			<thead class="table-light"><tr><th>#</th><th>Credor</th><th>Pagamento</th><th class="text-end">Valor Líquido</th></tr></thead>
+			<tbody>
+			{% for processo in processos_autorizados %}
+			<tr><td>#{{ processo.id }}</td><td>{{ processo.credor|default:"-" }}</td><td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td><td class="text-end">{{ processo.valor_liquido|br_currency }}</td></tr>
+			{% empty %}
+			<tr><td colspan="4" class="text-center text-muted py-2">Nenhum.</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+{% if pode_interagir %}
+<div class="modal fade" id="recusarModal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<form method="post" id="recusarForm" class="modal-content">
+			{% csrf_token %}
+			<div class="modal-header bg-danger text-white">
+				<h5 class="modal-title fw-bold">Recusar autorização do processo #<span id="recusarProcesso"></span></h5>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+			</div>
+			<div class="modal-body">
+				<label class="form-label fw-bold small">Tipo de pendência</label>
+				{{ pendencia_form.tipo }}
+				<label class="form-label fw-bold small mt-3">Motivo</label>
+				{{ pendencia_form.descricao }}
+				<p class="small text-muted mt-2 mb-0">O processo volta para "A Pagar - Pendente Autorização" com esta pendência.</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+				<button type="submit" class="btn btn-danger fw-bold">Recusar</button>
+			</div>
+		</form>
+	</div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+document.querySelectorAll('.btn-recusar').forEach(function (btn) {
+	btn.addEventListener('click', function () {
+		document.getElementById('recusarForm').action = btn.dataset.url;
+		document.getElementById('recusarProcesso').textContent = btn.dataset.processo;
+	});
+});
+</script>
 {% endblock %}

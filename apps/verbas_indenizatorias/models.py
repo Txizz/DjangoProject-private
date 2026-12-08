@@ -21,6 +21,7 @@ from apps.verbas_indenizatorias.validators import (
 from commons.shared.models import DocumentoBase
 from commons.shared.processo_guards import is_processo_selado as _is_processo_selado
 from commons.shared.storage_utils import _delete_file
+from commons.shared.text_tools import format_brl_currency
 
 
 def _expandir_update_fields(update_fields, campos_sensiveis):
@@ -324,7 +325,7 @@ class Diaria(StatusVerbaDomainMixin, models.Model):
             return None
         valor_unitario = Tabela_Valores_Unitarios_Verbas_Indenizatorias.get_valor_para_cargo_diaria(credor.cargo_funcao)
         if valor_unitario is not None:
-            return valor_unitario * self.quantidade_diarias
+            return (valor_unitario * self.quantidade_diarias).quantize(Decimal('0.01'))
         return None
 
     def calcular_quantidade_diarias(self):
@@ -494,10 +495,24 @@ class DevolucaoDiaria(models.Model):
     history = HistoricalRecords()
 
     def clean(self):
-        """Valida que o valor devolvido não excede o total da diária."""
-        if self.diaria_id and self.valor_devolvido and self.valor_devolvido > self.diaria.valor_total:
+        """Valida que a soma das devoluções não excede o total da diária."""
+        if not self.diaria_id or not self.valor_devolvido:
+            return
+        valor_total = self.diaria.valor_total
+        if not valor_total:
             raise DjangoValidationError(
-                {'valor_devolvido': 'Valor devolvido não pode exceder o valor total da diária.'}
+                {'valor_devolvido': 'A diária não tem valor total definido; não há o que devolver.'}
+            )
+        ja_devolvido = (
+            DevolucaoDiaria.objects.filter(diaria_id=self.diaria_id)
+            .exclude(pk=self.pk)
+            .aggregate(total=models.Sum('valor_devolvido'))['total']
+            or Decimal(0)
+        )
+        if ja_devolvido + self.valor_devolvido > valor_total:
+            disponivel = max(valor_total - ja_devolvido, Decimal(0))
+            raise DjangoValidationError(
+                {'valor_devolvido': f'Valor devolvido excede o saldo da diária (disponível: {format_brl_currency(disponivel)}).'}
             )
 
 
@@ -514,6 +529,15 @@ _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA = {
     "objetivo",
     "proponente_id",
     "meio_de_transporte_id",
+}
+
+ROTULOS_CAMPOS_CONTINGENCIA_DIARIA = {
+    "numero_siscac": "Nº SISCAC",
+    "cidade_origem": "Cidade de origem",
+    "cidade_destino": "Cidade de destino",
+    "objetivo": "Objetivo",
+    "proponente_id": "Proponente (ID do usuário)",
+    "meio_de_transporte_id": "Meio de transporte (ID)",
 }
 
 
@@ -547,6 +571,10 @@ class ContingenciaDiaria(models.Model):
         verbose_name = "Contingência de Diária"
         verbose_name_plural = "Contingências de Diárias"
         ordering = ["-criado_em"]
+
+    @property
+    def campo_corrigido_display(self):
+        return ROTULOS_CAMPOS_CONTINGENCIA_DIARIA.get(self.campo_corrigido, self.campo_corrigido)
 
     def __str__(self):
         return f"Contingência #{self.pk} – Diária #{self.diaria_id} [{self.get_status_display()}]"
@@ -693,7 +721,7 @@ class Jeton(StatusVerbaDomainMixin, models.Model):
     beneficiario = models.ForeignKey('cadastros.Credor', on_delete=models.PROTECT, limit_choices_to={'tipo': 'PF'},
                                      verbose_name="Conselheiro(a)")
 
-    reuniao = models.CharField("Reunião/Sessão de Referência", max_length=7)
+    reuniao = models.CharField("Reunião/Sessão de Referência", max_length=50)
     data_evento = models.DateField("Data do Evento", blank=True, null=True)
     local_evento = models.CharField("Local do Evento", max_length=150, blank=True, null=True)
 

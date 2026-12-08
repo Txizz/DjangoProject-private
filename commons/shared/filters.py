@@ -39,7 +39,9 @@ def exact_text_filter(*, field_name=None, label=None):
 
 def boolean_filter(*, label):
     """Cria um filtro booleano com widget textual padronizado do django-filters."""
-    return django_filters.BooleanFilter(label=label, widget=django_filters.widgets.BooleanWidget())
+    widget = django_filters.widgets.BooleanWidget()
+    widget.choices = (("", "Todos"), ("true", "Sim"), ("false", "Não"))
+    return django_filters.BooleanFilter(label=label, widget=widget)
 
 
 class BaseStyledFilterSet(django_filters.FilterSet):

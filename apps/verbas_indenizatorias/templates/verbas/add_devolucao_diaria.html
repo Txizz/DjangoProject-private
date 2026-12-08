@@ -30,7 +30,7 @@ Registre a devolução de valores da Diária #{{ diaria.pk }} — {{ diaria.bene
     <div class="card-body">
         <p class="mb-1"><strong>Beneficiário:</strong> {{ diaria.beneficiario.nome }}</p>
         <p class="mb-1"><strong>Destino:</strong> {{ diaria.cidade_destino }}</p>
-        <p class="mb-0"><strong>Valor total:</strong> R$ {{ diaria.valor_total|floatformat:2 }}</p>
+        <p class="mb-0"><strong>Valor total:</strong> {% if diaria.valor_total is not None %}{{ diaria.valor_total|br_currency }}{% else %}—{% endif %}</p>
     </div>
 </div>
 

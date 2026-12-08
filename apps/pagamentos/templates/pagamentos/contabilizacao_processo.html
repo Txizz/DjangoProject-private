@@ -9,7 +9,7 @@
 		<div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
 			<div>
 				<h4 class="mb-0 fw-bold"><i class="bi bi-calculator text-primary me-2"></i> Contabilização — Processo #{{ processo.id }}</h4>
-				<p class="text-muted mb-0">{{ processo.credor|default:"-" }} &mdash; R$ {{ processo.valor_liquido|default:"0,00" }}</p>
+				<p class="text-muted mb-0">{{ processo.credor|default:"-" }} &mdash; {{ processo.valor_liquido|default_if_none:0|br_currency }}</p>
 			</div>
 			<span class="badge bg-info text-dark fs-6">{{ processo.status.opcao_status|default:"—" }}</span>
 		</div>
@@ -68,7 +68,6 @@
 {% endblock %}
 
 {% block review_panel %}
-{% if doc_formset %}
 <div class="card shadow-sm border-0 mb-3">
 	<div class="card-header bg-white border-bottom py-3">
 		<h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-file-earmark-text"></i> Dados do Processo</h6>
@@ -82,8 +81,8 @@
 			<dt class="col-sm-5">Data do Empenho</dt><dd class="col-sm-7">{{ processo.data_empenho|date:"d/m/Y"|default:"-" }}</dd>
 			<dt class="col-sm-5">Data de Pagamento</dt><dd class="col-sm-7">{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</dd>
 			<dt class="col-sm-5">Nº Pagamento SISCAC</dt><dd class="col-sm-7">{{ processo.n_pagamento_siscac|default:"-" }}</dd>
-			<dt class="col-sm-5">Valor Bruto</dt><dd class="col-sm-7">R$ {{ processo.valor_bruto|default:"0,00" }}</dd>
-			<dt class="col-sm-5">Valor Líquido</dt><dd class="col-sm-7"><strong>R$ {{ processo.valor_liquido|default:"0,00" }}</strong></dd>
+			<dt class="col-sm-5">Valor Bruto</dt><dd class="col-sm-7">{{ processo.valor_bruto|default_if_none:0|br_currency }}</dd>
+			<dt class="col-sm-5">Valor Líquido</dt><dd class="col-sm-7"><strong>{{ processo.valor_liquido|default_if_none:0|br_currency }}</strong></dd>
 			<dt class="col-sm-5">Extraorçamentário</dt>
 			<dd class="col-sm-7">{% if processo.extraorcamentario %}Sim{% else %}Não{% endif %}</dd>
 		</dl>
@@ -92,6 +91,7 @@
 
 <form method="post" enctype="multipart/form-data" id="fila-form" class="d-none">
 	{% csrf_token %}
+	{% if doc_formset %}
 	{{ doc_formset.management_form }}
 	{{ pendencia_formset.management_form }}
 	<div aria-hidden="true">
@@ -102,8 +102,8 @@
 			{{ form }}
 		{% endfor %}
 	</div>
+	{% endif %}
 </form>
-{% endif %}
 
 {% include "pagamentos/partials/_processo_review_verification.html" %}
 {% endblock %}
@@ -111,8 +111,11 @@
 {% block queue_navigation %}
 {% if pode_interagir %}
 <div class="container-fluid px-3 d-flex gap-2">
+	{% if doc_formset %}
 	<button type="submit" form="fila-form" name="action" value="salvar" class="btn btn-outline-primary fw-bold"><i class="bi bi-floppy"></i> Salvar</button>
+	{% endif %}
 	<button type="submit" form="fila-form" name="action" value="aprovar" class="btn btn-success fw-bold"><i class="bi bi-check-lg"></i> Confirmar Contabilização</button>
+	{% include "pagamentos/partials/_recusa_fila_modal.html" with rotulo="Recusar" destino="O processo volta para a Conferência com esta pendência." %}
 </div>
 {% endif %}
 {% endblock %}

@@ -1,6 +1,7 @@
 """Paineis GET da etapa de autorizacao."""
 
 from django.contrib.auth.decorators import permission_required
+from django.db.models import Sum
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
@@ -18,7 +19,6 @@ def painel_autorizacao_view(request):
         campos_permitidos={
             "id": "id",
             "credor": "credor__nome",
-            "empenho": "n_nota_empenho",
             "valor_liquido": "valor_liquido",
             "status": "status__opcao_status",
         },
@@ -26,9 +26,11 @@ def painel_autorizacao_view(request):
         default_direcao="desc",
     )
 
-    processos = Processo.objects.filter(
-        status__opcao_status__iexact=ProcessoStatus.A_PAGAR_ENVIADO_PARA_AUTORIZACAO
-    ).order_by(order_field, "-id")
+    processos = (
+        Processo.objects.filter(status__opcao_status__iexact=ProcessoStatus.A_PAGAR_ENVIADO_PARA_AUTORIZACAO)
+        .select_related("credor")
+        .order_by(order_field, "-id")
+    )
 
     processos_autorizados = Processo.objects.filter(
         status__opcao_status__iexact=ProcessoStatus.A_PAGAR_AUTORIZADO
@@ -36,6 +38,7 @@ def painel_autorizacao_view(request):
 
     context = {
         "processos": processos,
+        "total_pendente": processos.aggregate(total=Sum("valor_liquido"))["total"] or 0,
         "processos_autorizados": processos_autorizados,
         "pendencia_form": PendenciaForm(),
         "ordem": ordem,

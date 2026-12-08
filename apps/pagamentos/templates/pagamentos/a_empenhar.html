@@ -48,7 +48,7 @@
 	<td class="fw-bold">{{ p.credor|default:"---" }}</td>
 	<td><span class="badge bg-warning px-2 py-1">{{ p.status|default:"---" }}</span></td>
 	<td>{{ p.tipo_pagamento|default:"---" }}</td>
-	<td class="text-success fw-bold">R$ {{ p.valor_liquido|default:"0,00" }}</td>
+	<td class="text-success fw-bold">{{ p.valor_liquido|default_if_none:0|br_currency }}</td>
 	<td>
 		{% if p.data_vencimento %}
 			{{ p.data_vencimento|date:"d/m/Y" }}
@@ -86,14 +86,6 @@
 {% block list_footer %}
 {% include 'pagamentos/partials/preview_modal.html' %}
 
-{% if messages %}
-	{% for message in messages %}
-		<div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm mt-3" role="alert">
-			{{ message }}
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-		</div>
-	{% endfor %}
-{% endif %}
 
 {% if pode_interagir %}
 <div class="modal fade" id="empenhoModal" tabindex="-1" aria-labelledby="empenhoModalLabel" aria-hidden="true">

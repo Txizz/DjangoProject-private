@@ -3,7 +3,6 @@
 {% block page_title %}Conselho Fiscal{% endblock %}
 
 {% block detail_body %}
-{% include "layouts/_messages.html" %}
 
 <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-4 rounded shadow-sm border border-light">
 	<div>
@@ -95,13 +94,13 @@
 						<td>{{ processo.tipo_pagamento|default:"-" }}</td>
 						<td>{{ processo.n_pagamento_siscac|default:"-" }}</td>
 						<td>{{ processo.data_pagamento|date:"d/m/Y"|default:"-" }}</td>
-						<td class="text-end pe-4 fw-bold text-dark">R$ {{ processo.valor_liquido|floatformat:2 }}</td>
+						<td class="text-end pe-4 fw-bold text-dark">{{ processo.valor_liquido|br_currency }}</td>
 					</tr>
 					{% empty %}
 					<tr>
 						<td colspan="6" class="text-center py-5 text-muted">
 							<i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
-							Todos os processos estão atribuídos a uma reunião.
+							Nenhum processo contabilizado aguardando reunião do Conselho Fiscal.
 						</td>
 					</tr>
 					{% endfor %}

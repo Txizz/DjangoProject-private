@@ -56,7 +56,7 @@
             <i class="bi bi-lock text-muted small" title="Já agrupado"></i>
         {% endif %}
     </td>
-    <td class="fw-bold">{{ reg.numero_sequencial }}</td>
+    <td class="fw-bold">{{ reg.numero_sequencial|default:"—" }}</td>
     <td><span class="badge bg-secondary">{{ reg.status|default:"Em Aberto" }}</span></td>
     <td>{{ reg.beneficiario.nome|default:"---" }}</td>
     <td>
@@ -64,7 +64,7 @@
         <small class="text-muted">{{ reg.data_saida|date:"d/m/y" }} a {{ reg.data_retorno|date:"d/m/y" }}</small>
     </td>
     <td>{{ reg.distancia_km }} KM <small class="text-muted">(R$ {{ reg.preco_combustivel }}/L)</small></td>
-    <td class="text-success fw-bold">R$ {{ reg.valor_total }}</td>
+    <td class="text-success fw-bold">{% if reg.valor_total is not None %}{{ reg.valor_total|br_currency }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
     <td class="text-center">
         {% if reg.processo %}
             <a href="{% url 'verbas_indenizatorias:editar_processo_verbas_detail' pk=reg.processo.id %}" class="btn btn-sm btn-outline-info"><i class="bi bi-folder2-open"></i> #{{ reg.processo.id }}</a>

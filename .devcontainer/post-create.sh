@@ -43,6 +43,30 @@ pip install \
   "ipython>=8.0.0" \
   "django-extensions>=3.2.0"
 
+# Cria um .env de desenvolvimento (SQLite, DEBUG) se ainda não existir
+if [ ! -f ".env" ]; then
+  echo "🗝️  Criando .env de desenvolvimento..."
+  cat > .env <<ENV
+SECRET_KEY=dev-$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost,.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000${CODESPACE_NAME:+,https://${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}}
+SECURE_SSL_REDIRECT=False
+ORGAO_NOME_COMPLETO=Conselho Regional de Corretores de Imóveis de Santa Catarina - 11ª Região (CRECI-SC)
+ENV
+fi
+
+# Prepara o banco de desenvolvimento e um superusuário (somente se ainda não houver usuários)
+echo "🗄️  Aplicando migrações..."
+python manage.py migrate --noinput
+python manage.py shell -c "
+from django.contrib.auth import get_user_model
+U = get_user_model()
+if not U.objects.exists():
+    U.objects.create_superuser('admin', 'admin@example.com', 'admin123')
+    print('Superusuário de desenvolvimento criado: admin / admin123')
+"
+
 # Create Django superuser prompt
 echo ""
 echo "✨ Development environment setup complete!"

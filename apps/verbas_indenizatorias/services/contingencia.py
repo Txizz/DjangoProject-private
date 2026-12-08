@@ -6,9 +6,23 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.verbas_indenizatorias.models import _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA, ContingenciaDiaria
+from apps.verbas_indenizatorias.models import _CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA, ContingenciaDiaria, Diaria
 
 logger = logging.getLogger(__name__)
+
+
+def _mensagens_erro(exc):
+    return "; ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
+
+
+def validar_valor_proposto(diaria, campo, valor):
+    """Valida o novo valor só para o campo corrigido, antes de a correção chegar ao supervisor."""
+    nome_campo = campo.removesuffix("_id")
+    copia = Diaria.objects.get(pk=diaria.pk)
+    setattr(copia, campo, valor or None)
+    outros = [f.name for f in Diaria._meta.fields if f.name != nome_campo]
+    copia.clean_fields(exclude=outros)
+    copia.validate_unique(exclude=outros)
 
 
 def criar_contingencia_diaria(diaria, solicitante, campo_corrigido, valor_proposto, justificativa, valor_anterior=""):
@@ -18,6 +32,7 @@ def criar_contingencia_diaria(diaria, solicitante, campo_corrigido, valor_propos
             f"O campo '{campo_corrigido}' não pode ser retificado via contingência. "
             f"Campos permitidos: {', '.join(sorted(_CAMPOS_PERMITIDOS_CONTINGENCIA_DIARIA))}."
         )
+    validar_valor_proposto(diaria, campo_corrigido, valor_proposto)
 
     with transaction.atomic():
         contingencia = ContingenciaDiaria.objects.create(
@@ -52,13 +67,18 @@ def _aplicar_contingencia_diaria(contingencia):
     if not hasattr(diaria, campo):
         return False, f"A diária não possui o atributo '{campo}'."
 
-    with transaction.atomic():
-        setattr(diaria, campo, valor)
-        diaria._bypass_domain_seal = True
-        try:
-            diaria.save(update_fields=[campo])
-        finally:
-            diaria._bypass_domain_seal = False
+    try:
+        validar_valor_proposto(diaria, campo, valor)
+        with transaction.atomic():
+            setattr(diaria, campo, valor or None)
+            diaria._bypass_domain_seal = True
+            try:
+                diaria.save(update_fields=[campo])
+            finally:
+                diaria._bypass_domain_seal = False
+    except (ValidationError, ValueError) as exc:
+        diaria.refresh_from_db()
+        return False, _mensagens_erro(exc)
 
     return True, None
 

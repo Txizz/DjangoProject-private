@@ -19,37 +19,116 @@ from apps.cadastros.models import CargosFuncoes, ContasBancarias, Credor
 from commons.shared.csv_import_utils import build_csv_dict_reader
 
 
+def _digito_verificador(digitos, pesos):
+    resto = sum(int(d) * p for d, p in zip(digitos, pesos, strict=False)) % 11
+    return "0" if resto < 2 else str(11 - resto)
+
+
+def _cpf_valido(cpf):
+    if cpf == cpf[0] * 11:
+        return False
+    dv1 = _digito_verificador(cpf[:9], range(10, 1, -1))
+    dv2 = _digito_verificador(cpf[:9] + dv1, range(11, 1, -1))
+    return cpf[9:] == dv1 + dv2
+
+
+def _cnpj_valido(cnpj):
+    if cnpj == cnpj[0] * 14:
+        return False
+    pesos1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    dv1 = _digito_verificador(cnpj[:12], pesos1)
+    dv2 = _digito_verificador(cnpj[:12] + dv1, [6, *pesos1])
+    return cnpj[12:] == dv1 + dv2
+
+
+def normalizar_cpf_cnpj(valor):
+    """Devolve (documento só com dígitos, tipo PF/PJ) ou levanta ValueError com mensagem clara.
+
+    Aceita documento com máscara e recupera zeros à esquerda removidos pelo Excel
+    (ex.: CPF 01234567890 salvo como 1234567890).
+    """
+    bruto = (valor or "").strip()
+    if not bruto:
+        raise ValueError("CPF/CNPJ vazio")
+    if "E+" in bruto.upper():
+        raise ValueError(
+            f"CPF/CNPJ '{bruto}' está em notação científica (formate a coluna como Texto no Excel antes de salvar)"
+        )
+    digitos = "".join(ch for ch in bruto if ch.isdigit())
+    if bruto.endswith((",0", ".0")) and len(digitos) in (11, 12, 14, 15):
+        digitos = digitos[:-1]
+
+    candidatos = []
+    if len(digitos) <= 11:
+        candidatos.append((digitos.zfill(11), "PF"))
+    if len(digitos) <= 14:
+        candidatos.append((digitos.zfill(14), "PJ"))
+    for documento, tipo in candidatos:
+        if (tipo == "PF" and _cpf_valido(documento)) or (tipo == "PJ" and _cnpj_valido(documento)):
+            return documento, tipo
+
+    if len(digitos) not in (11, 14):
+        raise ValueError(f"CPF/CNPJ '{bruto}' com {len(digitos)} dígitos (CPF tem 11, CNPJ tem 14)")
+    raise ValueError(f"CPF/CNPJ '{bruto}' inválido (dígito verificador não confere)")
+
+
+def _coluna(row, *nomes):
+    """Primeiro valor preenchido entre as colunas aceitas (cabeçalhos já normalizados)."""
+    for nome in nomes:
+        valor = row.get(nome)
+        if valor not in (None, ""):
+            return str(valor).strip()
+    return ""
+
+
 def importar_credores_csv(csv_file):
-    """Importa credores via CSV."""
+    """Importa credores via CSV (template do sistema ou relação do SISCAC ajustada).
+
+    Aceita separador ',' ou ';' e as colunas NOME e CPF_CNPJ (ou CPF/CNPJ, CPF, CNPJ).
+    """
     resultados = {"sucessos": 0, "erros": []}
     reader, erro = build_csv_dict_reader(
         csv_file,
         encodings=("utf-8-sig", "latin-1"),
         encoding_error_message="Erro de codificação: não foi possível ler o CSV.",
+        normalizar_cabecalho=True,
     )
     if erro:
         resultados["erros"].append(erro)
         return resultados
 
-    for row in reader:
-        try:
-            cpf_cnpj_limpo = (
-                row["CPF_CNPJ"].replace(".", "").replace("-", "").replace("/", "").replace(" ", "").strip()
-            )
-            tipo = "PF" if len(cpf_cnpj_limpo) == 11 else "PJ"
-            defaults = {"nome": row["NOME"].strip(), "tipo": tipo}
+    colunas = set(reader.fieldnames or [])
+    if "NOME" not in colunas or not colunas & {"CPF_CNPJ", "CPF/CNPJ", "CPF", "CNPJ"}:
+        resultados["erros"].append(
+            "Cabeçalho inválido: o arquivo precisa das colunas NOME e CPF_CNPJ. "
+            f"Colunas encontradas: {', '.join(reader.fieldnames or []) or 'nenhuma'}."
+        )
+        return resultados
 
-            grupo_nome = row.get("GRUPO", "").strip()
-            cargo_nome = row.get("CARGO_FUNCAO", "").strip()
+    for row in reader:
+        nome = _coluna(row, "NOME")
+        documento_bruto = _coluna(row, "CPF_CNPJ", "CPF/CNPJ", "CPF", "CNPJ")
+        if not nome and not documento_bruto:
+            continue  # linha em branco no fim da planilha
+        try:
+            if not nome:
+                raise ValueError("NOME vazio")
+            cpf_cnpj_limpo, tipo = normalizar_cpf_cnpj(documento_bruto)
+            defaults = {"nome": nome, "tipo": tipo}
+
+            grupo_nome = _coluna(row, "GRUPO")
+            cargo_nome = _coluna(row, "CARGO_FUNCAO", "CARGO")
             if grupo_nome and cargo_nome:
                 cargo_obj, _ = CargosFuncoes.objects.get_or_create(grupo=grupo_nome, cargo_funcao=cargo_nome)
                 defaults["cargo_funcao"] = cargo_obj
 
-            credor, _ = Credor.objects.get_or_create(cpf_cnpj=cpf_cnpj_limpo, defaults=defaults)
-            banco = row.get("BANCO", "").strip() or None
-            agencia = row.get("AGENCIA", "").strip() or None
-            conta_num = row.get("CONTA", "").strip() or None
-            pix = row.get("PIX", "").strip() or None
+            credor = _buscar_credor_por_documento(cpf_cnpj_limpo)
+            if credor is None:
+                credor = Credor.objects.create(cpf_cnpj=cpf_cnpj_limpo, **defaults)
+            banco = _coluna(row, "BANCO") or None
+            agencia = _coluna(row, "AGENCIA", "AGÊNCIA") or None
+            conta_num = _coluna(row, "CONTA") or None
+            pix = _coluna(row, "PIX", "CHAVE_PIX") or None
 
             if banco or agencia or conta_num:
                 conta_bancaria, _ = ContasBancarias.objects.get_or_create(
@@ -67,8 +146,8 @@ def importar_credores_csv(csv_file):
                 credor.save(update_fields=["chave_pix"])
 
             resultados["sucessos"] += 1
-        except (KeyError, AttributeError, ValueError, TypeError, DatabaseError) as e:
-            resultados["erros"].append(f"Linha {reader.line_num}: {e}")
+        except (AttributeError, ValueError, TypeError, DatabaseError) as e:
+            resultados["erros"].append(f"Linha {reader.line_num} ({nome or 'sem nome'}): {e}")
     return resultados
 
 
@@ -104,7 +183,7 @@ def _buscar_credor_por_documento(documento_digitos):
 def importar_contas_fixas_csv(csv_file):
     """Importa contas fixas via CSV (colunas do template de contas fixas).
 
-    Colunas: CREDOR_CPF_CNPJ, REFERENCIA, DIA_VENCIMENTO, DATA_INICIO, ATIVA.
+    Colunas: CREDOR_CPF_CNPJ (ou CREDOR/NOME), REFERENCIA, DIA_VENCIMENTO (ou VENCIMENTO), DATA_INICIO, ATIVA.
     A conta é identificada pelo par credor + referência: se já existir, é atualizada.
     """
     from apps.pagamentos.domain_models.contas_fixas import ContaFixa
@@ -114,6 +193,7 @@ def importar_contas_fixas_csv(csv_file):
         csv_file,
         encodings=("utf-8-sig", "latin-1"),
         encoding_error_message="Erro de codificação: não foi possível ler o CSV.",
+        normalizar_cabecalho=True,
     )
     if erro:
         resultados["erros"].append(erro)
@@ -121,25 +201,34 @@ def importar_contas_fixas_csv(csv_file):
 
     for row in reader:
         try:
-            cpf_cnpj = "".join(ch for ch in (row["CREDOR_CPF_CNPJ"] or "") if ch.isdigit())
-            credor = _buscar_credor_por_documento(cpf_cnpj)
+            documento = _coluna(row, "CREDOR_CPF_CNPJ", "CPF_CNPJ", "CPF/CNPJ")
+            nome_credor = _coluna(row, "NOME_CREDOR", "CREDOR", "NOME", "CREDOR_NOME")
+            credor = None
+            if documento:
+                credor = _buscar_credor_por_documento("".join(ch for ch in documento if ch.isdigit()))
+            elif nome_credor:
+                encontrados = list(Credor.objects.filter(nome__iexact=nome_credor)[:2])
+                if len(encontrados) > 1:
+                    raise ValueError(f"mais de um credor chamado '{nome_credor}'; informe o CPF/CNPJ")
+                credor = encontrados[0] if encontrados else None
             if credor is None:
-                raise ValueError(f"credor com CPF/CNPJ '{row['CREDOR_CPF_CNPJ']}' não cadastrado")
+                raise ValueError(f"credor '{documento or nome_credor}' não cadastrado (importe os credores antes)")
 
-            referencia = (row["REFERENCIA"] or "").strip()
+            referencia = _coluna(row, "REFERENCIA", "REFERÊNCIA", "DETALHAMENTO", "DESCRICAO", "DESCRIÇÃO")
             if not referencia:
                 raise ValueError("REFERENCIA é obrigatória")
 
-            dia = int((row["DIA_VENCIMENTO"] or "").strip())
+            dia_txt = _coluna(row, "DIA_VENCIMENTO", "VENCIMENTO")
+            dia = _parse_data_csv(dia_txt).day if "/" in dia_txt or "-" in dia_txt else int(dia_txt)
             if not 1 <= dia <= 31:
                 raise ValueError("DIA_VENCIMENTO deve estar entre 1 e 31")
 
-            ativa_txt = (row.get("ATIVA") or "").strip().upper()
+            ativa_txt = _coluna(row, "ATIVA", "ATIVO").upper()
             if ativa_txt and ativa_txt not in _VALORES_VERDADEIROS | _VALORES_FALSOS:
                 raise ValueError(f"ATIVA inválido '{row.get('ATIVA')}' (use S ou N)")
 
             defaults = {"dia_vencimento": dia, "ativa": ativa_txt not in _VALORES_FALSOS}
-            data_inicio = _parse_data_csv(row.get("DATA_INICIO"))
+            data_inicio = _parse_data_csv(_coluna(row, "DATA_INICIO"))
             if data_inicio:
                 defaults["data_inicio"] = data_inicio
 

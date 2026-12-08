@@ -27,7 +27,7 @@
     <td class="fw-bold">{{ diaria.numero_siscac|default:"—" }}</td>
     <td>{{ diaria.data_saida|date:"d/m/Y" }} a {{ diaria.data_retorno|date:"d/m/Y" }}</td>
     <td>{{ diaria.cidade_destino }}</td>
-    <td>R$ {{ diaria.valor_total|default:0|floatformat:2 }}</td>
+    <td>{{ diaria.valor_total|default_if_none:0|br_currency }}</td>
     <td>
         <span class="badge bg-secondary">{{ diaria.status|default:"RASCUNHO" }}</span>
     </td>

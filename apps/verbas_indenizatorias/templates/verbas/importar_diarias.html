@@ -87,7 +87,7 @@
                                     <tr>
                                         <td class="text-muted small">{{ forloop.counter }}</td>
                                         <td>{{ item.beneficiario_nome }}</td>
-                                        <td>{{ item.data_solicitacao }}</td>
+                                        <td>{{ item.data_solicitacao_display|default:item.data_solicitacao }}</td>
                                         <td>{{ item.data_saida_display }}</td>
                                         <td>{{ item.data_retorno_display }}</td>
                                         <td>{{ item.cidade_origem }}</td>

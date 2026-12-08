@@ -58,8 +58,10 @@ def gerenciar_suprimento_view(request: HttpRequest, pk: int) -> HttpResponse:
             status=PrestacaoContasSuprimento.STATUS_ABERTA,
         )
 
+    # Despesas e envio da prestação são feitos pelo próprio suprido; o backoffice só acompanha.
     pode_editar = (
-        not _suprimento_encerrado(suprimento)
+        _pode_acessar_suprimento(request.user, suprimento)
+        and not _suprimento_encerrado(suprimento)
         and prestacao.status == PrestacaoContasSuprimento.STATUS_ABERTA
     )
 

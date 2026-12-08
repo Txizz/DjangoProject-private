@@ -27,7 +27,7 @@
 					<tr>
 						<td class="fw-bold text-muted">#{{ processo.id }}</td>
 						<td>{{ processo.credor|default:"-" }}</td>
-						<td>R$ {{ processo.valor_liquido|default:"0,00" }}</td>
+						<td>{{ processo.valor_liquido|default_if_none:0|br_currency }}</td>
 						<td><span class="badge bg-primary">{{ processo.status.opcao_status|default:"-" }}</span></td>
 					</tr>
 					{% empty %}
@@ -45,7 +45,7 @@
 			<h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-plus-circle"></i> Adicionar à Pauta</h6>
 		</div>
 		<div class="card-body p-0">
-			<form method="post" action="{% url 'pagamentos:montar_pauta_reuniao_detail' reuniao_id=reuniao.id %}">
+			<form method="post" action="{% url 'pagamentos:montar_pauta_reuniao_action' reuniao_id=reuniao.id %}">
 				{% csrf_token %}
 				<table class="table table-hover align-middle mb-0">
 					<thead class="table-dark">
@@ -57,7 +57,7 @@
 							<td><input type="checkbox" name="processos_selecionados" value="{{ processo.id }}" class="form-check-input item-check"></td>
 							<td class="fw-bold text-muted">#{{ processo.id }}</td>
 							<td>{{ processo.credor|default:"-" }}</td>
-							<td>R$ {{ processo.valor_liquido|default:"0,00" }}</td>
+							<td>{{ processo.valor_liquido|default_if_none:0|br_currency }}</td>
 						</tr>
 						{% empty %}
 						<tr><td colspan="4" class="text-center py-3 text-muted">Nenhum processo elegível disponível.</td></tr>

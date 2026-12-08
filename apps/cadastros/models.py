@@ -4,6 +4,8 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import F, Value
+from django.db.models.functions import Replace
 from simple_history.models import HistoricalRecords
 
 from commons.shared.field_validators import validar_cpf_cnpj
@@ -40,7 +42,13 @@ class ContasBancarias(models.Model):
 
     def __str__(self):
         """Retorna representação textual da conta bancária com titular, banco e agência."""
-        return f"Titular: {self.titular} - Banco: {self.banco} - Ag: {self.agencia} / Cc: {self.conta}"
+        partes = [
+            f"Banco: {self.banco}" if self.banco else "",
+            f"Ag: {self.agencia}" if self.agencia else "",
+            f"Cc: {self.conta}" if self.conta else "",
+        ]
+        dados = " / ".join(p for p in partes if p) or "Sem dados bancários"
+        return f"{self.titular} - {dados}" if self.titular else dados
 
 
 class Credor(models.Model):
@@ -99,4 +107,19 @@ class Credor(models.Model):
 
         if self.tipo == 'PJ' and len(documento) != 14:
             raise ValidationError({'cpf_cnpj': 'Para Pessoa Jurídica, informe um CNPJ com 14 dígitos.'})
+
+        if documento:
+            sem_mascara = F('cpf_cnpj')
+            for caractere in ('.', '-', '/', ' '):
+                sem_mascara = Replace(sem_mascara, Value(caractere), Value(''))
+            duplicado = (
+                self.__class__.objects.exclude(pk=self.pk)
+                .annotate(_documento=sem_mascara)
+                .filter(_documento=documento)
+                .first()
+            )
+            if duplicado:
+                raise ValidationError(
+                    {'cpf_cnpj': f'Já existe um credor com este CPF/CNPJ: {duplicado.nome} (#{duplicado.pk}).'}
+                )
 # Modelo DadosContribuinte migrado para fiscal.models

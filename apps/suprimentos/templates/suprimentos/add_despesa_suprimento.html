@@ -28,30 +28,37 @@
             <div class="col-md-3">
                 <label class="form-label small fw-bold text-muted">{{ form.data.label }}</label>
                 {{ form.data }}
+                {% for erro in form.data.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-bold text-muted">{{ form.estabelecimento.label }}</label>
                 {{ form.estabelecimento }}
+                {% for erro in form.estabelecimento.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-bold text-muted">{{ form.cnpj_cpf.label }}</label>
                 {{ form.cnpj_cpf }}
+                {% for erro in form.cnpj_cpf.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-bold text-muted">{{ form.nota_fiscal.label }}</label>
                 {{ form.nota_fiscal }}
+                {% for erro in form.nota_fiscal.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
             </div>
             <div class="col-md-5">
                 <label class="form-label small fw-bold text-muted">{{ form.detalhamento.label }}</label>
                 {{ form.detalhamento }}
+                {% for erro in form.detalhamento.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-bold text-muted">{{ form.valor.label }}</label>
                 {{ form.valor }}
+                {% for erro in form.valor.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-bold text-muted">{{ form.arquivo.label }}</label>
                 {{ form.arquivo }}
+                {% for erro in form.arquivo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
             </div>
         </div>
     {% endif %}

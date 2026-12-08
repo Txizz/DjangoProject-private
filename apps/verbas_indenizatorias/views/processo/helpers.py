@@ -11,6 +11,7 @@ from django.urls import reverse
 
 from apps.pagamentos.forms import PendenciaFormSet, ProcessoForm
 from apps.pagamentos.models import TiposDePagamento
+from apps.verbas_indenizatorias.constants import STATUS_VERBA_CANCELADA_VARIANTES
 from apps.verbas_indenizatorias.models import AuxilioRepresentacao, Diaria, Jeton, ReembolsoCombustivel
 
 from ..shared.registry import _get_tipos_documento_verbas
@@ -44,10 +45,13 @@ def _agregar_total(queryset, field_name):
 
 def _calcular_totais_verbas(processo):
     """Calcula total consolidado das verbas vinculadas ao processo."""
-    total_diarias = _agregar_total(Diaria.objects.filter(processo=processo), "valor_total")
-    total_reembolsos = _agregar_total(ReembolsoCombustivel.objects.filter(processo=processo), "valor_total")
-    total_jetons = _agregar_total(Jeton.objects.filter(processo=processo), "valor_total")
-    total_auxilios = _agregar_total(AuxilioRepresentacao.objects.filter(processo=processo), "valor_total")
+    def ativas(modelo):
+        return modelo.objects.filter(processo=processo).exclude(status__status_choice__in=STATUS_VERBA_CANCELADA_VARIANTES)
+
+    total_diarias = _agregar_total(ativas(Diaria), "valor_total")
+    total_reembolsos = _agregar_total(ativas(ReembolsoCombustivel), "valor_total")
+    total_jetons = _agregar_total(ativas(Jeton), "valor_total")
+    total_auxilios = _agregar_total(ativas(AuxilioRepresentacao), "valor_total")
 
     total_geral = total_diarias + total_reembolsos + total_jetons + total_auxilios
     return {

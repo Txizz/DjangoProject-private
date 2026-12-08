@@ -5,10 +5,16 @@
 {% block page_subtitle %}Notas fiscais aguardando liquidação{% endblock %}
 
 {% block page_actions %}
+{% if mostrar_todas %}
+<a href="?" class="btn btn-outline-primary btn-sm"><i class="bi bi-funnel"></i> Só pendentes de liquidação</a>
+{% else %}
+<a href="?todas=1" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-ul"></i> Mostrar notas de todos os processos</a>
+{% endif %}
 <a href="{% url 'pagamentos:home_detail' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
 {% endblock %}
 
 {% block filter_form %}
+{% if mostrar_todas %}<input type="hidden" name="todas" value="1">{% endif %}
 <div class="col-md-3">
 	<label class="small fw-bold text-secondary mb-1">{{ filter.form.numero_nota_fiscal.label }}</label>
 	{{ filter.form.numero_nota_fiscal }}
@@ -29,6 +35,8 @@
 <th data-campo="credor">Credor</th>
 <th data-campo="valor_bruto">Valor</th>
 <th data-campo="data_emissao">Emissão</th>
+<th class="no-sort">Fiscal do contrato</th>
+<th class="no-sort text-center">Ateste</th>
 <th class="text-center no-sort">Ações</th>
 {% endblock %}
 
@@ -36,19 +44,41 @@
 {% for nota in notas %}
 <tr>
 	<td class="fw-bold text-muted">{{ nota.numero_nota_fiscal|default:"-" }}</td>
-	<td><a href="{% url 'pagamentos:process_detail' pk=nota.processo.id %}">#{{ nota.processo.id }}</a></td>
+	<td>
+		{% if perms.pagamentos.pode_visualizar_processos_pagamento %}
+		<a href="{% url 'pagamentos:process_detail' pk=nota.processo.id %}">#{{ nota.processo.id }}</a>
+		{% else %}#{{ nota.processo.id }}{% endif %}
+		<div class="small text-muted">{{ nota.processo.status|default:"" }}</div>
+	</td>
 	<td>{{ nota.processo.credor|default:"-" }}</td>
-	<td class="fw-bold">R$ {{ nota.valor_bruto|default:"0,00" }}</td>
+	<td class="fw-bold">{{ nota.valor_bruto|default_if_none:0|br_currency }}</td>
 	<td>{{ nota.data_emissao|date:"d/m/Y"|default:"-" }}</td>
+	<td class="small">{% with f=nota.liquidacao.fiscal_contrato %}{% if f %}{{ f.get_full_name|default:f.username }}{% else %}<span class="text-danger">Não definido</span>{% endif %}{% endwith %}</td>
 	<td class="text-center">
-		{% if pode_interagir %}
-		<a href="{% url 'pagamentos:process_detail' pk=nota.processo.id %}" class="btn btn-sm btn-primary">
-			<i class="bi bi-arrow-right-circle"></i> Processar
-		</a>
+		{% if nota.atestada %}<span class="badge bg-success">Atestada</span>{% else %}<span class="badge bg-warning text-dark">Aguardando ateste</span>{% endif %}
+	</td>
+	<td class="text-center text-nowrap">
+		{% if nota.documento_vinculado %}
+		<a href="{% url 'pagamentos:arquivo_seguro_detail' 'fiscal' nota.id %}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Ver nota fiscal"><i class="bi bi-eye"></i></a>
+		{% endif %}
+		{% if nota.processo.status.opcao_status|upper in "A EMPENHAR|AGUARDANDO LIQUIDAÇÃO" or nota.processo.em_contingencia %}{% if perms.pagamentos.operador_contas_a_pagar or nota.liquidacao.fiscal_contrato_id == request.user.id %}
+		<form method="post" action="{% url 'pagamentos:alternar_ateste_nota_action' pk=nota.id %}" class="d-inline">
+			{% csrf_token %}
+			{% if nota.atestada %}
+			<input type="hidden" name="estado_alvo" value="false">
+			<button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Revogar o ateste desta nota?')"><i class="bi bi-arrow-counterclockwise"></i> Revogar</button>
+			{% else %}
+			<input type="hidden" name="estado_alvo" value="true">
+			<button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Confirmar o ateste da nota {{ nota.numero_nota_fiscal|escapejs }}?')"><i class="bi bi-check2-circle"></i> Atestar</button>
+			{% endif %}
+		</form>
+		{% endif %}{% endif %}
+		{% if perms.pagamentos.pode_visualizar_processos_pagamento %}
+		<a href="{% url 'pagamentos:process_detail' pk=nota.processo.id %}" class="btn btn-sm btn-primary"><i class="bi bi-arrow-right-circle"></i> Processo</a>
 		{% endif %}
 	</td>
 </tr>
 {% empty %}
-<tr><td colspan="6" class="text-center py-4 text-muted">Nenhuma nota aguardando liquidação.</td></tr>
+<tr><td colspan="8" class="text-center py-4 text-muted">Nenhuma nota fiscal encontrada.</td></tr>
 {% endfor %}
 {% endblock %}

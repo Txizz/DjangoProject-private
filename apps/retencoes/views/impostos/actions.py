@@ -11,7 +11,13 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.cadastros.models import Credor
-from apps.pagamentos.domain_models import Processo, StatusChoicesProcesso, TiposDePagamento
+from apps.pagamentos.domain_models import (
+    Processo,
+    ProcessoStatus,
+    StatusChoicesProcesso,
+    TiposDePagamento,
+)
+from apps.pagamentos.services.formas_pagamento import BOLETO, obter_forma_pagamento
 from apps.retencoes.models import RetencaoImposto
 from apps.retencoes.services.impostos import (
     anexar_guia_comprovante_relatorio_em_processos,
@@ -19,6 +25,13 @@ from apps.retencoes.services.impostos import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _processo_origem_cancelado(retencao):
+    """Retenção cujo processo de origem foi cancelado não deve ser recolhida."""
+    processo = retencao.nota_fiscal.processo if retencao.nota_fiscal_id else None
+    status = processo.status.opcao_status.upper() if processo and processo.status else ""
+    return status == ProcessoStatus.CANCELADO_ANULADO
 
 
 @require_POST
@@ -53,10 +66,19 @@ def agrupar_retencoes_action(request: HttpRequest) -> HttpResponse:
                 "codigo",
                 "status",
                 "beneficiario",
-                "nota_fiscal",
+                "nota_fiscal__processo__status",
             )
             .filter(id__in=selecionados, processo_pagamento__isnull=True)
         )
+
+        canceladas = [r for r in retencoes if _processo_origem_cancelado(r)]
+        if canceladas:
+            retencoes = [r for r in retencoes if r not in canceladas]
+            messages.warning(
+                request,
+                f"{len(canceladas)} retenção(ões) ficaram fora do agrupamento porque o processo de origem "
+                f"foi cancelado: {', '.join(f'NF {r.nota_fiscal.numero_nota_fiscal}' for r in canceladas)}.",
+            )
 
         if not retencoes:
             messages.warning(request, "Nenhuma retenção elegível para agrupamento foi encontrada.")
@@ -68,8 +90,8 @@ def agrupar_retencoes_action(request: HttpRequest) -> HttpResponse:
             return redirect('retencoes:impostos_list')
 
         status_padrao, _ = StatusChoicesProcesso.objects.get_or_create(
-            status_choice__iexact="A PAGAR - PENDENTE AUTORIZAÇÃO",
-            defaults={"status_choice": "A PAGAR - PENDENTE AUTORIZAÇÃO"},
+            opcao_status__iexact="A PAGAR - PENDENTE AUTORIZAÇÃO",
+            defaults={"opcao_status": "A PAGAR - PENDENTE AUTORIZAÇÃO"},
         )
 
         credor_orgao, _ = Credor.objects.get_or_create(
@@ -81,6 +103,9 @@ def agrupar_retencoes_action(request: HttpRequest) -> HttpResponse:
             tipo_pagamento="IMPOSTOS"
         )
 
+        # A guia de recolhimento (DARF) é paga por código de barras.
+        forma_pagamento = obter_forma_pagamento(BOLETO)
+
         novo_processo = Processo.objects.create(
             credor=credor_orgao,
             valor_bruto=total_impostos,
@@ -89,6 +114,7 @@ def agrupar_retencoes_action(request: HttpRequest) -> HttpResponse:
             observacao="Gerado automaticamente.",
             status=status_padrao,
             tipo_pagamento=tipo_pagamento_impostos,
+            forma_pagamento=forma_pagamento,
         )
         logger.info("mutation=agrupar_retencoes novo_processo_id=%s user_id=%s", novo_processo.id, request.user.pk)
 

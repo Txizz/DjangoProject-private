@@ -6,8 +6,8 @@ import logging
 logger = logging.getLogger(__name__)
 
 from django.contrib import messages
-from django.contrib.auth.decorators import permission_required
-from django.core.exceptions import ValidationError
+from django.contrib.auth.decorators import permission_required, user_passes_test
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -98,8 +98,17 @@ _PERMISSAO_POR_STATUS_CONTINGENCIA = {
 }
 
 
+def pode_acessar_contingencias(user):
+    """Operador ou quem aprova alguma etapa da contingência (supervisor, ordenador, conselho, contadora)."""
+    if user.has_perm("pagamentos.operador_contas_a_pagar"):
+        return True
+    if any(user.has_perm(perm) for perm in _PERMISSAO_POR_STATUS_CONTINGENCIA.values()):
+        return True
+    raise PermissionDenied
+
+
 @require_POST
-@permission_required("pagamentos.operador_contas_a_pagar", raise_exception=True)
+@user_passes_test(pode_acessar_contingencias)
 def analisar_contingencia_action(request: HttpRequest, pk: int) -> HttpResponse:
     """Aprova ou rejeita uma contingencia pendente."""
     acao = (request.POST.get("action", "")).strip()
@@ -168,4 +177,5 @@ def analisar_contingencia_action(request: HttpRequest, pk: int) -> HttpResponse:
 __all__ = [
     "add_contingencia_action",
     "analisar_contingencia_action",
+    "pode_acessar_contingencias",
 ]

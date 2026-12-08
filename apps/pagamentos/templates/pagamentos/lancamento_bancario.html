@@ -2,96 +2,106 @@
 
 {% block page_title %}Lançamento Bancário{% endblock %}
 
-{% block detail_body %}
-<div class="container mt-4 mb-5">
-	<div class="d-flex justify-content-between align-items-center mb-4">
-		<div>
-			<h3 class="mb-0 fw-bold"><i class="bi bi-bank text-primary me-2"></i> Lançamento Bancário</h3>
-			<p class="text-muted mb-0">Registrar pagamentos no sistema bancário</p>
-		</div>
-		<a href="{% url 'pagamentos:home_detail' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar</a>
+{% block detail_header %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+	<div>
+		<h4 class="mb-0 fw-bold"><i class="bi bi-bank text-primary me-2"></i> Lançamento Bancário</h4>
+		<p class="text-muted mb-0">Lance os pagamentos autorizados no banco e marque-os como lançados.</p>
 	</div>
+	<a href="{% url 'pagamentos:contas_a_pagar_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Contas a Pagar</a>
+</div>
+{% endblock %}
 
-	{% if messages %}
-	{% for message in messages %}
-	<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-		{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+{% block detail_body %}
+
+{# Totais por forma de pagamento #}
+<div class="row g-3 mb-4">
+	{% for forma, valor in totais.items %}
+	<div class="col-6 col-md-3">
+		<div class="card border-0 shadow-sm text-center h-100"><div class="card-body py-3">
+			<div class="text-muted small">{{ forma }}</div>
+			<div class="fw-bold fs-5">{{ valor|br_currency }}</div>
+		</div></div>
 	</div>
 	{% endfor %}
-	{% endif %}
-
-	{# Totais Consolidados #}
-	<div class="row g-3 mb-4">
-		{% for total in totais_consolidados %}
-		<div class="col-md-3">
-			<div class="card border-0 shadow-sm text-center h-100">
-				<div class="card-body py-3">
-					<div class="text-muted small">{{ total.label }}</div>
-					<div class="fw-bold fs-5">R$ {{ total.valor|default:"0,00" }}</div>
-				</div>
-			</div>
-		</div>
-		{% endfor %}
+	<div class="col-6 col-md-3">
+		<div class="card border-0 shadow-sm text-center h-100 bg-light"><div class="card-body py-3">
+			<div class="text-muted small">A lançar / Lançado</div>
+			<div class="fw-bold fs-6">{{ total_a_pagar|br_currency }} / {{ total_lancados|br_currency }}</div>
+		</div></div>
 	</div>
+</div>
 
-	{# Processos a pagar #}
-	<div class="card shadow-sm border-0 mb-4">
-		<div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-			<h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-hourglass-split text-warning"></i> A Pagar ({{ processos_a_pagar|length }})</h6>
-			<span class="text-muted small">Total: R$ {{ totais_a_pagar.total|default:"0,00" }}</span>
-		</div>
-		<div class="card-body p-0">
-			<table class="table table-hover align-middle mb-0">
-				<thead class="table-dark">
-					<tr><th>#</th><th>Credor</th><th>Conta</th><th>Valor Líquido</th><th>Empenho</th><th class="text-center">Ação</th></tr>
-				</thead>
-				<tbody>
-					{% for processo in processos_a_pagar %}
-					<tr>
-						<td class="fw-bold text-muted">#{{ processo.id }}</td>
-						<td>{{ processo.credor|default:"-" }}</td>
-						<td>{{ processo.credor.conta|default:"-" }}</td>
-						<td class="fw-bold">R$ {{ processo.valor_liquido|default:"0,00" }}</td>
-						<td>{{ processo.n_nota_empenho|default:"-" }}</td>
-						<td class="text-center">
-							<a href="{% url 'pagamentos:process_detail' pk=processo.id %}" class="btn btn-sm btn-outline-primary">
-								<i class="bi bi-eye"></i>
-							</a>
-						</td>
-					</tr>
-					{% empty %}
-					<tr><td colspan="6" class="text-center py-3 text-muted">Nenhum processo a pagar.</td></tr>
-					{% endfor %}
-				</tbody>
-			</table>
-		</div>
+{% if ignorados %}
+<div class="alert alert-warning small">
+	<i class="bi bi-info-circle"></i> {{ ignorados }} processo(s) selecionado(s) não aparecem aqui porque ainda não foram autorizados pelo ordenador.
+</div>
+{% endif %}
+
+{% for secao in secoes %}
+<div class="card shadow-sm border-0 mb-4">
+	<div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+		<h6 class="mb-0 fw-bold text-secondary">
+			{% if secao.lancado %}<i class="bi bi-check-circle text-success"></i> Lançados — aguardando comprovante{% else %}<i class="bi bi-hourglass-split text-warning"></i> Autorizados — a lançar{% endif %}
+			({{ secao.itens|length }})
+		</h6>
 	</div>
-
-	{# Processos lançados #}
-	<div class="card shadow-sm border-0">
-		<div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-			<h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-check-circle text-success"></i> Lançados ({{ processos_lancados|length }})</h6>
-			<span class="text-muted small">Total: R$ {{ totais_lancados.total|default:"0,00" }}</span>
-		</div>
-		<div class="card-body p-0">
-			<table class="table table-hover align-middle mb-0">
-				<thead class="table-dark">
-					<tr><th>#</th><th>Credor</th><th>Valor Líquido</th><th>Empenho</th></tr>
-				</thead>
-				<tbody>
-					{% for processo in processos_lancados %}
-					<tr>
-						<td class="fw-bold text-muted">#{{ processo.id }}</td>
-						<td>{{ processo.credor|default:"-" }}</td>
-						<td class="fw-bold">R$ {{ processo.valor_liquido|default:"0,00" }}</td>
-						<td>{{ processo.n_nota_empenho|default:"-" }}</td>
-					</tr>
-					{% empty %}
-					<tr><td colspan="4" class="text-center py-3 text-muted">Nenhum processo lançado.</td></tr>
-					{% endfor %}
-				</tbody>
-			</table>
+	<div class="card-body p-0">
+		<div class="table-responsive">
+		<table class="table table-hover align-middle mb-0">
+			<thead class="table-dark">
+				<tr><th>#</th><th>Credor</th><th>Forma</th><th>Dados para pagamento</th><th class="text-end">Valor Líquido</th><th>Vencimento</th><th class="text-center">Ação</th></tr>
+			</thead>
+			<tbody>
+				{% for item in secao.itens %}
+				{% with processo=item.processo dados=item.dados_pagamento %}
+				<tr>
+					<td class="fw-bold text-muted"><a href="{% url 'pagamentos:process_detail' pk=processo.id %}" target="_blank">#{{ processo.id }}</a></td>
+					<td>{{ processo.credor|default:"-" }}<div class="small text-muted">{{ processo.credor.cpf_cnpj|default:"" }}</div></td>
+					<td class="small">{{ processo.forma_pagamento|default:"-" }}</td>
+					<td class="small">
+						{% if dados.tipo == "pix" %}
+							PIX: <code>{{ dados.chave_pix|default:"chave não cadastrada" }}</code>
+						{% elif dados.tipo == "transferencia" %}
+							Banco {{ dados.banco|default:"-" }} · Ag. {{ dados.agencia|default:"-" }} · Conta {{ dados.conta|default:"-" }}
+						{% elif dados.tipo == "codigo_barras" %}
+							{% for codigo in dados.codigos_barras %}<code class="d-block">{{ codigo }}</code>{% empty %}<span class="text-danger">Sem código de barras extraído</span>{% endfor %}
+						{% else %}
+							Remessa bancária
+						{% endif %}
+					</td>
+					<td class="text-end fw-bold">{{ processo.valor_liquido|br_currency }}</td>
+					<td>{{ processo.data_vencimento|date:"d/m/Y"|default:"-" }}</td>
+					<td class="text-center">
+						{% if secao.lancado %}
+						<form method="post" action="{% url 'pagamentos:desmarcar_lancamento_action' %}" class="d-inline">
+							{% csrf_token %}
+							<input type="hidden" name="processo_id" value="{{ processo.id }}">
+							<button type="submit" class="btn btn-sm btn-outline-secondary" onclick="return confirm('Desfazer o lançamento do processo #{{ processo.id }}?')"><i class="bi bi-arrow-counterclockwise"></i> Desfazer</button>
+						</form>
+						{% else %}
+						<form method="post" action="{% url 'pagamentos:marcar_como_lancado_action' %}" class="d-inline">
+							{% csrf_token %}
+							<input type="hidden" name="processo_id" value="{{ processo.id }}">
+							<button type="submit" class="btn btn-sm btn-success fw-bold"><i class="bi bi-check2"></i> Marcar como lançado</button>
+						</form>
+						{% endif %}
+					</td>
+				</tr>
+				{% endwith %}
+				{% empty %}
+				<tr><td colspan="7" class="text-center py-3 text-muted">Nenhum processo.</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
 		</div>
 	</div>
 </div>
+{% endfor %}
+
+{% if total_lancados %}
+<div class="text-end">
+	<a href="{% url 'pagamentos:comprovantes_list' %}" class="btn btn-success fw-bold"><i class="bi bi-receipt"></i> Ir para Comprovantes</a>
+</div>
+{% endif %}
 {% endblock %}

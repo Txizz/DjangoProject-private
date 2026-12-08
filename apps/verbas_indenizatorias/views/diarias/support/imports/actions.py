@@ -25,9 +25,10 @@ def importar_diarias_action(request):
     if action == "confirmar":
         preview_items = request.session.pop(_PREVIEW_SESSION_KEY, None)
         modo_assinado = bool(request.session.pop(_MODE_SESSION_KEY, False))
+        request.session.pop(_PREVIEW_ERRORS_SESSION_KEY, None)
 
         if not isinstance(preview_items, list) or not preview_items:
-            messages.error(request, "Sessao expirada ou previa nao encontrada. Por favor, importe o arquivo novamente.")
+            messages.error(request, "Sessão expirada ou prévia não encontrada. Por favor, importe o arquivo novamente.")
             return redirect("verbas_indenizatorias:importar_diarias_detail")
 
         resultados = confirmar_diarias_lote_com_modo(
@@ -55,7 +56,7 @@ def importar_diarias_action(request):
         request.session.pop(_RESULTS_SESSION_KEY, None)
         return redirect("verbas_indenizatorias:importar_diarias_detail")
 
-    messages.error(request, "Nenhuma planilha foi enviada para importacao.")
+    messages.error(request, "Nenhuma planilha foi enviada para importação.")
     return redirect("verbas_indenizatorias:importar_diarias_detail")
 
 

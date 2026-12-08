@@ -34,7 +34,7 @@
 <tr>
     <td>{{ item.tipo|default:"—" }}</td>
     <td>{{ item.cargo_funcao|default:"—" }}</td>
-    <td class="text-end fw-bold text-success">R$ {{ item.valor_unitario|floatformat:2 }}</td>
+    <td class="text-end fw-bold text-success">{{ item.valor_unitario|br_currency }}</td>
     <td class="text-center">
         {% if perms.verbas_indenizatorias.pode_gerenciar_tabela_valores_unitarios %}
         <a href="{% url 'verbas_indenizatorias:tabela_valor_unitario_edit' pk=item.id %}" class="btn btn-sm btn-outline-primary py-0" title="Editar">

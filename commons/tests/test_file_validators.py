@@ -14,10 +14,23 @@ def _make_file(content: bytes, name: str = "test.pdf") -> InMemoryUploadedFile:
 
 
 # Cabeçalhos mínimos reais por tipo MIME
-_PDF_MAGIC = b"%PDF-1.4" + b"\x00" * 500
 _JPEG_MAGIC = b"\xff\xd8\xff\xe0" + b"\x00" * 500
 _PNG_MAGIC = b"\x89PNG\r\n\x1a\n" + b"\x00" * 500
 _ZIP_MAGIC = b"PK\x03\x04" + b"\x00" * 500
+
+def _pdf_valido():
+    import io
+
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+_PDF_MAGIC = _pdf_valido()
 
 
 @pytest.fixture

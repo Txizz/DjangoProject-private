@@ -9,11 +9,12 @@ from django.db.models import F
 from django.shortcuts import redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from apps.pagamentos.domain_models import DocumentoProcesso, TiposDeDocumento
+from apps.pagamentos.domain_models import DocumentoProcesso
 from apps.pagamentos.validators import (
     STATUS_BLOQUEADOS_TOTAL,
     STATUS_SOMENTE_DOCUMENTOS,
 )
+from commons.shared.document_services import obter_ou_criar_tipo_documento
 
 
 def _salvar_processo_completo(processo_form, mutator_func=None, **formsets):
@@ -50,22 +51,23 @@ def _registrar_empenho_e_anexar_siscac(processo, n_empenho, data_empenho_str, si
     campos `n_nota_empenho` e `data_empenho`.
     """
     data_empenho = datetime.strptime(data_empenho_str, "%Y-%m-%d").date()
-    processo.registrar_documento_orcamentario(
-        numero_nota_empenho=n_empenho,
-        data_empenho=data_empenho,
-        ano_exercicio=ano_exercicio or data_empenho.year,
-    )
 
+    # O arquivo SISCAC entra primeiro para servir de lastro ao registro do empenho.
     if siscac_file:
-        tipo_doc, _ = TiposDeDocumento.objects.get_or_create(
-            tipo_documento__iexact="DOCUMENTOS ORÇAMENTÁRIOS",
-            defaults={"tipo_documento": "DOCUMENTOS ORÇAMENTÁRIOS"},
+        tipo_doc = obter_ou_criar_tipo_documento(
+            "DOCUMENTOS ORÇAMENTÁRIOS",
+            tipo_pagamento=processo.tipo_pagamento if processo.tipo_pagamento_id else None,
         )
         processo.documentos.all().update(ordem=F("ordem") + 1)
         DocumentoProcesso.objects.create(
             processo=processo, arquivo=siscac_file, tipo=tipo_doc, ordem=1
         )
 
+    processo.registrar_documento_orcamentario(
+        numero_nota_empenho=n_empenho,
+        data_empenho=data_empenho,
+        ano_exercicio=ano_exercicio or data_empenho.year,
+    )
     processo.save()
 
 

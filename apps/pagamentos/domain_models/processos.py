@@ -155,12 +155,12 @@ class Processo(models.Model):
     credor = models.ForeignKey("cadastros.Credor", on_delete=models.PROTECT, blank=False, null=False)
     valor_bruto = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, validators=[MinValueValidator(0)])
     valor_liquido = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, validators=[MinValueValidator(0)])
-    n_pagamento_siscac = models.CharField(max_length=50, blank=True, null=True)
-    data_vencimento = models.DateField(blank=True, null=True)
-    data_pagamento = models.DateField(blank=True, null=True)
+    n_pagamento_siscac = models.CharField("Nº Pagamento SISCAC", max_length=50, blank=True, null=True)
+    data_vencimento = models.DateField("Data de Vencimento", blank=True, null=True)
+    data_pagamento = models.DateField("Data de Pagamento", blank=True, null=True)
     forma_pagamento = models.ForeignKey("pagamentos.FormasPagamento", on_delete=models.PROTECT, blank=False, null=False)
     tipo_pagamento = models.ForeignKey("pagamentos.TiposPagamento", on_delete=models.PROTECT, blank=False, null=False)
-    observacao = models.CharField(max_length=200, blank=True, null=True)
+    observacao = models.CharField("Observação", max_length=200, blank=True, null=True)
     conta = models.ForeignKey(
         "cadastros.ContasBancarias",
         on_delete=models.SET_NULL,
@@ -255,22 +255,7 @@ class Processo(models.Model):
             ano_exercicio = data_empenho.year
 
         if any(value not in (None, "") for value in (numero_nota_empenho, data_empenho, ano_exercicio)):
-            if not atual or not getattr(atual, "arquivo", None) or not getattr(atual, "tipo", None):
-                raise ValidationError(
-                    "DocumentoOrcamentario exige arquivo e tipo obrigatórios. "
-                    "Cadastre o documento orçamentário completo antes de atualizar metadados de empenho."
-                )
-
-            from apps.pagamentos.domain_models.documentos import DocumentoOrcamentario
-
-            DocumentoOrcamentario.objects.create(
-                processo=self,
-                arquivo=atual.arquivo,
-                tipo=atual.tipo,
-                numero_nota_empenho=numero_nota_empenho,
-                data_empenho=data_empenho,
-                ano_exercicio=ano_exercicio,
-            )
+            self._criar_documento_orcamentario(numero_nota_empenho, data_empenho, ano_exercicio)
 
         self._pending_documento_orcamentario = {}
 
@@ -314,7 +299,6 @@ class Processo(models.Model):
 
     def registrar_documento_orcamentario(self, numero_nota_empenho=None, data_empenho=None, ano_exercicio=None):
         """Registra um novo documento orçamentário mantendo histórico de versões."""
-        from apps.pagamentos.domain_models.documentos import DocumentoOrcamentario
 
         if isinstance(data_empenho, str):
             data_empenho = datetime.strptime(data_empenho, "%Y-%m-%d").date()
@@ -325,21 +309,48 @@ class Processo(models.Model):
         if not any(value not in (None, "") for value in (numero_nota_empenho, data_empenho, ano_exercicio)):
             return None
 
-        atual = self.documento_orcamentario_principal
-        if not atual or not getattr(atual, "arquivo", None) or not getattr(atual, "tipo", None):
-            raise ValidationError(
-                "DocumentoOrcamentario exige arquivo e tipo obrigatórios. "
-                "Cadastre o documento orçamentário completo antes de registrar metadados de empenho."
-            )
+        return self._criar_documento_orcamentario(numero_nota_empenho, data_empenho, ano_exercicio)
 
-        return DocumentoOrcamentario.objects.create(
+    def _fonte_documento_orcamentario(self):
+        """Arquivo/tipo que lastreiam o empenho: versão anterior, ou o anexo "DOCUMENTOS ORÇAMENTÁRIOS" do processo.
+
+        Sem nenhum anexo (ex.: empenho informado já no cadastro), o registro fica sem arquivo e o
+        lastro é exigido depois pelo turnpike de avanço de status.
+        """
+        from commons.shared.document_services import obter_ou_criar_tipo_documento
+
+        atual = self.documento_orcamentario_principal
+        if atual and getattr(atual, "arquivo", None) and atual.tipo_id:
+            return atual.arquivo, atual.tipo
+        anexo = (
+            self.documentos.filter(tipo__tipo_documento__iexact="DOCUMENTOS ORÇAMENTÁRIOS")
+            .exclude(arquivo="")
+            .order_by("-id")
+            .first()
+        )
+        if anexo:
+            return anexo.arquivo, anexo.tipo
+        tipo = obter_ou_criar_tipo_documento(
+            "DOCUMENTOS ORÇAMENTÁRIOS",
+            tipo_pagamento=self.tipo_pagamento if self.tipo_pagamento_id else None,
+        )
+        return "", tipo
+
+    def _criar_documento_orcamentario(self, numero_nota_empenho, data_empenho, ano_exercicio):
+        """Cria nova versão do documento orçamentário (histórico preservado)."""
+        from apps.pagamentos.domain_models.documentos import DocumentoOrcamentario
+
+        arquivo, tipo = self._fonte_documento_orcamentario()
+        documento = DocumentoOrcamentario(
             processo=self,
-            arquivo=atual.arquivo,
-            tipo=atual.tipo,
+            tipo=tipo,
             numero_nota_empenho=numero_nota_empenho,
             data_empenho=data_empenho,
             ano_exercicio=ano_exercicio,
         )
+        documento.arquivo = arquivo.name if hasattr(arquivo, "name") else arquivo
+        documento.save()
+        return documento
 
     def save(self, *args, **kwargs):
         """Aplica regras de selo de domínio e persiste documentos orçamentários pendentes."""
@@ -441,7 +452,7 @@ class Processo(models.Model):
     def definir_status_inicial(self, trigger_a_empenhar):
         """Configura o status inicial do processo durante o cadastro."""
         nome_status = (
-            ProcessoStatus.A_EMPENHAR if trigger_a_empenhar else ProcessoStatus.A_PAGAR_PENDENTE_AUTORIZACAO
+            ProcessoStatus.A_EMPENHAR if trigger_a_empenhar else ProcessoStatus.AGUARDANDO_LIQUIDACAO
         )
         self._atribuir_status_manual(nome_status)
 

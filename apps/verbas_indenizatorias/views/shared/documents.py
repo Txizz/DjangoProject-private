@@ -155,7 +155,7 @@ def _processar_edicao_verba_com_upload(
             form.save()
             messages.success(request, success_message)
             return None, True
-        messages.error(request, "Erro ao salvar. Verifique os campos.")
+        messages.error(request, "Erro ao salvar. Verifique os campos destacados.")
         return form, False
 
     return form_class(instance=instancia), False

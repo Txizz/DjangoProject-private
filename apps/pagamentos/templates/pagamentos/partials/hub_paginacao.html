@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<div class="d-flex justify-content-end align-items-center gap-2 px-2 py-1 border-top small">
+	{% if page.has_previous %}<a class="btn btn-sm btn-link py-0" href="?{{ param }}={{ page.previous_page_number }}">&laquo;</a>{% endif %}
+	<span class="text-muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+	{% if page.has_next %}<a class="btn btn-sm btn-link py-0" href="?{{ param }}={{ page.next_page_number }}">&raquo;</a>{% endif %}
+</div>
+{% endif %}

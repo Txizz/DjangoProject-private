@@ -9,7 +9,8 @@ from django.views.decorators.http import require_GET
 @permission_required("verbas_indenizatorias.pode_importar_diarias", raise_exception=True)
 def importar_diarias_view(request):
     """Renderiza painel de importacao preservando modo de solicitacao assinada em sessao."""
-    preview = request.session.pop("importar_diarias_preview", None)
+    # A prévia fica na sessão até o usuário confirmar ou cancelar: a confirmação a lê de lá.
+    preview = request.session.get("importar_diarias_preview")
     erros_preview = request.session.pop("importar_diarias_preview_erros", None)
     resultados = request.session.pop("importar_diarias_resultados", None)
     context = {

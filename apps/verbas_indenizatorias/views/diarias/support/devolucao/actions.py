@@ -4,6 +4,8 @@ import logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 
@@ -12,6 +14,7 @@ from apps.verbas_indenizatorias.models import Diaria
 from apps.verbas_indenizatorias.services.devolucao_diarias import (
     registrar_devolucao_diaria,
 )
+from commons.shared.text_tools import format_brl_currency
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +23,6 @@ logger = logging.getLogger(__name__)
 @permission_required("verbas_indenizatorias.pode_gerenciar_diarias", raise_exception=True)
 def registrar_devolucao_diaria_action(request, pk):
     """Persiste devolucao vinculada a diaria a partir do POST do formulario."""
-    diaria = get_object_or_404(Diaria.objects.select_for_update(), pk=pk)
     form = DevolucaoDiariaForm(request.POST)
 
     if not form.is_valid():
@@ -30,9 +32,11 @@ def registrar_devolucao_diaria_action(request, pk):
         return redirect("verbas_indenizatorias:devolucao_diaria_create", pk=pk)
 
     try:
-        devolucao = registrar_devolucao_diaria(diaria, form, request.user)
-    except Exception as exc:
-        messages.error(request, f"Dados invalidos: {exc}")
+        with transaction.atomic():
+            diaria = get_object_or_404(Diaria.objects.select_for_update(), pk=pk)
+            devolucao = registrar_devolucao_diaria(diaria, form, request.user)
+    except ValidationError as exc:
+        messages.error(request, f"Dados inválidos: {'; '.join(exc.messages)}")
         return redirect("verbas_indenizatorias:devolucao_diaria_create", pk=pk)
 
     logger.info(
@@ -42,7 +46,7 @@ def registrar_devolucao_diaria_action(request, pk):
         request.user.pk,
         devolucao.valor_devolvido,
     )
-    messages.success(request, f"Devolucao de R$ {devolucao.valor_devolvido} registrada com sucesso.")
+    messages.success(request, f"Devolução de {format_brl_currency(devolucao.valor_devolvido)} registrada com sucesso.")
     return redirect("verbas_indenizatorias:diaria_detail", pk=pk)
 
 

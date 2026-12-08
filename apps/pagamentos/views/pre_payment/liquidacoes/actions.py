@@ -15,10 +15,15 @@ from apps.retencoes.models import DocumentoFiscal, LiquidacaoDocumentoFiscal
 
 logger = logging.getLogger(__name__)
 
+# Ateste só muda enquanto o processo está na liquidação (antes de seguir para pagamento).
+_STATUS_ATESTE_EDITAVEL = {ProcessoStatus.A_EMPENHAR.value, ProcessoStatus.AGUARDANDO_LIQUIDACAO.value}
+
 
 @require_POST
 def alternar_ateste_nota_action(request: HttpRequest, pk: int) -> HttpResponse:
-    """Permite definir explicitamente o estado de ateste de uma nota pelo painel."""
+    """Fiscal do contrato (ou contas a pagar) atesta ou revoga o ateste de uma nota fiscal."""
+    from apps.pagamentos.views.pre_payment.cadastro.actions import _atualizar_pendencia_ateste
+
     estado_bruto = (request.POST.get("estado_alvo") or "").strip().lower()
     if estado_bruto not in {"true", "false", "1", "0", "on", "off"}:
         messages.error(request, "Estado alvo de ateste inválido.")
@@ -27,21 +32,34 @@ def alternar_ateste_nota_action(request: HttpRequest, pk: int) -> HttpResponse:
     estado_alvo = estado_bruto in {"true", "1", "on"}
 
     with transaction.atomic():
-        nota = get_object_or_404(DocumentoFiscal.objects.select_for_update(), id=pk)
+        nota = get_object_or_404(DocumentoFiscal.objects.select_for_update().select_related("processo"), id=pk)
         liquidacao, _ = LiquidacaoDocumentoFiscal.objects.select_for_update().get_or_create(documento_fiscal=nota)
 
-        if liquidacao.fiscal_contrato_id != request.user.pk and not request.user.has_perm("pagamentos.operador_contas_a_pagar"):
+        eh_fiscal = liquidacao.fiscal_contrato_id == request.user.pk
+        if not eh_fiscal and not request.user.has_perm("pagamentos.operador_contas_a_pagar"):
             raise PermissionDenied
+        status_processo = (nota.processo.status.opcao_status if nota.processo.status_id else "").upper()
+        if status_processo not in _STATUS_ATESTE_EDITAVEL and not nota.processo.em_contingencia:
+            messages.error(
+                request,
+                f"O processo #{nota.processo_id} já saiu da liquidação ({nota.processo.status}): "
+                "o ateste não pode mais ser alterado.",
+            )
+            return redirect("pagamentos:liquidacoes_list")
+
         if nota.atestada != estado_alvo:
             nota.atestada = estado_alvo
             nota.save(update_fields=["atestada"])
-            logger.info("mutation=alternar_ateste_nota nota_id=%s user_id=%s atestada=%s", nota.pk, request.user.pk, nota.atestada)
+            _atualizar_pendencia_ateste(nota.processo, nota)
+            logger.info(
+                "mutation=alternar_ateste_nota nota_id=%s user_id=%s atestada=%s",
+                nota.pk, request.user.pk, nota.atestada,
+            )
 
-    if nota.atestada == estado_alvo:
-        if estado_alvo:
-            messages.success(request, f"Nota Fiscal #{nota.numero_nota_fiscal} ATESTADA com sucesso!")
-        else:
-            messages.warning(request, f"Ateste da Nota Fiscal #{nota.numero_nota_fiscal} foi revogado.")
+    if estado_alvo:
+        messages.success(request, f"Nota Fiscal {nota.numero_nota_fiscal} ATESTADA com sucesso!")
+    else:
+        messages.warning(request, f"Ateste da Nota Fiscal {nota.numero_nota_fiscal} foi revogado.")
 
     return redirect("pagamentos:liquidacoes_list")
 

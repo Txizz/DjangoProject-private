@@ -72,6 +72,11 @@ def _criar_devolucao(processo, dados_devolucao: dict, motivo_padrao: str):
 def registrar_cancelamento_processo(processo, justificativa: str, usuario, dados_devolucao: dict | None = None):
     """Cancela processo e registra devolução quando o processo já foi pago."""
     _validar_justificativa(justificativa)
+    status_atual = _status_processo(processo)
+    if status_atual == StatusProcesso.CANCELADO_ANULADO.upper():
+        raise ValidationError("Este processo já está cancelado.")
+    if status_atual == StatusProcesso.ARQUIVADO.upper():
+        raise ValidationError("Processo arquivado não pode ser cancelado. Ajustes devem ser feitos por contingência.")
     processo_pago = _processo_pago_ou_posterior(processo)
     _validar_dados_devolucao(dados_devolucao, processo_pago, "Processo")
 
@@ -83,6 +88,7 @@ def registrar_cancelamento_processo(processo, justificativa: str, usuario, dados
                 motivo_padrao=f"Devolução referente ao cancelamento do Processo #{processo.pk}.",
             )
         _set_processo_cancelado(processo)
+        _cancelar_verbas_do_processo(processo, justificativa)
         CancelamentoProcessual.objects.create(
             processo=processo,
             tipo=CancelamentoProcessual.TIPO_PROCESSO,
@@ -91,8 +97,15 @@ def registrar_cancelamento_processo(processo, justificativa: str, usuario, dados
         )
 
 
-def cancelar_verba(verba, justificativa: str, usuario, dados_devolucao: dict | None = None):
-    """Cancela verba indenizatória e registra devolução se já estava paga."""
+_CAMPO_VERBA_CANCELAMENTO = {
+    CancelamentoProcessual.TIPO_DIARIA: "diaria",
+    CancelamentoProcessual.TIPO_REEMBOLSO: "reembolso",
+    CancelamentoProcessual.TIPO_JETON: "jeton",
+    CancelamentoProcessual.TIPO_AUXILIO: "auxilio",
+}
+
+
+def _modelos_verbas():
     from apps.verbas_indenizatorias.models import (
         AuxilioRepresentacao,
         Diaria,
@@ -100,51 +113,86 @@ def cancelar_verba(verba, justificativa: str, usuario, dados_devolucao: dict | N
         ReembolsoCombustivel,
     )
 
+    return {
+        Diaria: CancelamentoProcessual.TIPO_DIARIA,
+        ReembolsoCombustivel: CancelamentoProcessual.TIPO_REEMBOLSO,
+        Jeton: CancelamentoProcessual.TIPO_JETON,
+        AuxilioRepresentacao: CancelamentoProcessual.TIPO_AUXILIO,
+    }
+
+
+def _status_verba(verba) -> str:
+    return ((getattr(getattr(verba, "status", None), "status_choice", "") or "").upper())
+
+
+def _cancelar_verbas_do_processo(processo, justificativa: str):
+    """Anula todas as verbas ainda ativas vinculadas ao processo cancelado."""
+    from apps.verbas_indenizatorias.constants import STATUS_VERBA_CANCELADA, STATUS_VERBA_CANCELADA_VARIANTES
+
+    for modelo in _modelos_verbas():
+        for verba in modelo.objects.filter(processo=processo).select_related("status"):
+            if _status_verba(verba) in STATUS_VERBA_CANCELADA_VARIANTES:
+                continue
+            verba._change_reason = f"Cancelamento do Processo #{processo.pk}: {justificativa.strip()}"
+            verba.definir_status(STATUS_VERBA_CANCELADA, autorizada=False)
+
+
+def _recalcular_valores_processo_verbas(processo):
+    """Atualiza bruto/líquido do processo para a soma das verbas não canceladas."""
+    from apps.verbas_indenizatorias.views.processo.helpers import _forcar_campos_canonicos_processo_verbas
+
+    _forcar_campos_canonicos_processo_verbas(processo)
+
+
+def cancelar_verba(verba, justificativa: str, usuario, dados_devolucao: dict | None = None):
+    """Cancela só a verba; o processo continua ativo com os valores recalculados.
+
+    Para cancelar o processo inteiro (e todas as suas verbas) use
+    ``registrar_cancelamento_processo``.
+    """
+    from apps.verbas_indenizatorias.constants import STATUS_VERBA_CANCELADA, STATUS_VERBA_CANCELADA_VARIANTES
+
     _validar_justificativa(justificativa)
-    processo = getattr(verba, "processo", None)
-    if not processo and hasattr(verba, "diaria") and verba.diaria:
-        processo = verba.diaria.processo
-    if not processo:
-        raise ValidationError("A verba precisa estar vinculada a um processo para ser cancelada.")
-
-    status_verba = ((getattr(getattr(verba, "status", None), "status_choice", "") or "").upper())
-    verba_paga = status_verba == "PAGA"
-    _validar_dados_devolucao(dados_devolucao, verba_paga, "Verba indenizatória")
-
-    tipo_cancelamento = None
-    kwargs_cancelamento = {}
-
-    if isinstance(verba, Diaria):
-        tipo_cancelamento = CancelamentoProcessual.TIPO_DIARIA
-        kwargs_cancelamento["diaria"] = verba
-    elif isinstance(verba, ReembolsoCombustivel):
-        tipo_cancelamento = CancelamentoProcessual.TIPO_REEMBOLSO
-        kwargs_cancelamento["reembolso"] = verba
-    elif isinstance(verba, Jeton):
-        tipo_cancelamento = CancelamentoProcessual.TIPO_JETON
-        kwargs_cancelamento["jeton"] = verba
-    elif isinstance(verba, AuxilioRepresentacao):
-        tipo_cancelamento = CancelamentoProcessual.TIPO_AUXILIO
-        kwargs_cancelamento["auxilio"] = verba
-    else:
+    tipos = _modelos_verbas()
+    tipo_cancelamento = next((t for m, t in tipos.items() if isinstance(verba, m)), None)
+    if tipo_cancelamento is None:
         raise ValidationError("Tipo de verba não suportado para cancelamento.")
+    if _status_verba(verba) in STATUS_VERBA_CANCELADA_VARIANTES:
+        raise ValidationError("Esta verba já está cancelada.")
+
+    processo = getattr(verba, "processo", None)
+    verba._change_reason = f"Cancelamento: {justificativa.strip()}"
+    if not processo:
+        # Ainda sem processo de pagamento: não há o que estornar, basta anular a verba.
+        verba.definir_status(STATUS_VERBA_CANCELADA, autorizada=False)
+        return
+
+    status_processo = _status_processo(processo)
+    if status_processo == StatusProcesso.ARQUIVADO.upper():
+        raise ValidationError("O processo desta verba está arquivado. Ajustes devem ser feitos por contingência.")
+
+    houve_pagamento = _status_verba(verba) == "PAGA" or _processo_pago_ou_posterior(processo)
+    _validar_dados_devolucao(dados_devolucao, houve_pagamento, "Verba indenizatória")
 
     with transaction.atomic():
-        if verba_paga and dados_devolucao:
+        if houve_pagamento and dados_devolucao:
             _criar_devolucao(
                 processo,
                 dados_devolucao,
                 motivo_padrao=f"Devolução referente ao cancelamento da verba #{verba.pk}.",
             )
-        _set_processo_cancelado(processo)
-        verba.definir_status(StatusProcesso.CANCELADO_ANULADO, autorizada=False)
+        verba.definir_status(STATUS_VERBA_CANCELADA, autorizada=False)
+
+        if not houve_pagamento and status_processo != StatusProcesso.CANCELADO_ANULADO.upper():
+            # Antes do pagamento o processo passa a valer só as verbas restantes.
+            _recalcular_valores_processo_verbas(processo)
 
         CancelamentoProcessual.objects.create(
             processo=processo,
             tipo=tipo_cancelamento,
             justificativa=justificativa.strip(),
             registrado_por=usuario,
-            **kwargs_cancelamento,
+            **{_CAMPO_VERBA_CANCELAMENTO[tipo_cancelamento]: verba},
         )
 
 

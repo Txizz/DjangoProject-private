@@ -5,11 +5,11 @@ import logging
 logger = logging.getLogger(__name__)
 
 from django.contrib import messages
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponseForbidden
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -123,13 +123,32 @@ def _salvar_diaria_base(form, criador=None, solicitacao_assinada=False):
     return diaria
 
 
+def _avisar_diaria_sem_valor(request, diaria):
+    """Diária sem valor não pode ser paga; normalmente falta o valor unitário do cargo do beneficiário."""
+    diaria.refresh_from_db(fields=['valor_total'])
+    if not diaria.valor_total:
+        messages.warning(
+            request,
+            'A diária ficou sem valor: o cargo do beneficiário não tem valor unitário na Tabela de Valores '
+            'de Verbas. Cadastre o valor antes de agrupar para pagamento.',
+        )
+
+
 @require_POST
 @permission_required('verbas_indenizatorias.pode_criar_diarias', raise_exception=True)
 def add_diaria_action(request):
     form = DiariaForm(request.POST)
     if not form.is_valid():
-        messages.error(request, 'Erro ao salvar. Verifique os campos.')
-        return redirect('verbas_indenizatorias:diaria_create')
+        messages.error(request, 'Erro ao salvar. Verifique os campos destacados.')
+        return render(
+            request,
+            'verbas/add_diaria.html',
+            {
+                'form': form,
+                'form_action_url': 'verbas_indenizatorias:add_diaria_action',
+                'modo_solicitacao_assinada': False,
+            },
+        )
 
     with transaction.atomic():
         diaria = _salvar_diaria_base(form, criador=request.user)
@@ -138,6 +157,7 @@ def add_diaria_action(request):
         logger.info("mutation=add_diaria diaria_id=%s user_id=%s", diaria.id, request.user.pk)
 
     messages.success(request, 'Diária cadastrada com sucesso.')
+    _avisar_diaria_sem_valor(request, diaria)
     return redirect('verbas_indenizatorias:diaria_detail', pk=diaria.id)
 
 
@@ -146,8 +166,16 @@ def add_diaria_action(request):
 def add_diaria_assinada_action(request):
     form = DiariaComSolicitacaoAssinadaForm(request.POST, request.FILES)
     if not form.is_valid():
-        messages.error(request, 'Erro ao salvar diária com solicitação assinada. Verifique os campos.')
-        return redirect('verbas_indenizatorias:diaria_assinada_create')
+        messages.error(request, 'Erro ao salvar diária com solicitação assinada. Verifique os campos destacados.')
+        return render(
+            request,
+            'verbas/add_diaria.html',
+            {
+                'form': form,
+                'form_action_url': 'verbas_indenizatorias:add_diaria_assinada_action',
+                'modo_solicitacao_assinada': True,
+            },
+        )
 
     with transaction.atomic():
         diaria = _salvar_diaria_base(form, criador=request.user, solicitacao_assinada=True)
@@ -163,6 +191,7 @@ def add_diaria_assinada_action(request):
         request,
         'Diária cadastrada em modo solicitação já assinada, aprovada automaticamente e com PCD gerado.',
     )
+    _avisar_diaria_sem_valor(request, diaria)
     return redirect('verbas_indenizatorias:diaria_detail', pk=diaria.id)
 
 
@@ -177,8 +206,9 @@ def solicitar_autorizacao_diaria_action(request, pk):
 
 
 @require_POST
-@permission_required('verbas_indenizatorias.pode_gerenciar_diarias', raise_exception=True)
+@login_required
 def autorizar_diaria_action(request, pk):
+    """O proponente indicado na diária autoriza, mesmo sem acesso ao backoffice de verbas."""
     diaria = get_object_or_404(Diaria, id=pk)
     if diaria.proponente_id != request.user.id:
         messages.error(request, 'Você só pode autorizar diárias em que esteja vinculado como proponente.')
@@ -191,8 +221,10 @@ def autorizar_diaria_action(request, pk):
 
     diaria.definir_status(STATUS_VERBA_APROVADA, autorizada=True)
     logger.info("mutation=autorizar_diaria diaria_id=%s user_id=%s", diaria.id, request.user.pk)
-    messages.success(request, 'Diária autorizada com sucesso.')
-    return redirect('verbas_indenizatorias:diaria_detail', pk=diaria.id)
+    messages.success(request, f'Diária #{diaria.id} autorizada com sucesso.')
+    if request.user.has_perm('verbas_indenizatorias.pode_gerenciar_diarias'):
+        return redirect('verbas_indenizatorias:diaria_detail', pk=diaria.id)
+    return redirect('verbas_indenizatorias:painel_autorizacao_diarias')
 
 
 @require_POST
@@ -389,6 +421,6 @@ def cancelar_diaria_action(request, pk):
             return redirect("verbas_indenizatorias:cancelar_diaria_spoke", pk=pk)
         logger.info("mutation=cancelar_diaria diaria_id=%s user_id=%s", diaria.id, request.user.pk)
 
-    messages.warning(request, f'Diária #{diaria.numero_siscac} cancelada.')
+    messages.warning(request, f'Diária #{diaria.numero_siscac or diaria.id} cancelada.')
     return redirect('verbas_indenizatorias:diaria_detail', pk=diaria.id)
 

@@ -189,7 +189,7 @@ def test_editar_processo_documentos_action_ignora_next_com_nome_de_rota_sem_name
     )
 
     assert response.status_code == 302
-    assert response.url == reverse("pagamentos:processo_edit_detail", kwargs={"pk": processo.id})
+    assert response.url == reverse("pagamentos:process_detail", kwargs={"pk": processo.id})
 
 
 @pytest.mark.django_db

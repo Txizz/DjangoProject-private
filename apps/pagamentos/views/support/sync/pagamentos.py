@@ -62,6 +62,8 @@ def sync_siscac_payments(extracted_payments):
                         "valor_siscac": valor_decimal,
                         "credor_sistema": processo.credor.nome,
                         "valor_sistema": processo.valor_liquido,
+                        "credor_diverge": not credor_match,
+                        "valor_diverge": not valor_match,
                     }
                 )
                 matched_processo_ids.append(processo.id)
@@ -97,7 +99,7 @@ def sincronizar_siscac(request):
 @permission_required("pagamentos.operador_contas_a_pagar", raise_exception=True)
 def sincronizar_siscac_resolver_divergencias_action(request):
     """Processa confirmação de divergências e força sincronização de pares processo|SISCAC selecionados pelo usuário."""
-    force_sync_ids = request.POST.getlist("force_sync_ids")
+    force_sync_ids = list(dict.fromkeys(request.POST.getlist("force_sync_ids")))
     count = 0
     errors = 0
 
