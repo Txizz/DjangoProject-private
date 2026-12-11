@@ -33,6 +33,7 @@ from apps.retencoes.models import (
 from commons.shared.text_tools import format_brl_currency, normalize_text
 
 from ..helpers import (
+    _next_url_seguro,
     _redirect_seguro_ou_fallback,
     _salvar_processo_completo,
 )
@@ -175,7 +176,7 @@ def add_process_action(request: HttpRequest) -> HttpResponse:
             "pagamentos/add_process.html",
             {
                 "processo_form": processo_form,
-                "next_url": request.POST.get("next") or "",
+                "next_url": _next_url_seguro(request, request.POST.get("next")),
                 "trigger_a_empenhar_checked": trigger_a_empenhar,
             },
         )
@@ -209,7 +210,7 @@ def editar_processo_capa_action(request: HttpRequest, pk: int) -> HttpResponse:
         return redirect("pagamentos:processo_documentos_detail", pk=pk)
 
     processo_form = ProcessoCapaEdicaoForm(request.POST, instance=processo, prefix="processo")
-    next_url = request.POST.get("next") or ""
+    next_url = _next_url_seguro(request, request.POST.get("next"))
 
     if not processo_form.is_valid():
         messages.error(request, "Verifique os erros na capa do processo.")
@@ -247,7 +248,7 @@ def editar_processo_documentos_action(request: HttpRequest, pk: int) -> HttpResp
         return redirecionamento
 
     documento_formset = DocumentoFormSet(request.POST, request.FILES, instance=processo, prefix="documento")
-    next_url = request.POST.get("next") or ""
+    next_url = _next_url_seguro(request, request.POST.get("next"))
 
     if not documento_formset.is_valid():
         erros_validacao = _mensagens_validacao_formset_documentos(documento_formset)
@@ -446,7 +447,7 @@ def editar_processo_pendencias_action(request: HttpRequest, pk: int) -> HttpResp
         return redirect("pagamentos:processo_pendencias_detail", pk=pk)
 
     pendencia_formset = PendenciaFormSet(request.POST, instance=processo, prefix="pendencia")
-    next_url = request.POST.get("next") or ""
+    next_url = _next_url_seguro(request, request.POST.get("next"))
 
     if not pendencia_formset.is_valid():
         messages.error(request, "Verifique os erros nas pendências.")

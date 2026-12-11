@@ -1,7 +1,9 @@
 """Validadores compartilhados de arquivo para os apps de domínio."""
 
 import magic
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 
 ALLOWED_MIME_TYPES = {
     "application/pdf",
@@ -21,6 +23,8 @@ def validar_arquivo_seguro(file):
     if not file:
         return
 
+    _validar_tamanho_upload(file)
+
     try:
         mime_type = magic.from_buffer(file.read(2048), mime=True)
         file.seek(0)
@@ -39,6 +43,21 @@ def validar_arquivo_seguro(file):
 
     if mime_type == "application/pdf":
         _validar_estrutura_pdf(file)
+
+
+def _validar_tamanho_upload(file):
+    """Recusa uploads novos acima de ``MAX_UPLOAD_SIZE_MB`` (padrão 25 MB).
+
+    Arquivos já gravados não são revalidados, para não travar a edição de
+    registros antigos.
+    """
+    novo = isinstance(file, UploadedFile) or getattr(file, "_committed", True) is False
+    if not novo:
+        return
+    limite_mb = getattr(settings, "MAX_UPLOAD_SIZE_MB", 25)
+    tamanho = getattr(file, "size", None) or 0
+    if tamanho > limite_mb * 1024 * 1024:
+        raise ValidationError(f"Arquivo muito grande ({tamanho / 1024 / 1024:.1f} MB). O limite é {limite_mb} MB.")
 
 
 def _validar_estrutura_pdf(file):

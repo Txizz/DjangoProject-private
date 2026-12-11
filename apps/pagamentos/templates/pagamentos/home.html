@@ -230,6 +230,7 @@
 {% block extra_js %}
 {{ block.super }}
 <script>
+	function escHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 document.addEventListener("DOMContentLoaded", function() {
 
 	const checkMaster = document.getElementById('checkMaster');
@@ -401,10 +402,10 @@ document.addEventListener("DOMContentLoaded", function() {
 			btn.dataset.url = doc.url;
 			btn.dataset.nome = doc.nome;
 			btn.innerHTML =
-				'<span class="badge bg-secondary mt-1" style="min-width:22px;">' + doc.ordem + '</span>' +
+				'<span class="badge bg-secondary mt-1" style="min-width:22px;">' + escHtml(doc.ordem) + '</span>' +
 				'<span class="flex-grow-1 lh-sm">' +
-					'<span class="d-block fw-semibold small text-truncate" style="max-width:190px;" title="' + doc.nome + '">' + doc.nome + '</span>' +
-					'<span class="d-block text-muted doc-tipo" style="font-size:0.72rem;">' + doc.tipo + '</span>' +
+					'<span class="d-block fw-semibold small text-truncate" style="max-width:190px;" title="' + escHtml(doc.nome) + '">' + escHtml(doc.nome) + '</span>' +
+					'<span class="d-block text-muted doc-tipo" style="font-size:0.72rem;">' + escHtml(doc.tipo) + '</span>' +
 				'</span>';
 			btn.addEventListener('click', function() {
 				document.querySelectorAll('.doc-item').forEach(function(b) {

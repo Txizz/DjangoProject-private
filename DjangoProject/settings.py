@@ -148,6 +148,14 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
+# Login com limite de tentativas: 5 senhas erradas bloqueiam usuário+IP por 15 minutos.
+AUTHENTICATION_BACKENDS = ["commons.auth_backends.LimiteTentativasBackend"]
+LOGIN_MAX_TENTATIVAS = int(os.getenv("LOGIN_MAX_TENTATIVAS", "5"))
+LOGIN_BLOQUEIO_MINUTOS = int(os.getenv("LOGIN_BLOQUEIO_MINUTOS", "15"))
+
+# Tamanho máximo de cada arquivo enviado (PDF/JPG/PNG).
+MAX_UPLOAD_SIZE_MB = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25"))
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',

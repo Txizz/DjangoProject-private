@@ -96,11 +96,26 @@ def _validar_regras_edicao_processo(request, processo, status_inicial):
         return redirect("verbas_indenizatorias:editar_processo_verbas_detail", pk=processo.id), False
 
     return None, status_inicial in STATUS_SOMENTE_DOCUMENTOS
+def _next_url_seguro(request, next_url):
+    """Devolve `next_url` só se for um caminho deste site; senão string vazia.
+
+    Bloqueia `javascript:`, outros domínios e nomes de rota soltos, pois o valor
+    também é usado no href do botão "Cancelar".
+    """
+    next_url = (next_url or "").strip()
+    if not next_url or not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return ""
+    # Evita tratar nome de rota (ex.: "processo_edit_detail") como destino válido.
+    if not urlsplit(next_url).path.startswith("/"):
+        return ""
+    return next_url
+
+
 def _redirect_seguro_ou_fallback(request, next_url, fallback_name, pk):
     """Redireciona para `next` quando seguro; caso contrário usa rota fallback."""
-    next_url = (next_url or "").strip()
-    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
-        # Evita tratar nome de rota (ex.: "processo_edit_detail") como destino válido.
-        if urlsplit(next_url).path.startswith("/"):
-            return redirect(next_url)
+    next_url = _next_url_seguro(request, next_url)
+    if next_url:
+        return redirect(next_url)
     return redirect(fallback_name, pk=pk)

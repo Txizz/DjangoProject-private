@@ -12,6 +12,7 @@ from apps.pagamentos.domain_models import Processo, ProcessoStatus
 from apps.pagamentos.services.revisao_fluxo import obter_tipos_documento_para_processo
 from apps.retencoes.models import CodigosImposto
 
+from ..helpers import _next_url_seguro
 from .actions import _status_bloqueia_gestao_fiscal
 from .forms import (
     DocumentoFormSet,
@@ -27,7 +28,7 @@ def _get_next_url(request, *, allow_referer=False):
     next_url = request.GET.get("next") or ""
     if not next_url and allow_referer:
         next_url = request.META.get("HTTP_REFERER", "")
-    return next_url
+    return _next_url_seguro(request, next_url)
 @require_GET
 @permission_required("pagamentos.pode_editar_processos_pagamento", raise_exception=True)
 def add_process_view(request):
