@@ -103,13 +103,15 @@ def anexar_pdf_gerado_ao_processo(processo, pdf_bytes, nome_arquivo, tipo_docume
     )
     return True
 
-def gerar_e_anexar_documento_processo(processo, doc_type, obj, nome_arquivo, tipo_documento_nome, **kwargs):
+def gerar_e_anexar_documento_processo(
+    processo, doc_type, obj, nome_arquivo, tipo_documento_nome, registry=None, **kwargs
+):
     """Gera PDF e anexa ao processo com proteção de duplicidade por nome."""
     if _documento_automatico_ja_existe(processo, nome_arquivo):
         raise DocumentoGeradoDuplicadoError(
             f"Documento automático já existe no processo #{processo.id}: {nome_arquivo}"
         )
-    pdf_bytes = gerar_documento_bytes(doc_type, obj, FLUXO_DOCUMENT_REGISTRY, **kwargs)
+    pdf_bytes = gerar_documento_bytes(doc_type, obj, registry or FLUXO_DOCUMENT_REGISTRY, **kwargs)
     return anexar_pdf_gerado_ao_processo(processo, pdf_bytes, nome_arquivo, tipo_documento_nome)
 
 def gerar_anexo_por_tipo(processo, doc_type, obj, nome_arquivo, tipo_documento_nome, **kwargs):

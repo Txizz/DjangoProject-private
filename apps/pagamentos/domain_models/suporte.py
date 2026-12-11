@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
+from django.core.serializers.json import DjangoJSONEncoder
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Sum
@@ -45,6 +46,7 @@ class ContingenciaProcessual(models.Model):
     justificativa = models.TextField(help_text="Motivo detalhado para a quebra de fluxo/retificação.")
     dados_propostos = models.JSONField(
         default=dict,
+        encoder=DjangoJSONEncoder,
         help_text="Dicionário JSON contendo o estado exato dos campos que serão alterados no Processo (ex: {'credor_id': 5}).",
     )
     status = models.CharField(max_length=30, choices=STATUS_CONTINGENCIA, default="PENDENTE_SUPERVISOR")
@@ -136,8 +138,15 @@ class DevolucaoProcessual(models.Model):
             total_devolvido = self.processo.devolucoes.exclude(pk=self.pk).aggregate(t=Sum("valor_devolvido"))["t"] or 0
             total_com_esta = total_devolvido + self.valor_devolvido
             if total_com_esta > self.processo.valor_liquido:
+                from commons.shared.text_tools import format_brl_currency
+
                 raise ValidationError(
-                    f"Total de devoluções ({total_com_esta}) não pode exceder valor líquido ({self.processo.valor_liquido})."
+                    {
+                        "valor_devolvido": (
+                            f"Total de devoluções ({format_brl_currency(total_com_esta)}) não pode exceder o "
+                            f"valor líquido do processo ({format_brl_currency(self.processo.valor_liquido)})."
+                        )
+                    }
                 )
     def __str__(self):
         return f"Devolução de R$ {self.valor_devolvido} - Processo {self.processo}"

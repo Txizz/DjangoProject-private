@@ -1,7 +1,7 @@
 """Infraestrutura de fluxo: filas de revisao, aprovacao/recusa e formularios."""
 
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -94,7 +94,7 @@ def _handle_queue_navigation(
     return None, queue, current_index, next_pk, prev_pk
 
 
-def _processo_fila_detalhe_view(
+def _processo_fila_detalhe_view_impl(
     request,
     pk,
     *,
@@ -307,6 +307,20 @@ def _processo_fila_detalhe_view(
     return render(request, template_name, context)
 
 
+def _mostrar_erros_transicao(request, exc):
+    for mensagem in exc.messages:
+        messages.error(request, mensagem)
+
+
+def _processo_fila_detalhe_view(request, pk, **kwargs):
+    """Tela de revisão em fila; transições bloqueadas viram mensagem em vez de erro 500."""
+    try:
+        return _processo_fila_detalhe_view_impl(request, pk, **kwargs)
+    except ValidationError as exc:
+        _mostrar_erros_transicao(request, exc)
+        return redirect(kwargs["current_view"], pk=pk)
+
+
 def _aprovar_processo_view(request, pk, *, permission, new_status, success_message, redirect_to):
     """Processa uma aprovação simples por view com troca de status segura.
 
@@ -317,13 +331,16 @@ def _aprovar_processo_view(request, pk, *, permission, new_status, success_messa
         if not request.user.has_perm(permission):
             raise PermissionDenied
 
-        processo = aprovar_processo_por_id(
-            processo_id=pk,
-            new_status=new_status,
-            usuario=request.user,
-        )
-
-        messages.success(request, success_message.format(processo_id=processo.id))
+        try:
+            processo = aprovar_processo_por_id(
+                processo_id=pk,
+                new_status=new_status,
+                usuario=request.user,
+            )
+        except ValidationError as exc:
+            _mostrar_erros_transicao(request, exc)
+        else:
+            messages.success(request, success_message.format(processo_id=processo.id))
 
     return redirect(redirect_to)
 
@@ -340,13 +357,17 @@ def _recusar_processo_view(request, pk, *, permission, status_devolucao, error_m
             raise PermissionDenied
         form = PendenciaForm(request.POST)
         if form.is_valid():
-            registrar_recusa_processo(
-                request_user=request.user,
-                processo=processo,
-                form=form,
-                status_devolucao=status_devolucao,
-            )
-            messages.error(request, error_message.format(processo_id=processo.id))
+            try:
+                registrar_recusa_processo(
+                    request_user=request.user,
+                    processo=processo,
+                    form=form,
+                    status_devolucao=status_devolucao,
+                )
+            except ValidationError as exc:
+                _mostrar_erros_transicao(request, exc)
+            else:
+                messages.error(request, error_message.format(processo_id=processo.id))
         else:
             messages.warning(request, "Erro ao registrar recusa. Verifique os dados da pendência.")
     return redirect(redirect_to)

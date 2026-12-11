@@ -49,7 +49,7 @@
         {% if form.errors %}
         <div class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert">
             <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
-            <div>Usuário ou senha inválidos. Por favor, tente novamente.</div>
+            <div>{% if request.login_bloqueado %}Muitas tentativas sem sucesso. Aguarde 15 minutos e tente de novo.{% else %}Usuário ou senha inválidos. Por favor, tente novamente.{% endif %}</div>
         </div>
         {% endif %}
 

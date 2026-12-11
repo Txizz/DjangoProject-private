@@ -41,7 +41,7 @@ def adicionar_despesa_action(request: HttpRequest, pk: int) -> HttpResponse:
         messages.error(request, "Este suprimento já foi encerrado e não pode receber novas despesas.")
         return redirect("suprimentos:suprimento_detail", pk=suprimento.id)
 
-    form = DespesaSuprimentoForm(request.POST, request.FILES)
+    form = DespesaSuprimentoForm(request.POST, request.FILES, suprimento=suprimento)
     if form.is_valid():
         despesa = form.save(commit=False)
         despesa.suprimento = suprimento

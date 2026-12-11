@@ -30,9 +30,10 @@ from apps.retencoes.models import (
     RetencaoImposto,
     StatusChoicesRetencoes,
 )
-from commons.shared.text_tools import normalize_text
+from commons.shared.text_tools import format_brl_currency, normalize_text
 
 from ..helpers import (
+    _next_url_seguro,
     _redirect_seguro_ou_fallback,
     _salvar_processo_completo,
 )
@@ -175,7 +176,7 @@ def add_process_action(request: HttpRequest) -> HttpResponse:
             "pagamentos/add_process.html",
             {
                 "processo_form": processo_form,
-                "next_url": request.POST.get("next") or "",
+                "next_url": _next_url_seguro(request, request.POST.get("next")),
                 "trigger_a_empenhar_checked": trigger_a_empenhar,
             },
         )
@@ -209,7 +210,7 @@ def editar_processo_capa_action(request: HttpRequest, pk: int) -> HttpResponse:
         return redirect("pagamentos:processo_documentos_detail", pk=pk)
 
     processo_form = ProcessoCapaEdicaoForm(request.POST, instance=processo, prefix="processo")
-    next_url = request.POST.get("next") or ""
+    next_url = _next_url_seguro(request, request.POST.get("next"))
 
     if not processo_form.is_valid():
         messages.error(request, "Verifique os erros na capa do processo.")
@@ -247,7 +248,7 @@ def editar_processo_documentos_action(request: HttpRequest, pk: int) -> HttpResp
         return redirecionamento
 
     documento_formset = DocumentoFormSet(request.POST, request.FILES, instance=processo, prefix="documento")
-    next_url = request.POST.get("next") or ""
+    next_url = _next_url_seguro(request, request.POST.get("next"))
 
     if not documento_formset.is_valid():
         erros_validacao = _mensagens_validacao_formset_documentos(documento_formset)
@@ -446,7 +447,7 @@ def editar_processo_pendencias_action(request: HttpRequest, pk: int) -> HttpResp
         return redirect("pagamentos:processo_pendencias_detail", pk=pk)
 
     pendencia_formset = PendenciaFormSet(request.POST, instance=processo, prefix="pendencia")
-    next_url = request.POST.get("next") or ""
+    next_url = _next_url_seguro(request, request.POST.get("next"))
 
     if not pendencia_formset.is_valid():
         messages.error(request, "Verifique os erros nas pendências.")
@@ -563,14 +564,16 @@ def salvar_nota_fiscal_action(request, processo_pk, nota_pk):
     if erro:
         return erro
 
-    _sincronizar_totais_processo_fiscal(processo)
+    aviso_valores = _sincronizar_totais_processo_fiscal(processo)
     _atualizar_pendencia_ateste(processo, nota)
 
     logger.info(
         "mutation=salvar_nota_fiscal processo_id=%s nota_id=%s user_id=%s",
         processo.pk, nota.pk, request.user.pk
     )
-    return JsonResponse({"status": "ok", "message": "Nota fiscal salva com sucesso."})
+    return JsonResponse(
+        {"status": "ok", "message": "Nota fiscal salva com sucesso.", "aviso_valores": aviso_valores}
+    )
 
 
 def _salvar_retencoes(nota, body):
@@ -641,13 +644,38 @@ def _salvar_retencoes(nota, body):
     return None
 
 
+def _processo_tem_valor_proprio(processo):
+    """Processos de verbas e suprimento têm o valor definido pelas verbas/numerário, não pelas notas."""
+    tipo = (processo.tipo_pagamento.tipo_pagamento if processo.tipo_pagamento_id else "") or ""
+    tipo = tipo.upper()
+    return "VERBAS" in tipo or "SUPRIMENTO" in tipo
+
+
 def _sincronizar_totais_processo_fiscal(processo):
-    """Sincroniza valores do processo com base nas notas fiscais e retenções associadas."""
+    """Atualiza bruto/líquido do processo pelas notas fiscais e retenções.
+
+    Retorna um aviso descrevendo a mudança (ou None se nada mudou). Não mexe em
+    processos de verbas/suprimento nem zera o processo enquanto as notas ainda
+    estão sem valor preenchido.
+    """
+    if _processo_tem_valor_proprio(processo):
+        return None
     total_bruto = processo.notas_fiscais.aggregate(total=Sum("valor_bruto"))["total"] or Decimal(0)
+    if total_bruto <= 0:
+        return None
     total_retencoes = RetencaoImposto.objects.filter(nota_fiscal__processo=processo).aggregate(total=Sum("valor"))["total"] or Decimal(0)
+    novo_liquido = total_bruto - total_retencoes
+    if processo.valor_bruto == total_bruto and processo.valor_liquido == novo_liquido:
+        return None
+    aviso = (
+        f"Valores do processo atualizados pelas notas fiscais: bruto {format_brl_currency(processo.valor_bruto)} → "
+        f"{format_brl_currency(total_bruto)}, líquido {format_brl_currency(processo.valor_liquido)} → "
+        f"{format_brl_currency(novo_liquido)}."
+    )
     processo.valor_bruto = total_bruto
-    processo.valor_liquido = total_bruto - total_retencoes
+    processo.valor_liquido = novo_liquido
     processo.save(update_fields=["valor_bruto", "valor_liquido"])
+    return aviso
 
 
 def _atualizar_pendencia_ateste(processo, nota):

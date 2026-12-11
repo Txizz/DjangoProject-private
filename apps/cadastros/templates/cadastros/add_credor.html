@@ -35,23 +35,14 @@
 
         function aplicarMascaraPorTipo() {
             var tipo = $tipo.val();
-            var valorAtual = $documento.val();
-
-            $documento.unmask();
-
-            if (tipo === 'PF') {
-                $documento.mask('000.000.000-00');
-                $documento.attr('placeholder', '000.000.000-00');
-            } else if (tipo === 'PJ') {
-                $documento.mask('00.000.000/0000-00');
-                $documento.attr('placeholder', '00.000.000/0000-00');
-            } else {
-                $documento.attr('placeholder', 'Documento fiscal');
-            }
-
-            $documento.val(valorAtual);
+            $documento.attr('data-tipo-documento', tipo || '');
+            $documento.attr('maxlength', tipo === 'PF' ? 14 : 18);
+            $documento.attr('placeholder', tipo === 'PF' ? '000.000.000-00' : (tipo === 'PJ' ? '00.000.000/0000-00' : 'Documento fiscal'));
+            $documento.val(window.formatarCpfCnpj($documento.val(), tipo));
         }
 
+        // Reformata a partir dos dígitos a cada digitação (inclusive ao digitar sobre texto selecionado).
+        $documento.addClass('mask-cpf-cnpj');
         $tipo.on('change', aplicarMascaraPorTipo);
         aplicarMascaraPorTipo();
     });

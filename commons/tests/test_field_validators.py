@@ -8,19 +8,19 @@ from commons.shared.field_validators import validar_cpf_cnpj
 # --- CPF válido ---
 
 def test_valida_cpf_com_formatacao():
-    validar_cpf_cnpj("123.456.789-01")
+    validar_cpf_cnpj("123.456.789-09")
 
 
 def test_valida_cpf_apenas_digitos():
-    validar_cpf_cnpj("12345678901")
+    validar_cpf_cnpj("12345678909")
 
 
 def test_valida_cnpj_com_formatacao():
-    validar_cpf_cnpj("12.345.678/0001-99")
+    validar_cpf_cnpj("12.345.678/0001-95")
 
 
 def test_valida_cnpj_apenas_digitos():
-    validar_cpf_cnpj("12345678000199")
+    validar_cpf_cnpj("12345678000195")
 
 
 # --- None / vazio ignora validação ---
@@ -69,3 +69,15 @@ def test_cnpj_todos_zeros_invalido():
 def test_numero_com_13_digitos_invalido():
     with pytest.raises(ValidationError):
         validar_cpf_cnpj("1234567890123")
+
+
+# --- Dígito verificador ---
+
+def test_cpf_com_digito_verificador_errado():
+    with pytest.raises(ValidationError, match="verificadores"):
+        validar_cpf_cnpj("123.456.789-01")
+
+
+def test_cnpj_com_digito_verificador_errado():
+    with pytest.raises(ValidationError, match="verificadores"):
+        validar_cpf_cnpj("12.345.678/0001-99")

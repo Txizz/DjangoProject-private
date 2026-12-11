@@ -77,25 +77,27 @@
 {% endblock %}
 
 {% block detail_actions %}
-    <div class="card shadow-sm border-0 border-start border-primary border-4 mb-3">
+<div class="w-100">
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card shadow-sm border-0 border-start h-100 border-primary border-4">
         <div class="card-body">
             <h6 class="text-muted mb-1">Numerário Liberado</h6>
             <h4 class="text-primary mb-0">{{ suprimento.valor_liquido|br_currency }}</h4>
         </div>
-    </div>
-    <div class="card shadow-sm border-0 border-start border-danger border-4 mb-3">
+    </div></div>
+    <div class="col-md-4"><div class="card shadow-sm border-0 border-start h-100 border-danger border-4">
         <div class="card-body">
             <h6 class="text-muted mb-1">Total de Despesas</h6>
             <h4 class="text-danger mb-0">{{ suprimento.valor_gasto|br_currency }}</h4>
         </div>
-    </div>
-    <div class="card shadow-sm border-0 border-start border-success border-4 mb-3">
+    </div></div>
+    <div class="col-md-4"><div class="card shadow-sm border-0 border-start h-100 border-success border-4">
         <div class="card-body">
             <h6 class="text-muted mb-1">Saldo Remanescente</h6>
             <h4 class="text-success mb-0">{{ suprimento.saldo_remanescente|br_currency }}</h4>
         </div>
-    </div>
-
+    </div></div>
+</div>
     {# --- Prestação de Contas Status Card --- #}
     <div class="card shadow-sm mb-3">
         <div class="card-header bg-light fw-bold small">
@@ -146,6 +148,7 @@
     {% else %}
         <span class="text-success d-block text-center"><i class="bi bi-lock-fill"></i> Prestação Encerrada</span>
     {% endif %}
+</div>
 {% endblock %}
 
 {% block extra_modals %}

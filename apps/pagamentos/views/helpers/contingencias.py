@@ -28,6 +28,8 @@ _CAMPOS_PERMITIDOS_CONTINGENCIA = {
     "tag_id",
 }
 
+CAMPOS_ACEITOS_CONTINGENCIA = _CAMPOS_PERMITIDOS_CONTINGENCIA | {"n_nota_empenho", "data_empenho", "ano_exercicio"}
+
 _STATUS_CONTINGENCIA_FINAL = {"APROVADA", "REJEITADA"}
 _STATUS_PRE_AUTORIZACAO = set(STATUS_PROCESSO_PRE_AUTORIZACAO)
 
@@ -168,9 +170,14 @@ def aplicar_aprovacao_contingencia(contingencia):
     contingência são persistidos atomicamente.
     """
     processo = contingencia.processo
+    try:
+        # O JSON guarda números e datas como texto; converte de volta antes de aplicar.
+        dados_propostos = normalizar_dados_propostos_contingencia(contingencia.dados_propostos)
+    except ValidationError as exc:
+        return False, " ".join(exc.messages)
 
-    if "valor_liquido" in contingencia.dados_propostos:
-        raw_value = contingencia.dados_propostos["valor_liquido"]
+    if "valor_liquido" in dados_propostos:
+        raw_value = dados_propostos["valor_liquido"]
         novo_valor_liquido = parse_brl_decimal(raw_value)
         if novo_valor_liquido is None:
             return False, "O valor líquido proposto na contingência é inválido."
@@ -192,7 +199,7 @@ def aplicar_aprovacao_contingencia(contingencia):
     with transaction.atomic():
         campos_alterados = []
         campos_orcamentarios = {}
-        for campo, valor in contingencia.dados_propostos.items():
+        for campo, valor in dados_propostos.items():
             if campo in {"n_nota_empenho", "data_empenho", "ano_exercicio"}:
                 campos_orcamentarios[campo] = valor
                 continue
@@ -305,6 +312,7 @@ def processar_revisao_contadora_contingencia(contingencia, usuario, parecer):
 
 
 __all__ = [
+    "CAMPOS_ACEITOS_CONTINGENCIA",
     "_CAMPOS_PERMITIDOS_CONTINGENCIA",
     "_STATUS_CONTINGENCIA_FINAL",
     "_STATUS_PRE_AUTORIZACAO",

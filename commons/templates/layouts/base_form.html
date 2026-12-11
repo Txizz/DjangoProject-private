@@ -43,6 +43,19 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 <script>
+    window.formatarCpfCnpj = function(valor, tipo) {
+        var limite = tipo === 'PF' ? 11 : 14;
+        var d = (valor || '').replace(/\D/g, '').slice(0, limite);
+        if (tipo === 'PF' || (tipo !== 'PJ' && d.length <= 11)) {
+            return d.replace(/^(\d{3})(\d)/, '$1.$2')
+                    .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+                    .replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
+        }
+        return d.replace(/^(\d{2})(\d)/, '$1.$2')
+                .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+    };
     $(document).ready(function(){
         $('.mask-cpf').mask('000.000.000-00', {reverse: true});
         $('.mask-cnpj').mask('00.000.000/0000-00', {reverse: true});
@@ -51,12 +64,18 @@
         $('.mask-money').mask('000.000.000.000.000,00', {reverse: true});
 
         // Dynamic CPF/CNPJ mask: switches format based on digit count
-        var cpfCnpjMask = function(val) {
-            return val.replace(/\D/g, '').length <= 11 ? '000.000.000-00' : '00.000.000/0000-00';
-        };
-        $('.mask-cpf-cnpj').mask(cpfCnpjMask, {
-            onKeyPress: function(val, e, field, options) {
-                field.mask(cpfCnpjMask(val), options);
+        // CPF/CNPJ: reformata a partir da sequência de dígitos a cada digitação, assim
+        // digitar por cima de uma seleção ou colar não embaralha a ordem dos números.
+        $(document).on('input', '.mask-cpf-cnpj', function() {
+            var tipo = this.getAttribute('data-tipo-documento') || '';
+            this.value = window.formatarCpfCnpj(this.value, tipo);
+        });
+        $('.mask-cpf-cnpj').each(function() {
+            var tipo = this.getAttribute('data-tipo-documento') || '';
+            if ('value' in this) {
+                this.value = window.formatarCpfCnpj(this.value, tipo);
+            } else {
+                this.textContent = window.formatarCpfCnpj(this.textContent, tipo);
             }
         });
 

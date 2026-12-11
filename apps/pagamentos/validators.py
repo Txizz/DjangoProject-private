@@ -57,6 +57,36 @@ def pode_limpar_pendencias_impostos(processo) -> bool:
     return not validar_completude_recolhimento_impostos(processo)
 
 
+# Para cada status de destino, de quais status o processo pode chegar nele
+# (avanço normal, recusa/devolução da etapa seguinte e desfazer lançamento).
+TRANSICOES_PERMITIDAS = {
+    StatusProcesso.AGUARDANDO_LIQUIDACAO: {StatusProcesso.A_EMPENHAR},
+    StatusProcesso.A_PAGAR_PENDENTE_AUTORIZACAO: {
+        StatusProcesso.AGUARDANDO_LIQUIDACAO,
+        StatusProcesso.A_PAGAR_ENVIADO_PARA_AUTORIZACAO,
+    },
+    StatusProcesso.A_PAGAR_ENVIADO_PARA_AUTORIZACAO: {StatusProcesso.A_PAGAR_PENDENTE_AUTORIZACAO},
+    StatusProcesso.A_PAGAR_AUTORIZADO: {
+        StatusProcesso.A_PAGAR_ENVIADO_PARA_AUTORIZACAO,
+        StatusProcesso.LANCADO_AGUARDANDO_COMPROVANTE,
+    },
+    StatusProcesso.LANCADO_AGUARDANDO_COMPROVANTE: {StatusProcesso.A_PAGAR_AUTORIZADO},
+    StatusProcesso.PAGO_EM_CONFERENCIA: {
+        StatusProcesso.LANCADO_AGUARDANDO_COMPROVANTE,
+        StatusProcesso.PAGO_A_CONTABILIZAR,
+    },
+    StatusProcesso.PAGO_A_CONTABILIZAR: {
+        StatusProcesso.PAGO_EM_CONFERENCIA,
+        StatusProcesso.CONTABILIZADO_CONSELHO,
+    },
+    StatusProcesso.CONTABILIZADO_CONSELHO: {StatusProcesso.PAGO_A_CONTABILIZAR},
+    StatusProcesso.APROVADO_PENDENTE_ARQUIVAMENTO: {StatusProcesso.CONTABILIZADO_CONSELHO},
+    StatusProcesso.ARQUIVADO: {StatusProcesso.APROVADO_PENDENTE_ARQUIVAMENTO},
+}
+
+PENDENCIA_STATUS_ENCERRADOS = ("RESOLVIDO", "EXCLUÍDO")
+
+
 def verificar_turnpike(processo, status_anterior, status_novo):
     """
     Valida as regras de transição de status do processo (turnpike).
@@ -65,8 +95,28 @@ def verificar_turnpike(processo, status_anterior, status_novo):
     """
     erros = []
 
-    anterior = status_anterior.upper().strip()
-    novo = status_novo.upper().strip()
+    anterior = (status_anterior or "").upper().strip()
+    novo = (status_novo or "").upper().strip()
+
+    origens_permitidas = TRANSICOES_PERMITIDAS.get(novo)
+    if origens_permitidas is not None and anterior not in origens_permitidas:
+        return [
+            (
+                f'O processo está em "{anterior or "sem status"}" e não pode ir para "{novo}" por esta etapa. '
+                'Atualize a página: o processo pode ter sido movido por outra pessoa.'
+            )
+        ]
+
+    if novo == StatusProcesso.PAGO_A_CONTABILIZAR and anterior == StatusProcesso.PAGO_EM_CONFERENCIA:
+        if not processo.documentos.filter(tipo__tipo_documento__iexact='COMPROVANTE DE PAGAMENTO').exists():
+            erros.append('O processo não tem comprovante de pagamento anexado e não pode ser conferido.')
+
+    if novo == StatusProcesso.ARQUIVADO:
+        abertas = processo.pendencias.exclude(status__opcao_status__in=PENDENCIA_STATUS_ENCERRADOS)
+        if abertas.exists():
+            erros.append(
+                f'O processo tem {abertas.count()} pendência(s) em aberto. Resolva ou exclua antes de arquivar.'
+            )
 
     if anterior == StatusProcesso.A_EMPENHAR and novo == StatusProcesso.AGUARDANDO_LIQUIDACAO:
         docs_orcamentarios = processo.documentos.filter(

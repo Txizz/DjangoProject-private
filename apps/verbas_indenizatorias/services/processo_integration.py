@@ -63,6 +63,7 @@ def criar_processo_e_vincular_verbas(itens, tipo_verba, credor_obj, usuario=None
 def gerar_documentos_relacionados_por_transicao(processo, status_anterior, novo_status):
     """Gera documentos de verbas quando o processo atinge marcos de pagamento."""
     from apps.pagamentos.services.processo_documentos import gerar_anexo_por_tipo
+    from apps.verbas_indenizatorias.pdf_generators import VERBAS_DOCUMENT_REGISTRY
 
     entrou_em_pago = not status_anterior.startswith("PAGO") and novo_status.startswith("PAGO")
     if not entrou_em_pago:
@@ -76,6 +77,7 @@ def gerar_documentos_relacionados_por_transicao(processo, status_anterior, novo_
             diaria,
             f"PCD_{identificador}.pdf",
             "PROPOSTA DE CONCESSÃO DE DIÁRIAS (PCD)",
+            registry=VERBAS_DOCUMENT_REGISTRY,
         )
 
     for reembolso in processo.reembolsos_combustivel.all():
@@ -86,6 +88,7 @@ def gerar_documentos_relacionados_por_transicao(processo, status_anterior, novo_
             reembolso,
             f"Requerimento_Reembolso_{identificador}.pdf",
             "REQUERIMENTO DE REEMBOLSO DE COMBUSTÍVEL",
+            registry=VERBAS_DOCUMENT_REGISTRY,
         )
 
     for jeton in processo.jetons.all():
@@ -96,6 +99,7 @@ def gerar_documentos_relacionados_por_transicao(processo, status_anterior, novo_
             jeton,
             f"Recibo_Jeton_{identificador}.pdf",
             "RECIBO DE PAGAMENTO",
+            registry=VERBAS_DOCUMENT_REGISTRY,
         )
 
     for auxilio in processo.auxilios_representacao.all():
@@ -106,6 +110,7 @@ def gerar_documentos_relacionados_por_transicao(processo, status_anterior, novo_
             auxilio,
             f"Recibo_Auxilio_{identificador}.pdf",
             "RECIBO DE PAGAMENTO",
+            registry=VERBAS_DOCUMENT_REGISTRY,
         )
 
 

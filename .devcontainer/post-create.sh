@@ -31,6 +31,9 @@ echo "📚 Installing Python dependencies..."
 if [ -f "requirements.txt" ]; then
   pip install -r requirements.txt
 fi
+if [ -f "requirements-dev.txt" ]; then
+  pip install -r requirements-dev.txt
+fi
 
 # Install development dependencies (pytest, black, etc.)
 echo "🧪 Installing development dependencies..."

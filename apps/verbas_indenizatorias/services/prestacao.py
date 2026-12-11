@@ -77,7 +77,7 @@ def _anexar_comprovantes_ao_processo(prestacao, processo):
 def aceitar_prestacao(prestacao, user, processo):
     """Aceita a prestação, anexa comprovantes ao processo e encerra o ciclo."""
     if not processo:
-        raise ValidationError("A diária precisa estar vinculada a um processo para aceitar a prestação.")
+        raise ValidationError("A diária ainda não está em um processo de pagamento. Revise-a em “Revisar Solicitações” e use “Agrupar para Pagamento” na lista de diárias antes de aceitar a prestação.")
 
     _anexar_comprovantes_ao_processo(prestacao, processo)
     return encerrar_prestacao(prestacao, user)
